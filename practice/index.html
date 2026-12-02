@@ -137,6 +137,12 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 .cta{margin-top:24px;background:var(--board);color:var(--chalk);border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .cta b{font:900 18px var(--serif);color:#e3c26a}.cta p{margin:2px 0 0;font-size:14px;opacity:.85}.cta div{flex:1;min-width:220px}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
+/* 結算畫面的診斷區塊：分數是遊戲回饋，這一塊是老師回饋（錯在哪、下一步做什麼） */
+.diag{text-align:left;background:var(--brass-soft);border:1px solid var(--brass);border-radius:14px;padding:14px 16px;margin:6px 0 2px;width:100%;max-width:560px}
+.diag>b{display:block;font-size:15px;color:var(--brass);margin-bottom:6px}
+.diag p{margin:0 0 6px;font-size:15px;line-height:1.7}
+.diag p:last-child{margin-bottom:0}
+.diag .do{border-top:1px dashed var(--brass);padding-top:9px;margin-top:9px;font-weight:700}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{font-weight:700}
@@ -299,7 +305,7 @@ footer a{font-weight:700}
 <!--/handout-->
 <!--related-->
 <style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
-<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../quiz/" class="next"><em>想印成紙本？這裡可以出卷</em><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
+<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../quiz/" class="next"><em>想印成紙本？這裡可以出卷</em><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../jh-planet/"><b>國中探險星球</b><span>轉星球登島：數學・自然・社會 170 個地點</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
 <!--/related-->
 <footer>
     <span>© 2026 正賦文理短期補習班・免費線上練習</span>
@@ -570,6 +576,65 @@ function answer(k){
   if(Q.meta.top)topHit(ok);
 }
 function next(){if(!Q)return;clearTimeout(Q.auto);if(Q.meta.adv&&Q.hearts<=0)return finish();Q.i++;if(Q.i<Q.items.length)drawQ();else finish()}
+/* 這一回答錯的題目 → 算出「錯在哪、下一步做什麼」。
+   只報分數是遊戲回饋；學生自己看不出「我錯的其實是同一件事」，那才是老師的價值。
+
+   分類不用另外加欄位：tag 的最後一段本來就是單元／章節名
+   （單元題「冊名・單元名」，真題「115 年會考 第 3 題・相似形」）。
+
+   要帶 all（整回的題目），因為一定要先知道這回跨不跨單元：
+   練單一章節時講「6 題全部錯在平方根」是廢話，整回本來就只有那一章。
+   跨單元才有「錯得集中」這回事，同單元要改看「錯掉的比例」。
+
+   會考／統測真題另外有全國答對率，六成以上的人都對卻錯掉的是基本盤，最該先補。 */
+function diagnose(wrong,all,done){
+  if(!wrong||!wrong.length)return'';
+  const chOf=it=>(((it.tag||'').split('・').pop())||'').replace(/（附圖）/,'').trim();
+  // 闖關的愛心用完會提早結束，後面的題目根本沒作答。
+  // 拿 items.length 當分母會變成「剩下的都對」這種騙人的話，所以只算真的答過的。
+  const n=wrong.length;
+  const tot=Math.max(done||0,n);
+  const items=(all&&all.length?all:wrong).slice(0,tot);
+  const multi=new Set(items.map(chOf).filter(Boolean)).size>1;
+  const cnt={};wrong.forEach(it=>{const c=chOf(it);if(c)cnt[c]=(cnt[c]||0)+1});
+  const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const focus=multi&&rank.length&&rank[0][1]>=2&&rank[0][1]*2>=n?rank[0]:null;
+  const half=n*2>=tot, name=rank.length?rank[0][0]:'這個單元';
+  const lines=[];
+  if(n===1)
+    lines.push(rank.length?'只錯一題，在「<b>'+rank[0][0]+'</b>」。一題也要弄懂再走，段考不會只考一次。'
+                          :'只錯一題。弄懂再走，段考不會只考一次。');
+  else if(!multi)
+    lines.push((n===tot?'你答過的 '+tot+' 題<b>全錯</b>。':'答過的 '+tot+' 題裡錯了 <b>'+n+' 題</b>。')+(half
+      ?'這不是細節沒注意，是「<b>'+name+'</b>」整個觀念要重看一次。'
+      :'剩下的都對，表示觀念有了，是幾個特定題型還沒熟。'));
+  else if(focus)
+    lines.push((focus[1]===n?'這 '+n+' 題<b>全部</b>錯在「<b>'+focus[0]+'</b>」。'
+                            :'錯的 '+n+' 題裡，有 <b>'+focus[1]+' 題</b>都在「<b>'+focus[0]+'</b>」。')
+               +'同一個地方連著錯，通常不是粗心，是這個觀念還沒穩。');
+  else if(rank.length>=3)
+    lines.push('這 '+n+' 題錯得比較散（'+rank.slice(0,3).map(x=>x[0]).join('、')+'…），不是單一觀念的問題，一題一題看懂就好。');
+  else if(rank.length)
+    lines.push('錯在「<b>'+rank.map(x=>x[0]).join('</b>」和「<b>')+'</b>」這兩個地方。');
+  // 只有一題時寫「其中…這幾題」會很怪，所以單複數分開寫
+  const easy=wrong.map(it=>it.kind==='hk'&&hkById(it.hk)).filter(q=>q&&q.rate!=null&&q.rate>=.6);
+  if(easy.length){
+    const top=Math.round(Math.max.apply(null,easy.map(q=>q.rate))*100);
+    lines.push(n===1?'這題全國有 <b>'+top+'%</b> 的人答對，屬於基本題。基本題掉分最可惜，一定要補。'
+      :easy.length===1?'其中有 <b>1 題</b>全國 '+top+'% 的人答對。那一題是基本盤，先補它最划算。'
+      :'其中 <b>'+easy.length+' 題</b>全國六成以上的人答對（最高 '+top+'%）。這幾題是基本盤，先補這裡最划算。');
+  }
+  if(!lines.length)return'';
+  const todo=n===1
+      ?(rank.length?'把這題的解析看完，再把「'+rank[0][0]+'」練一次，確定不是剛好猜對別題。':'把這題的解析看完再走。')
+    :!multi
+      ?(half?'先別再刷題了。把「'+name+'」的觀念重看一次，再回來重練這一回。'
+            :'把這 '+n+' 題的解析看完，然後重練一次，目標是全對。')
+    :focus
+      ?'先把「'+focus[0]+'」這幾題重做一次。還是錯，就是觀念要重看，不是多寫幾題能解決的。'
+      :'今天先把這 '+n+' 題錯題清掉，不要急著往下一個單元。';
+  return '<div class="diag"><b>這次錯在哪</b>'+lines.map(t=>'<p>'+t+'</p>').join('')+'<p class="do">下一步：'+todo+'</p></div>';
+}
 function finish(){
   if(Q.meta.adv)return advFinish();
   if(Q.meta.top)return topChargeEnd();
@@ -584,6 +649,7 @@ function finish(){
     <div class="score">${r} / ${n}</div>
     <b>${stars===3?'全對！這個單元你已經掌握了！':stars===2?'很好！再細心一點就全對了。':stars===1?'有進步空間，看完錯題再挑戰一次。':'先別灰心，把錯題弄懂最重要。'}</b>
     <span class="hint">獲得 ${gain} XP${newBest?'・刷新這個單元的最佳紀錄':''}</span>
+    ${diagnose(Q.wrongNow,Q.items,Q.right+Q.wrongNow.length)}
     <div class="btns"><button class="btn primary" id="again">再練一次</button>${Q.wrongNow.length?`<button class="btn" id="review">重做這次的錯題（${Q.wrongNow.length}）</button>`:''}<a class="btn" href="#/">回首頁</a></div>
   </section>
   ${Q.wrongNow.length?ctaBox():''}`;
@@ -789,6 +855,7 @@ function advFinish(){
     <span class="hint">答對 ${r} / ${n} 題・剩下 ${Q.hearts} 顆愛心${A.boss?'・魔王血量 '+Q.hp:''}・獲得 ${gain} XP${stars>old&&old?'・刷新最佳紀錄':''}</span>
     ${win&&A.king?`<div class="reward"><div class="badge" aria-hidden="true">🏆</div><b>🏆 得到「${bookName(A.book)} 冊王」徽章！</b><span>整冊 20 題混合通過，另外加 3 顆星</span></div>`:''}
     ${win&&A.boss?`<div class="reward"><div class="badge" aria-hidden="true">${T.badge}</div><b>🏅 得到「${T.name}」徽章！</b></div>`:''}
+    ${diagnose(Q.wrongNow,Q.items,Q.right+Q.wrongNow.length)}
     <div class="btns">${nextOk?`<button class="btn primary" id="advNext">下一關 →</button>`:''}<button class="btn${nextOk?'':' primary'}" id="again">${win?'再玩一次':'再試一次'}</button>${Q.wrongNow.length?`<button class="btn" id="review">看錯題（${Q.wrongNow.length}）</button>`:''}<a class="btn" href="${Q.meta.back}">回地圖</a></div>
   </section>
   ${win&&(A.boss||A.king)?classCta():win?'':ctaBox()}`;
