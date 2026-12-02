@@ -49,6 +49,7 @@ PAGES = {
     "voc/index.html":          ("../", ["技高生", "高中生"]),
     "science/index.html":      ("../", ["學測自然", "國中生"]),
     "social/index.html":       ("../", ["社會", "國中生"]),
+    "jh-planet/index.html":    ("../", ["國中生", "國中圖解", "社會"]),
     "cards/index.html":        ("../", ["國中生", "國中圖解", "高中生"]),
     "videos/index.html":       ("../", ["國中生", "高中生", "技高生"]),
     "apcs/index.html":         ("../", ["高中生", "技高生"]),
