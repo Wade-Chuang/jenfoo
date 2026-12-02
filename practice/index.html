@@ -143,6 +143,12 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 .diag p{margin:0 0 6px;font-size:15px;line-height:1.7}
 .diag p:last-child{margin-bottom:0}
 .diag .do{border-top:1px dashed var(--brass);padding-top:9px;margin-top:9px;font-weight:700}
+/* 首頁的「歡迎回來」：回訪的人第一眼就該被認得，所以放在最上面 */
+.wb{background:var(--paper);border:1px solid var(--brass);border-left:5px solid var(--brass);border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.wb p{margin:0 0 6px;font-size:16px;line-height:1.7}
+.wb .do{color:var(--muted);font-size:14.5px;margin-bottom:0}
+.wb-b{margin-top:11px}
+.wb-b .btn{font-size:15px}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{font-weight:700}
@@ -357,6 +363,11 @@ const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.rand
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const MATH=U.filter(u=>/^[七八九][上下]$|^數[ABC][一二三四]$|^高一[上下]$|^數[AB] 二[上下]$|^數[甲乙] [上下]$/.test(u.g));
 
+/* 題目屬於哪個單元／章節：tag 的最後一段就是
+   （單元題「冊名・單元名」，真題「115 年會考 第 3 題・相似形」）。
+   結算診斷和「歡迎回來」都用這一套，分類才會一致。 */
+const chOf=it=>(((it.tag||'').split('・').pop())||'').replace(/（附圖）/,'').trim();
+
 /* ================= 學習紀錄（只存在這台裝置） ================= */
 const KEY='jenfoo.practice.v1';
 let S={grade:'7',xp:0,stars:0,best:{},wrong:[],days:[],mute:false};
@@ -456,9 +467,48 @@ const unitBtn=(id,i,name,sub)=>`<button class="unit" data-id="${id}"><span class
 const ctaBox=()=>`<section class="cta"><div><b>練到卡住了？</b><p>國中、高中、技高數學，不懂的題目拍照傳給莊老師。</p></div><a class="btn line" href="${LINE}" target="_blank" rel="noopener">加 LINE 問老師</a></section>`;
 function bindUnits(){document.querySelectorAll('.unit').forEach(b=>b.onclick=()=>location.hash='#/q/'+encodeURIComponent(b.dataset.id))}
 
+/* 回訪被認得。
+   第二次進站不該跟第一次長得一樣——錯題本的資料一直都在 localStorage 裡，
+   只是從來沒拿出來跟學生講。真的第一次來的人不顯示，裝熟很假。
+
+   回傳 {html, go}：go 是「先清掉某個單元」要練的那幾題，沒有就 null。 */
+function sinceDays(k){
+  const p=String(k||'').split('-').map(Number);
+  if(p.length!==3||p.some(isNaN))return null;
+  const a=new Date(p[0],p[1]-1,p[2]),n=new Date();
+  return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/86400000);
+}
+function welcomeBack(){
+  const w=S.wrong||[],past=(S.days||[]).filter(d=>d!==today());
+  if(!past.length&&!w.length)return{html:'',go:null};      // 真的第一次來
+  const gap=past.length?sinceDays(past[past.length-1]):null,st=streak();
+  let hi;
+  if(gap==null)hi='歡迎回來。';
+  else if(gap<=1)hi=st>=2?'連續第 <b>'+st+' 天</b>了，歡迎回來。':'昨天才來過，歡迎回來。';
+  else if(gap<=7)hi='歡迎回來，上次是 <b>'+gap+' 天前</b>。';
+  else if(gap<=30)hi='歡迎回來，距離上次 <b>'+gap+' 天</b>了。';
+  else hi='歡迎回來，隔了 <b>'+gap+' 天</b>。不用從頭開始，';
+  if(!w.length)
+    return{html:'<div class="wb"><p>'+hi+'錯題本是空的，很乾淨。</p><p class="do">今天就從「每日挑戰」開始吧。</p></div>',go:null};
+  const cnt={};w.forEach(it=>{const c=chOf(it);if(c)cnt[c]=(cnt[c]||0)+1});
+  const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),top=rank[0];
+  const focus=top&&top[1]>=2?top:null;
+  const line='你還有 <b>'+w.length+' 題</b>錯題沒清掉'
+    +(focus?(focus[1]===w.length?'，<b>全部</b>都在「<b>'+focus[0]+'</b>」。'
+                                :'，其中 <b>'+focus[1]+' 題</b>都在「<b>'+focus[0]+'</b>」。'):'。');
+  const go=focus?w.filter(it=>chOf(it)===focus[0]).slice(0,10):null;
+  const btn=go
+    ?'<button class="btn primary" id="wbGo">先清掉「'+esc(focus[0])+'」這 '+go.length+' 題</button>'
+    :'<a class="btn primary" href="#/wrong">去錯題本</a>';
+  return{html:'<div class="wb"><p>'+hi+line+'</p><p class="do">'
+    +(focus?'同一個單元累積這麼多題，先解決它，比往下練新的有用。':'一題一題清掉，不用急。')
+    +'</p><div class="wb-b">'+btn+'</div></div>',go:go};
+}
+
 function viewHome(){
-  const g=S.grade,lv=level(),into=S.xp%400;
+  const g=S.grade,lv=level(),into=S.xp%400,WB=welcomeBack();
   $('#view').innerHTML=`
+  ${WB.html}
   <section class="lvl" aria-label="等級"><div class="lvl-row"><span>Lv.${lv}　${LEVELS[lv-1]}</span><span>${into} / 400 XP</span></div><div class="bar"><i style="width:${into/4}%"></i></div></section>
   <h2>我是幾年級？</h2>
   <div class="grades" role="group" aria-label="年級">${['7','8','9'].map(n=>`<button data-g="${n}" aria-pressed="${n===g}">${GNAME[n]}</button>`).join('')}</div>
@@ -480,6 +530,7 @@ function viewHome(){
   ${ctaBox()}`;
   document.querySelectorAll('.grades button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;save();viewHome()});
   $('#goDaily').onclick=()=>location.hash='#/daily';
+  if($('#wbGo'))$('#wbGo').onclick=()=>startQuiz(WB.go.map(x=>Object.assign({},x)),{back:'#/',fromWrong:true});
   bindUnits()}
 
 /* 歷屆試題區：會考、統測分開列，另有每日一題與歷屆錯題本 */
@@ -589,7 +640,6 @@ function next(){if(!Q)return;clearTimeout(Q.auto);if(Q.meta.adv&&Q.hearts<=0)ret
    會考／統測真題另外有全國答對率，六成以上的人都對卻錯掉的是基本盤，最該先補。 */
 function diagnose(wrong,all,done){
   if(!wrong||!wrong.length)return'';
-  const chOf=it=>(((it.tag||'').split('・').pop())||'').replace(/（附圖）/,'').trim();
   // 闖關的愛心用完會提早結束，後面的題目根本沒作答。
   // 拿 items.length 當分母會變成「剩下的都對」這種騙人的話，所以只算真的答過的。
   const n=wrong.length;
