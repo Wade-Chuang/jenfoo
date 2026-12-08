@@ -159,6 +159,10 @@ details[open]>.grade-head>span::before{transform:rotate(90deg)}
 .raw{font-family:ui-monospace,Consolas,monospace;font-size:.9em}
 
 @media (max-width:620px){
+  /* 34 個單元疊在一起，一列只有 36px 高，手指很容易勾到隔壁那個單元。
+     列高加到 44px，勾選框也放大一點，才看得清楚自己勾了哪幾個。 */
+  .unit{min-height:44px;padding:8px}
+  .unit input[type=checkbox]{width:20px;height:20px;flex:none}
   .paper{padding:8mm 5mm 10mm;font-size:11pt}
   .qs{grid-template-columns:1fr}
   .paper .mhead{grid-template-columns:auto 1fr}

@@ -143,9 +143,9 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
 /* 消息 */
 .nlist{display:grid;border-top:1px solid var(--line)}
 .nitem{display:grid;grid-template-columns:80px 1fr auto;gap:18px;padding:20px 4px;border-bottom:1px solid var(--line);text-decoration:none;align-items:start}
-.nitem:hover h3{color:var(--brass)}
+.nitem:hover h2{color:var(--brass)}
 .nitem time{font:500 14px var(--mono);color:var(--ink-2);padding-top:3px}
-.nitem h3{font-size:17px;font-family:var(--sans);font-weight:700}
+.nitem h2{font-size:17px;font-family:var(--sans);font-weight:700;margin:0}
 .nitem p{font-size:14px;color:var(--ink-2);margin-top:4px}
 .nitem .kind{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap;color:var(--ink-2)}
 @media (max-width:640px){.nitem{grid-template-columns:1fr}.nitem .kind{justify-self:start}}
@@ -194,7 +194,7 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
 .stop{position:relative;padding-top:34px}
 .stop .tick i{position:absolute;top:2px;left:0;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--brass)}
 .stop .tick span{position:absolute;top:0;left:24px;font:700 13px var(--mono);color:var(--brass)}
-.stop h3{font-size:21px}
+.stop h2{font-size:21px;margin:0}
 .stop .who{color:var(--brass);font-size:13px;font-weight:700;margin:2px 0 8px}
 .stop p{font-size:15px;color:var(--ink-2)}
 .stop .eq{margin-top:12px;font:500 14px var(--mono);color:var(--ink)}

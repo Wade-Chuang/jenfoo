@@ -1,0 +1,586 @@
+{
+"apcs/index.html": {
+"d": "2026-12-09",
+"h": "ba58292c596d"
+},
+"apcs/practice/index.html": {
+"d": "2026-12-09",
+"h": "b49f9fbe83f9"
+},
+"cards/index.html": {
+"d": "2026-12-09",
+"h": "14752e71a931"
+},
+"classes/index.html": {
+"d": "2026-12-09",
+"h": "333ddf1a772d"
+},
+"explore/index.html": {
+"d": "2026-12-09",
+"h": "76562adbe8f6"
+},
+"index.html": {
+"d": "2026-12-09",
+"h": "3f1f71af4cdf"
+},
+"jh-planet/index.html": {
+"d": "2026-12-09",
+"h": "1eaa199bdc69"
+},
+"learn/index.html": {
+"d": "2026-12-09",
+"h": "886539e55d4d"
+},
+"luodian/index.html": {
+"d": "2026-12-09",
+"h": "985e339d4523"
+},
+"luodian/tc.html": {
+"d": "2026-12-09",
+"h": "cbe0f54c9927"
+},
+"news/index.html": {
+"d": "2026-12-09",
+"h": "8e9be9fb2112"
+},
+"portfolio/index.html": {
+"d": "2026-12-09",
+"h": "319b99efd6fe"
+},
+"practice/index.html": {
+"d": "2026-12-09",
+"h": "d86f3c6fe791"
+},
+"quiz/index.html": {
+"d": "2026-12-09",
+"h": "d1f4f144e518"
+},
+"science/index.html": {
+"d": "2026-12-09",
+"h": "fceb26b8f618"
+},
+"search/index.html": {
+"d": "2026-12-09",
+"h": "e755518adcda"
+},
+"social/civ7a/01.html": {
+"d": "2026-12-09",
+"h": "fc90f093d7d1"
+},
+"social/civ7a/02.html": {
+"d": "2026-12-09",
+"h": "76fd3355758f"
+},
+"social/civ7a/03.html": {
+"d": "2026-12-09",
+"h": "c444803ce9b8"
+},
+"social/civ7a/04.html": {
+"d": "2026-12-09",
+"h": "c97f7a23c60e"
+},
+"social/civ7a/05.html": {
+"d": "2026-12-09",
+"h": "8653d431c30c"
+},
+"social/civ7a/06.html": {
+"d": "2026-12-09",
+"h": "b7fefa1b7387"
+},
+"social/civ7a/index.html": {
+"d": "2026-12-09",
+"h": "59d149e23938"
+},
+"social/civ7b/01.html": {
+"d": "2026-12-09",
+"h": "4a74802f36f7"
+},
+"social/civ7b/02.html": {
+"d": "2026-12-09",
+"h": "231bb31f71a1"
+},
+"social/civ7b/03.html": {
+"d": "2026-12-09",
+"h": "58d8db1cac6f"
+},
+"social/civ7b/04.html": {
+"d": "2026-12-09",
+"h": "85f02fd55a32"
+},
+"social/civ7b/05.html": {
+"d": "2026-12-09",
+"h": "36b45a0095a0"
+},
+"social/civ7b/06.html": {
+"d": "2026-12-09",
+"h": "3974743f3daf"
+},
+"social/civ7b/index.html": {
+"d": "2026-12-09",
+"h": "97240991366e"
+},
+"social/civ8a/01.html": {
+"d": "2026-12-09",
+"h": "4acd9fb3c2be"
+},
+"social/civ8a/02.html": {
+"d": "2026-12-09",
+"h": "9878686652df"
+},
+"social/civ8a/03.html": {
+"d": "2026-12-09",
+"h": "81126a972f70"
+},
+"social/civ8a/04.html": {
+"d": "2026-12-09",
+"h": "8059f77d5aa2"
+},
+"social/civ8a/05.html": {
+"d": "2026-12-09",
+"h": "a307990bc040"
+},
+"social/civ8a/06.html": {
+"d": "2026-12-09",
+"h": "d9b60354617e"
+},
+"social/civ8a/index.html": {
+"d": "2026-12-09",
+"h": "4e81a3b7bd12"
+},
+"social/civ8b/01.html": {
+"d": "2026-12-09",
+"h": "b5464515e3a8"
+},
+"social/civ8b/02.html": {
+"d": "2026-12-09",
+"h": "53dc6351034e"
+},
+"social/civ8b/03.html": {
+"d": "2026-12-09",
+"h": "a1350c6fbe5f"
+},
+"social/civ8b/04.html": {
+"d": "2026-12-09",
+"h": "333d302ab29e"
+},
+"social/civ8b/05.html": {
+"d": "2026-12-09",
+"h": "cdb82bcdee68"
+},
+"social/civ8b/06.html": {
+"d": "2026-12-09",
+"h": "009a3fb46c92"
+},
+"social/civ8b/index.html": {
+"d": "2026-12-09",
+"h": "70c86583fcb0"
+},
+"social/civ9a/01.html": {
+"d": "2026-12-09",
+"h": "b5e6a2a0c63a"
+},
+"social/civ9a/02.html": {
+"d": "2026-12-09",
+"h": "a7219373c2a5"
+},
+"social/civ9a/03.html": {
+"d": "2026-12-09",
+"h": "0d03e968000d"
+},
+"social/civ9a/04.html": {
+"d": "2026-12-09",
+"h": "23823b4a49a6"
+},
+"social/civ9a/05.html": {
+"d": "2026-12-09",
+"h": "42fcbffc7ed6"
+},
+"social/civ9a/06.html": {
+"d": "2026-12-09",
+"h": "d01bcb3d13c2"
+},
+"social/civ9a/index.html": {
+"d": "2026-12-09",
+"h": "9ea25db40fdd"
+},
+"social/civ9b/01.html": {
+"d": "2026-12-09",
+"h": "400fcda280d9"
+},
+"social/civ9b/02.html": {
+"d": "2026-12-09",
+"h": "d96f4d672c00"
+},
+"social/civ9b/03.html": {
+"d": "2026-12-09",
+"h": "597d9e68b1e6"
+},
+"social/civ9b/04.html": {
+"d": "2026-12-09",
+"h": "f0ded3fe6570"
+},
+"social/civ9b/05.html": {
+"d": "2026-12-09",
+"h": "55d50fe8f0a6"
+},
+"social/civ9b/06.html": {
+"d": "2026-12-09",
+"h": "2f565439186d"
+},
+"social/civ9b/index.html": {
+"d": "2026-12-09",
+"h": "d22a9bf87bc3"
+},
+"social/geo7a/01.html": {
+"d": "2026-12-09",
+"h": "28767e94a8b1"
+},
+"social/geo7a/02.html": {
+"d": "2026-12-09",
+"h": "4ffecf7ff46d"
+},
+"social/geo7a/03.html": {
+"d": "2026-12-09",
+"h": "8350bff6505d"
+},
+"social/geo7a/04.html": {
+"d": "2026-12-09",
+"h": "622a66210c00"
+},
+"social/geo7a/05.html": {
+"d": "2026-12-09",
+"h": "44ad90b80e62"
+},
+"social/geo7a/06.html": {
+"d": "2026-12-09",
+"h": "b92b3311d9f9"
+},
+"social/geo7a/index.html": {
+"d": "2026-12-09",
+"h": "a51796ad316c"
+},
+"social/geo7b/01.html": {
+"d": "2026-12-09",
+"h": "0b6d4cff846d"
+},
+"social/geo7b/02.html": {
+"d": "2026-12-09",
+"h": "8b709a786ac7"
+},
+"social/geo7b/03.html": {
+"d": "2026-12-09",
+"h": "227377a6a410"
+},
+"social/geo7b/04.html": {
+"d": "2026-12-09",
+"h": "ea9aeb4f70f0"
+},
+"social/geo7b/05.html": {
+"d": "2026-12-09",
+"h": "bd001b48bfb2"
+},
+"social/geo7b/06.html": {
+"d": "2026-12-09",
+"h": "3778dba73942"
+},
+"social/geo7b/index.html": {
+"d": "2026-12-09",
+"h": "3326364ed838"
+},
+"social/geo8a/01.html": {
+"d": "2026-12-09",
+"h": "e29fe1e3a970"
+},
+"social/geo8a/02.html": {
+"d": "2026-12-09",
+"h": "4bf1e56e61a4"
+},
+"social/geo8a/03.html": {
+"d": "2026-12-09",
+"h": "198cebef5488"
+},
+"social/geo8a/04.html": {
+"d": "2026-12-09",
+"h": "eda46ba8a811"
+},
+"social/geo8a/05.html": {
+"d": "2026-12-09",
+"h": "58fb6b335fa2"
+},
+"social/geo8a/06.html": {
+"d": "2026-12-09",
+"h": "031d5e7efcc1"
+},
+"social/geo8a/index.html": {
+"d": "2026-12-09",
+"h": "529872fe4357"
+},
+"social/geo8b/01.html": {
+"d": "2026-12-09",
+"h": "d9932978bb4d"
+},
+"social/geo8b/02.html": {
+"d": "2026-12-09",
+"h": "aae6741c1a2c"
+},
+"social/geo8b/03.html": {
+"d": "2026-12-09",
+"h": "e08f996fbe19"
+},
+"social/geo8b/04.html": {
+"d": "2026-12-09",
+"h": "a405dc93dcc9"
+},
+"social/geo8b/05.html": {
+"d": "2026-12-09",
+"h": "819823b56dc8"
+},
+"social/geo8b/06.html": {
+"d": "2026-12-09",
+"h": "08d54ef27bec"
+},
+"social/geo8b/index.html": {
+"d": "2026-12-09",
+"h": "4d9da8f4a951"
+},
+"social/geo9a/01.html": {
+"d": "2026-12-09",
+"h": "b39e0359f6ec"
+},
+"social/geo9a/02.html": {
+"d": "2026-12-09",
+"h": "d1c3d64b119a"
+},
+"social/geo9a/03.html": {
+"d": "2026-12-09",
+"h": "224674a0ea3b"
+},
+"social/geo9a/04.html": {
+"d": "2026-12-09",
+"h": "ced5dbdfb027"
+},
+"social/geo9a/05.html": {
+"d": "2026-12-09",
+"h": "fc8a507f058b"
+},
+"social/geo9a/06.html": {
+"d": "2026-12-09",
+"h": "863d8c7260dc"
+},
+"social/geo9a/index.html": {
+"d": "2026-12-09",
+"h": "84d2af932283"
+},
+"social/geo9b/01.html": {
+"d": "2026-12-09",
+"h": "94d78d37bd0d"
+},
+"social/geo9b/02.html": {
+"d": "2026-12-09",
+"h": "3cb917ec1307"
+},
+"social/geo9b/03.html": {
+"d": "2026-12-09",
+"h": "491d940085e1"
+},
+"social/geo9b/04.html": {
+"d": "2026-12-09",
+"h": "9c9602f25fd3"
+},
+"social/geo9b/05.html": {
+"d": "2026-12-09",
+"h": "0710abda76c8"
+},
+"social/geo9b/06.html": {
+"d": "2026-12-09",
+"h": "33d6aeb5cdeb"
+},
+"social/geo9b/index.html": {
+"d": "2026-12-09",
+"h": "cefd19055380"
+},
+"social/his7a/01.html": {
+"d": "2026-12-09",
+"h": "4c01c7802afe"
+},
+"social/his7a/02.html": {
+"d": "2026-12-09",
+"h": "cec408d070a4"
+},
+"social/his7a/03.html": {
+"d": "2026-12-09",
+"h": "f95fbad62d2a"
+},
+"social/his7a/04.html": {
+"d": "2026-12-09",
+"h": "2e6e5073ee11"
+},
+"social/his7a/05.html": {
+"d": "2026-12-09",
+"h": "142874fb5c42"
+},
+"social/his7a/06.html": {
+"d": "2026-12-09",
+"h": "b1578e9d8128"
+},
+"social/his7a/index.html": {
+"d": "2026-12-09",
+"h": "bfb49c056c92"
+},
+"social/his7b/01.html": {
+"d": "2026-12-09",
+"h": "f7515ecfa679"
+},
+"social/his7b/02.html": {
+"d": "2026-12-09",
+"h": "201d1460a10e"
+},
+"social/his7b/03.html": {
+"d": "2026-12-09",
+"h": "0954097ad5aa"
+},
+"social/his7b/04.html": {
+"d": "2026-12-09",
+"h": "6ee250bd53ab"
+},
+"social/his7b/05.html": {
+"d": "2026-12-09",
+"h": "e4e47850ea85"
+},
+"social/his7b/06.html": {
+"d": "2026-12-09",
+"h": "49cc4d89c51d"
+},
+"social/his7b/index.html": {
+"d": "2026-12-09",
+"h": "cd3e942186c9"
+},
+"social/his8a/01.html": {
+"d": "2026-12-09",
+"h": "053c7e4f75c0"
+},
+"social/his8a/02.html": {
+"d": "2026-12-09",
+"h": "ebc79dcaf408"
+},
+"social/his8a/03.html": {
+"d": "2026-12-09",
+"h": "1d8e2d4b6d03"
+},
+"social/his8a/04.html": {
+"d": "2026-12-09",
+"h": "d3258d62b46c"
+},
+"social/his8a/05.html": {
+"d": "2026-12-09",
+"h": "87e1269bad61"
+},
+"social/his8a/06.html": {
+"d": "2026-12-09",
+"h": "d11337c69350"
+},
+"social/his8a/index.html": {
+"d": "2026-12-09",
+"h": "a2f6ed7a7ece"
+},
+"social/his8b/01.html": {
+"d": "2026-12-09",
+"h": "d74f26fc1657"
+},
+"social/his8b/02.html": {
+"d": "2026-12-09",
+"h": "05be7a0d82ca"
+},
+"social/his8b/03.html": {
+"d": "2026-12-09",
+"h": "02b88321a77a"
+},
+"social/his8b/04.html": {
+"d": "2026-12-09",
+"h": "251199dbcad1"
+},
+"social/his8b/05.html": {
+"d": "2026-12-09",
+"h": "0d5d3e970769"
+},
+"social/his8b/06.html": {
+"d": "2026-12-09",
+"h": "8295fb24362b"
+},
+"social/his8b/index.html": {
+"d": "2026-12-09",
+"h": "d62038c70ccb"
+},
+"social/his9a/01.html": {
+"d": "2026-12-09",
+"h": "43f850b2e4a2"
+},
+"social/his9a/02.html": {
+"d": "2026-12-09",
+"h": "eb6997d84c08"
+},
+"social/his9a/03.html": {
+"d": "2026-12-09",
+"h": "ae622cb894da"
+},
+"social/his9a/04.html": {
+"d": "2026-12-09",
+"h": "e6ea43d47d70"
+},
+"social/his9a/05.html": {
+"d": "2026-12-09",
+"h": "4f8426f7766c"
+},
+"social/his9a/06.html": {
+"d": "2026-12-09",
+"h": "d343b9c6d1fd"
+},
+"social/his9a/index.html": {
+"d": "2026-12-09",
+"h": "1b591a869e31"
+},
+"social/his9b/01.html": {
+"d": "2026-12-09",
+"h": "6e1a4d1eb352"
+},
+"social/his9b/02.html": {
+"d": "2026-12-09",
+"h": "0aa6fd027df6"
+},
+"social/his9b/03.html": {
+"d": "2026-12-09",
+"h": "a62ee9c9382a"
+},
+"social/his9b/04.html": {
+"d": "2026-12-09",
+"h": "2fa5b34f1761"
+},
+"social/his9b/05.html": {
+"d": "2026-12-09",
+"h": "7087440b08d3"
+},
+"social/his9b/06.html": {
+"d": "2026-12-09",
+"h": "b486bd4d982a"
+},
+"social/his9b/index.html": {
+"d": "2026-12-09",
+"h": "200b69d77784"
+},
+"social/index.html": {
+"d": "2026-12-09",
+"h": "757c6184d4d2"
+},
+"teacher/index.html": {
+"d": "2026-12-09",
+"h": "85e2521239b5"
+},
+"videos/index.html": {
+"d": "2026-12-09",
+"h": "2dd09fe5fcb3"
+},
+"voc/index.html": {
+"d": "2026-12-09",
+"h": "f6511f54aa9d"
+}
+}

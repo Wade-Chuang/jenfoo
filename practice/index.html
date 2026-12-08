@@ -122,6 +122,13 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 .sol ol{padding-left:22px;margin:6px 0}.sol li{margin:6px 0}.sol p{margin:6px 0}
 .sol .trap{background:var(--brass-soft);border-radius:10px;padding:8px 12px}
 .next{margin-top:14px;width:100%;padding:14px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:900;font-size:18px}
+/* 手機上答完一題，「下一題」常常整顆落在畫面外（答對了還要自己往下滑才找得到，
+   第一次用的學生會以為卡住）。讓它黏在畫面底部：想直接下一題就按，
+   想看解析就往下滑，按鈕一路跟著。 */
+@media (max-width:760px){
+  .next{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+}
+@media (prefers-reduced-motion:no-preference){.next{scroll-margin-bottom:14px}}
 /* 結果 */
 .result{text-align:center;display:grid;gap:10px;justify-items:center}
 .result .score{font:700 54px/1 var(--mono)}
@@ -139,6 +146,7 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{font-weight:700}
+@media (max-width:760px){footer a{display:inline-flex;align-items:center;min-height:44px}footer{gap:0 16px}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (max-width:520px){.tabs{gap:2px}.tabs a{padding:8px 9px;font-size:14.5px;white-space:nowrap}}
 /* ===== 闖關對戰（移植自啟賦小學堂，改成正賦 CI） ===== */
