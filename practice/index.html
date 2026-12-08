@@ -128,7 +128,7 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 @media (max-width:760px){
   .next{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 }
-@media (prefers-reduced-motion:no-preference){.next{scroll-margin-bottom:14px}}
+.next{scroll-margin-bottom:14px}
 /* 結果 */
 .result{text-align:center;display:grid;gap:10px;justify-items:center}
 .result .score{font:700 54px/1 var(--mono)}
@@ -546,6 +546,9 @@ function answer(k){
     ${hk?solHTML(hk):''}<button class="next" id="nextBtn">${Q.i+1<Q.items.length?'下一題 →':'看成績 →'}</button>`;
   typeset($('#fb'));
   $('#nextBtn').onclick=next;
+  /* 黏底只有在解析夠長、按鈕有空間往上浮時才有用；解析短的題目還是會差幾 px 被切掉。
+     block:'nearest'＝看得到就不動，看不到才捲最小距離，不會把正在看的解析捲走。 */
+  requestAnimationFrame(()=>{try{$('#nextBtn').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});
   // 陀螺充能有時間限制：答對就自動下一題（答錯照樣停下來看解析）
   if(ok&&!hk&&(!it.ex||Q.meta.top))Q.auto=setTimeout(next,Q.meta.top?900:1400);
   if(Q.meta.adv)advHit(ok);
