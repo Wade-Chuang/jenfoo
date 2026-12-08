@@ -275,8 +275,9 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
   .top .btn-line{display:none}
   /* 手指點得到：原本頁尾的電話、LINE、社群連結只有 20px 高，
      「全部學習資源 →」這種行動連結 30px。拇指點起來很容易按錯行。 */
-  footer a,.more{display:inline-flex;align-items:center;min-height:44px}
+  footer a,.more,.visit dd a{display:inline-flex;align-items:center;min-height:44px}
   .fgrid a,.fbottom a{padding-right:8px}
+  .visit dl{gap:4px 20px}   /* 交通那塊的電話與 LINE 是全站最重要的兩個點擊，列高加大後把縱向間距收回來 */
 }
 
 /* 頁尾 */
