@@ -52,7 +52,7 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
 @media (max-width:900px){
   .top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:0;gap:10px}
   /* 六個項目在 375px 放不下，原本橫捲會把「最新消息」切掉又沒有提示；改成折成兩列，全部看得到 */
-  .top nav{order:3;width:100%;margin:0;flex-wrap:wrap;row-gap:2px;padding-bottom:6px}
+  .top nav{order:3;width:100%;margin:0;flex-wrap:wrap;row-gap:6px;padding-bottom:8px}
   .top nav a{white-space:nowrap;font-size:14px;padding:11px 10px}
   .top-cta{margin-left:auto}
 }
@@ -273,6 +273,10 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
   .callbar .btn{padding:10px 16px;font-size:14px}
   body{padding-bottom:72px}
   .top .btn-line{display:none}
+  /* 手指點得到：原本頁尾的電話、LINE、社群連結只有 20px 高，
+     「全部學習資源 →」這種行動連結 30px。拇指點起來很容易按錯行。 */
+  footer a,.more{display:inline-flex;align-items:center;min-height:44px}
+  .fgrid a,.fbottom a{padding-right:8px}
 }
 
 /* 頁尾 */
