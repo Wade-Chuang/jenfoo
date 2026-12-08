@@ -23,8 +23,7 @@
 <meta property="og:image" content="https://wade-chuang.github.io/jenfoo/practice/og.jpg"><meta property="og:url" content="https://wade-chuang.github.io/jenfoo/practice/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&family=Noto+Sans+TC:wght@400;700;900&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
 <script>
 window.MathJax={tex:{packages:{'[+]':['ams']},inlineMath:[['$','$']],displayMath:[['$$','$$']]},svg:{fontCache:'local'},
   options:{enableAssistiveMml:false,enableMenu:false},
@@ -137,24 +136,11 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 .cta{margin-top:24px;background:var(--board);color:var(--chalk);border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .cta b{font:900 18px var(--serif);color:#e3c26a}.cta p{margin:2px 0 0;font-size:14px;opacity:.85}.cta div{flex:1;min-width:220px}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
-/* 結算畫面的診斷區塊：分數是遊戲回饋，這一塊是老師回饋（錯在哪、下一步做什麼） */
-.diag{text-align:left;background:var(--brass-soft);border:1px solid var(--brass);border-radius:14px;padding:14px 16px;margin:6px 0 2px;width:100%;max-width:560px}
-.diag>b{display:block;font-size:15px;color:var(--brass);margin-bottom:6px}
-.diag p{margin:0 0 6px;font-size:15px;line-height:1.7}
-.diag p:last-child{margin-bottom:0}
-.diag .do{border-top:1px dashed var(--brass);padding-top:9px;margin-top:9px;font-weight:700}
-/* 首頁的「歡迎回來」：回訪的人第一眼就該被認得，所以放在最上面 */
-.wb{background:var(--paper);border:1px solid var(--brass);border-left:5px solid var(--brass);border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
-.wb p{margin:0 0 6px;font-size:16px;line-height:1.7}
-.wb .do{color:var(--muted);font-size:14.5px;margin-bottom:0}
-.wb-b{margin-top:11px}
-.wb-b .btn{font-size:15px}
 .empty{background:var(--paper);border:1px dashed var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted)}
 footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px}
 footer a{font-weight:700}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
-/* 三個分頁在 320px 窄機上排不下，改成可左右滑，不要把整頁撐寬 */
-@media (max-width:520px){.tabs{gap:2px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{padding:8px 9px;font-size:14.5px;white-space:nowrap;flex:none}}
+@media (max-width:520px){.tabs{gap:2px}.tabs a{padding:8px 9px;font-size:14.5px;white-space:nowrap}}
 /* ===== 闖關對戰（移植自啟賦小學堂，改成正賦 CI） ===== */
 :root{--sun:#d9a520}
 .big.game{background:linear-gradient(135deg,#16223a,#23382f);color:#eef1e8;border-color:#16223a}.big.game b{color:#e3c26a}.big.game span{color:#cfd6cc}
@@ -290,6 +276,7 @@ footer a{font-weight:700}
 </style>
 <meta name="theme-color" content="#1b2430">
 <meta property="og:locale" content="zh_TW">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "正賦線上練習", "item": "https://wade-chuang.github.io/jenfoo/practice/"}]}</script>
 </head>
 <body>
 <canvas id="confetti" hidden></canvas>
@@ -304,16 +291,10 @@ footer a{font-weight:700}
     </div>
   </header>
   <nav class="tabs" aria-label="分區"><a href="#/" id="tabP">📘 單元練習</a><a href="#/exam" id="tabE">📝 歷屆試題</a><a href="#/game" id="tabG">🎮 闖關對戰</a></nav>
+  <!-- 只給搜尋引擎與螢幕閱讀器的主標題：畫面上的大字是各區塊的 h2，整頁原本沒有 h1 -->
+  <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">正賦線上練習｜國中、高中、技高數學與會考統測真題，線上作答馬上批改</h1>
   <main id="view"></main>
-  <!--handout-->
-<style>.jhc{background:#0f1b30;color:#fff;padding:26px 0;font-family:system-ui,'Noto Sans TC',sans-serif}.jhc *{box-sizing:border-box}.jhc-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.jhc-t{flex:1 1 340px;min-width:0}.jhc-lab{font-size:12.5px;letter-spacing:.12em;color:#c69e46;font-weight:700;margin:0}.jhc h2{margin:6px 0 6px;font-size:21px;line-height:1.45}.jhc p.sub{margin:0 0 12px;font-size:14px;color:#aab3c4;line-height:1.7}.jhc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.jhc li{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:#dfe4ec;line-height:1.6}.jhc code{background:rgba(198,158,70,.16);border:1px solid rgba(198,158,70,.45);color:#f0d389;border-radius:6px;padding:2px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}.jhc .note{margin:12px 0 0;font-size:12.5px;color:#8e98ab}.jhc-q{flex:0 0 auto;text-align:center}.jhc-q img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}.jhc-q b{display:block;margin-top:6px;font-size:13px;color:#dfe4ec}.jhc-q a{display:inline-block;margin-top:8px;background:#06c755;color:#fff;text-decoration:none;border-radius:9px;padding:9px 16px;font-size:14.5px;font-weight:700}@media (max-width:640px){.jhc-in{gap:16px}.jhc-q{flex:1 1 100%}.jhc-q img{margin:0 auto}}</style>
-<section class="jhc no-print" aria-label="免費講義"><div class="jhc-in"><div class="jhc-t"><p class="jhc-lab">免費講義・全台都能領</p><h2>加 LINE 傳關鍵字，莊老師直接把講義給你。</h2><p class="sub">不用註冊、不用留 email，加好友後傳下面的關鍵字，馬上收到下載連結。</p><ul><li><code>國中生</code><span>國中數學 一到三冊重點整理（每單元附影片 QR）</span></li><li><code>國中圖解</code><span>國中數學圖解筆記 試閱版</span></li><li><code>高中生</code><span>學測數學圖解筆記 試閱版（數A／數B）</span></li><li><code>技高生</code><span>統測數學 A・B・C 真題線上練習</span></li></ul><p class="note">不知道傳什麼？傳「講義」看全部清單。</p></div><div class="jhc-q"><img src="../img/line-qr.png" width="132" height="132" alt="LINE 官方帳號 @chuanglaomath 加好友 QR Code" loading="lazy"><b>@chuanglaomath</b><a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE 領講義</a></div></div></section>
-<!--/handout-->
-<!--related-->
-<style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
-<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../quiz/" class="next"><em>想印成紙本？這裡可以出卷</em><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../jh-planet/"><b>國中探險星球</b><span>轉星球登島：數學・自然・社會 170 個地點</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
-<!--/related-->
-<footer>
+  <footer>
     <span>© 2026 正賦文理短期補習班・免費線上練習</span>
     <a href="../">回正賦官網</a>
     <a href="../quiz/">數學練習卷（列印版）</a>
@@ -324,27 +305,8 @@ footer a{font-weight:700}
 </div>
 
 <script src="data/math_units.js?v=c9e36851"></script>
-<script>
-/* 會考與統測真題題庫改成「用到才載」。
-   原本一開頁就下載 huikao.js(113KB)+tongce.js(194KB)，但只想練單元的人完全用不到。
-   先放空的佔位變數，資料檔載進來時會用 var 重新賦值蓋掉。
-   只有真題相關的路由（hk/tc/exam/daily1/wrong、以及非 m- 開頭的單元）才會去載。 */
-var HK=[],HK_CH={},TC=[],TC_CH={};
-window.__EXAM={ready:false,loading:null};
-function loadExamData(){
-  const E=window.__EXAM;
-  if(E.ready)return Promise.resolve();
-  if(E.loading)return E.loading;
-  const one=src=>new Promise((res,rej)=>{
-    const el=document.createElement('script');
-    el.src=src;el.onload=res;el.onerror=()=>rej(new Error(src));
-    document.head.appendChild(el);
-  });
-  E.loading=Promise.all([one('data/huikao.js?v=4bdc135d'),one('data/tongce.js?v=0b39e58d')])
-    .then(()=>{E.ready=true;E.loading=null});
-  return E.loading;
-}
-</script>
+<script src="data/huikao.js?v=3fb1364b"></script>
+<script src="data/tongce.js?v=0b39e58d"></script>
 <script>
 /* ================= 基本設定 ================= */
 const $=s=>document.querySelector(s);
@@ -362,11 +324,6 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const MATH=U.filter(u=>/^[七八九][上下]$|^數[ABC][一二三四]$|^高一[上下]$|^數[AB] 二[上下]$|^數[甲乙] [上下]$/.test(u.g));
-
-/* 題目屬於哪個單元／章節：tag 的最後一段就是
-   （單元題「冊名・單元名」，真題「115 年會考 第 3 題・相似形」）。
-   結算診斷和「歡迎回來」都用這一套，分類才會一致。 */
-const chOf=it=>(((it.tag||'').split('・').pop())||'').replace(/（附圖）/,'').trim();
 
 /* ================= 學習紀錄（只存在這台裝置） ================= */
 const KEY='jenfoo.practice.v1';
@@ -467,48 +424,9 @@ const unitBtn=(id,i,name,sub)=>`<button class="unit" data-id="${id}"><span class
 const ctaBox=()=>`<section class="cta"><div><b>練到卡住了？</b><p>國中、高中、技高數學，不懂的題目拍照傳給莊老師。</p></div><a class="btn line" href="${LINE}" target="_blank" rel="noopener">加 LINE 問老師</a></section>`;
 function bindUnits(){document.querySelectorAll('.unit').forEach(b=>b.onclick=()=>location.hash='#/q/'+encodeURIComponent(b.dataset.id))}
 
-/* 回訪被認得。
-   第二次進站不該跟第一次長得一樣——錯題本的資料一直都在 localStorage 裡，
-   只是從來沒拿出來跟學生講。真的第一次來的人不顯示，裝熟很假。
-
-   回傳 {html, go}：go 是「先清掉某個單元」要練的那幾題，沒有就 null。 */
-function sinceDays(k){
-  const p=String(k||'').split('-').map(Number);
-  if(p.length!==3||p.some(isNaN))return null;
-  const a=new Date(p[0],p[1]-1,p[2]),n=new Date();
-  return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-a)/86400000);
-}
-function welcomeBack(){
-  const w=S.wrong||[],past=(S.days||[]).filter(d=>d!==today());
-  if(!past.length&&!w.length)return{html:'',go:null};      // 真的第一次來
-  const gap=past.length?sinceDays(past[past.length-1]):null,st=streak();
-  let hi;
-  if(gap==null)hi='歡迎回來。';
-  else if(gap<=1)hi=st>=2?'連續第 <b>'+st+' 天</b>了，歡迎回來。':'昨天才來過，歡迎回來。';
-  else if(gap<=7)hi='歡迎回來，上次是 <b>'+gap+' 天前</b>。';
-  else if(gap<=30)hi='歡迎回來，距離上次 <b>'+gap+' 天</b>了。';
-  else hi='歡迎回來，隔了 <b>'+gap+' 天</b>。不用從頭開始，';
-  if(!w.length)
-    return{html:'<div class="wb"><p>'+hi+'錯題本是空的，很乾淨。</p><p class="do">今天就從「每日挑戰」開始吧。</p></div>',go:null};
-  const cnt={};w.forEach(it=>{const c=chOf(it);if(c)cnt[c]=(cnt[c]||0)+1});
-  const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),top=rank[0];
-  const focus=top&&top[1]>=2?top:null;
-  const line='你還有 <b>'+w.length+' 題</b>錯題沒清掉'
-    +(focus?(focus[1]===w.length?'，<b>全部</b>都在「<b>'+focus[0]+'</b>」。'
-                                :'，其中 <b>'+focus[1]+' 題</b>都在「<b>'+focus[0]+'</b>」。'):'。');
-  const go=focus?w.filter(it=>chOf(it)===focus[0]).slice(0,10):null;
-  const btn=go
-    ?'<button class="btn primary" id="wbGo">先清掉「'+esc(focus[0])+'」這 '+go.length+' 題</button>'
-    :'<a class="btn primary" href="#/wrong">去錯題本</a>';
-  return{html:'<div class="wb"><p>'+hi+line+'</p><p class="do">'
-    +(focus?'同一個單元累積這麼多題，先解決它，比往下練新的有用。':'一題一題清掉，不用急。')
-    +'</p><div class="wb-b">'+btn+'</div></div>',go:go};
-}
-
 function viewHome(){
-  const g=S.grade,lv=level(),into=S.xp%400,WB=welcomeBack();
+  const g=S.grade,lv=level(),into=S.xp%400;
   $('#view').innerHTML=`
-  ${WB.html}
   <section class="lvl" aria-label="等級"><div class="lvl-row"><span>Lv.${lv}　${LEVELS[lv-1]}</span><span>${into} / 400 XP</span></div><div class="bar"><i style="width:${into/4}%"></i></div></section>
   <h2>我是幾年級？</h2>
   <div class="grades" role="group" aria-label="年級">${['7','8','9'].map(n=>`<button data-g="${n}" aria-pressed="${n===g}">${GNAME[n]}</button>`).join('')}</div>
@@ -530,7 +448,6 @@ function viewHome(){
   ${ctaBox()}`;
   document.querySelectorAll('.grades button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;save();viewHome()});
   $('#goDaily').onclick=()=>location.hash='#/daily';
-  if($('#wbGo'))$('#wbGo').onclick=()=>startQuiz(WB.go.map(x=>Object.assign({},x)),{back:'#/',fromWrong:true});
   bindUnits()}
 
 /* 歷屆試題區：會考、統測分開列，另有每日一題與歷屆錯題本 */
@@ -627,64 +544,6 @@ function answer(k){
   if(Q.meta.top)topHit(ok);
 }
 function next(){if(!Q)return;clearTimeout(Q.auto);if(Q.meta.adv&&Q.hearts<=0)return finish();Q.i++;if(Q.i<Q.items.length)drawQ();else finish()}
-/* 這一回答錯的題目 → 算出「錯在哪、下一步做什麼」。
-   只報分數是遊戲回饋；學生自己看不出「我錯的其實是同一件事」，那才是老師的價值。
-
-   分類不用另外加欄位：tag 的最後一段本來就是單元／章節名
-   （單元題「冊名・單元名」，真題「115 年會考 第 3 題・相似形」）。
-
-   要帶 all（整回的題目），因為一定要先知道這回跨不跨單元：
-   練單一章節時講「6 題全部錯在平方根」是廢話，整回本來就只有那一章。
-   跨單元才有「錯得集中」這回事，同單元要改看「錯掉的比例」。
-
-   會考／統測真題另外有全國答對率，六成以上的人都對卻錯掉的是基本盤，最該先補。 */
-function diagnose(wrong,all,done){
-  if(!wrong||!wrong.length)return'';
-  // 闖關的愛心用完會提早結束，後面的題目根本沒作答。
-  // 拿 items.length 當分母會變成「剩下的都對」這種騙人的話，所以只算真的答過的。
-  const n=wrong.length;
-  const tot=Math.max(done||0,n);
-  const items=(all&&all.length?all:wrong).slice(0,tot);
-  const multi=new Set(items.map(chOf).filter(Boolean)).size>1;
-  const cnt={};wrong.forEach(it=>{const c=chOf(it);if(c)cnt[c]=(cnt[c]||0)+1});
-  const rank=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  const focus=multi&&rank.length&&rank[0][1]>=2&&rank[0][1]*2>=n?rank[0]:null;
-  const half=n*2>=tot, name=rank.length?rank[0][0]:'這個單元';
-  const lines=[];
-  if(n===1)
-    lines.push(rank.length?'只錯一題，在「<b>'+rank[0][0]+'</b>」。一題也要弄懂再走，段考不會只考一次。'
-                          :'只錯一題。弄懂再走，段考不會只考一次。');
-  else if(!multi)
-    lines.push((n===tot?'你答過的 '+tot+' 題<b>全錯</b>。':'答過的 '+tot+' 題裡錯了 <b>'+n+' 題</b>。')+(half
-      ?'這不是細節沒注意，是「<b>'+name+'</b>」整個觀念要重看一次。'
-      :'剩下的都對，表示觀念有了，是幾個特定題型還沒熟。'));
-  else if(focus)
-    lines.push((focus[1]===n?'這 '+n+' 題<b>全部</b>錯在「<b>'+focus[0]+'</b>」。'
-                            :'錯的 '+n+' 題裡，有 <b>'+focus[1]+' 題</b>都在「<b>'+focus[0]+'</b>」。')
-               +'同一個地方連著錯，通常不是粗心，是這個觀念還沒穩。');
-  else if(rank.length>=3)
-    lines.push('這 '+n+' 題錯得比較散（'+rank.slice(0,3).map(x=>x[0]).join('、')+'…），不是單一觀念的問題，一題一題看懂就好。');
-  else if(rank.length)
-    lines.push('錯在「<b>'+rank.map(x=>x[0]).join('</b>」和「<b>')+'</b>」這兩個地方。');
-  // 只有一題時寫「其中…這幾題」會很怪，所以單複數分開寫
-  const easy=wrong.map(it=>it.kind==='hk'&&hkById(it.hk)).filter(q=>q&&q.rate!=null&&q.rate>=.6);
-  if(easy.length){
-    const top=Math.round(Math.max.apply(null,easy.map(q=>q.rate))*100);
-    lines.push(n===1?'這題全國有 <b>'+top+'%</b> 的人答對，屬於基本題。基本題掉分最可惜，一定要補。'
-      :easy.length===1?'其中有 <b>1 題</b>全國 '+top+'% 的人答對。那一題是基本盤，先補它最划算。'
-      :'其中 <b>'+easy.length+' 題</b>全國六成以上的人答對（最高 '+top+'%）。這幾題是基本盤，先補這裡最划算。');
-  }
-  if(!lines.length)return'';
-  const todo=n===1
-      ?(rank.length?'把這題的解析看完，再把「'+rank[0][0]+'」練一次，確定不是剛好猜對別題。':'把這題的解析看完再走。')
-    :!multi
-      ?(half?'先別再刷題了。把「'+name+'」的觀念重看一次，再回來重練這一回。'
-            :'把這 '+n+' 題的解析看完，然後重練一次，目標是全對。')
-    :focus
-      ?'先把「'+focus[0]+'」這幾題重做一次。還是錯，就是觀念要重看，不是多寫幾題能解決的。'
-      :'今天先把這 '+n+' 題錯題清掉，不要急著往下一個單元。';
-  return '<div class="diag"><b>這次錯在哪</b>'+lines.map(t=>'<p>'+t+'</p>').join('')+'<p class="do">下一步：'+todo+'</p></div>';
-}
 function finish(){
   if(Q.meta.adv)return advFinish();
   if(Q.meta.top)return topChargeEnd();
@@ -699,7 +558,6 @@ function finish(){
     <div class="score">${r} / ${n}</div>
     <b>${stars===3?'全對！這個單元你已經掌握了！':stars===2?'很好！再細心一點就全對了。':stars===1?'有進步空間，看完錯題再挑戰一次。':'先別灰心，把錯題弄懂最重要。'}</b>
     <span class="hint">獲得 ${gain} XP${newBest?'・刷新這個單元的最佳紀錄':''}</span>
-    ${diagnose(Q.wrongNow,Q.items,Q.right+Q.wrongNow.length)}
     <div class="btns"><button class="btn primary" id="again">再練一次</button>${Q.wrongNow.length?`<button class="btn" id="review">重做這次的錯題（${Q.wrongNow.length}）</button>`:''}<a class="btn" href="#/">回首頁</a></div>
   </section>
   ${Q.wrongNow.length?ctaBox():''}`;
@@ -905,7 +763,6 @@ function advFinish(){
     <span class="hint">答對 ${r} / ${n} 題・剩下 ${Q.hearts} 顆愛心${A.boss?'・魔王血量 '+Q.hp:''}・獲得 ${gain} XP${stars>old&&old?'・刷新最佳紀錄':''}</span>
     ${win&&A.king?`<div class="reward"><div class="badge" aria-hidden="true">🏆</div><b>🏆 得到「${bookName(A.book)} 冊王」徽章！</b><span>整冊 20 題混合通過，另外加 3 顆星</span></div>`:''}
     ${win&&A.boss?`<div class="reward"><div class="badge" aria-hidden="true">${T.badge}</div><b>🏅 得到「${T.name}」徽章！</b></div>`:''}
-    ${diagnose(Q.wrongNow,Q.items,Q.right+Q.wrongNow.length)}
     <div class="btns">${nextOk?`<button class="btn primary" id="advNext">下一關 →</button>`:''}<button class="btn${nextOk?'':' primary'}" id="again">${win?'再玩一次':'再試一次'}</button>${Q.wrongNow.length?`<button class="btn" id="review">看錯題（${Q.wrongNow.length}）</button>`:''}<a class="btn" href="${Q.meta.back}">回地圖</a></div>
   </section>
   ${win&&(A.boss||A.king)?classCta():win?'':ctaBox()}`;
@@ -1684,24 +1541,9 @@ function topResult(st){
 }
 
 /* ---------- 路由 ---------- */
-/* 哪些路由需要真題題庫：會考、統測、歷屆試題區、真題每日一題、錯題本，
-   以及單元 id 不是 m- 開頭的（m- 是出題程式產生的單元，不需要真題）。 */
-function needExam(p){
-  if(['hk','tc','exam','daily1','wrong'].indexOf(p[0])>=0)return true;
-  if(p[0]==='q'){const id=p.slice(1).join('/');return id.slice(0,1)!=='m'}
-  return false;
-}
 function route(){
   if(Q)clearTimeout(Q.auto);topStop();
   const h=decodeURIComponent(location.hash.slice(1)||'/'),p=h.split('/').filter(Boolean);header();window.scrollTo(0,0);
-  // 真題題庫是用到才載的，沒載好就先顯示載入中，載完再走一次同一條路由
-  if(needExam(p)&&!window.__EXAM.ready){
-    $('#view').innerHTML='<div class="card" style="text-align:center;padding:28px"><div style="font-size:15px">正在載入歷屆真題題庫…</div><div class="note" style="margin-top:6px">第一次進來要下載，之後就不用了</div></div>';
-    loadExamData().then(route).catch(()=>{
-      $('#view').innerHTML='<div class="card" style="text-align:center;padding:28px"><div style="font-size:15px">真題題庫載入失敗</div><div class="note" style="margin-top:6px">檢查一下網路，重新整理再試一次。</div></div>';
-    });
-    return;
-  }
   if(p[0]==='game')return viewGame();
   if(p[0]==='adv'){if(p[2]!=null&&startAdv(+p[1],+p[2]))return;return viewAdv(p[1]!=null?+p[1]:null)}
   if(p[0]==='top')return viewTop();
@@ -1732,6 +1574,5 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 (function(){var n=0,t=setInterval(function(){var el=document.getElementById('busuanzi_value_page_pv'),v=parseInt(el&&el.textContent,10);
   if(v>0){clearInterval(t);el.textContent=v.toLocaleString('en-US');document.getElementById('visits').hidden=false}else if(++n>40)clearInterval(t)},500)})();
 </script>
-<script src="../assets/search.js" defer></script>
 </body>
 </html>

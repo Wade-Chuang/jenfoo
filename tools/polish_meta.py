@@ -13,6 +13,7 @@
     python tools/polish_meta.py          # 檢查並補齊全站
     python tools/polish_meta.py --dry    # 只看會改哪些，不真的改
 """
+import json
 import os
 import re
 import sys
@@ -22,6 +23,17 @@ SITE = "https://wade-chuang.github.io/jenfoo/"
 BRAND = "正賦文理短期補習班"
 THEME = "#1b2430"            # CI 深藍，手機瀏覽器上緣會跟著變色
 DEFAULT_OG = SITE + "img/og.jpg"
+
+# 這幾頁有自己的分享預覽圖（tools/build_og_images.py 的 TOOLS 產的）。
+# 共用一張通用圖時，六頁貼到 LINE 看起來一模一樣，分不出點進去是什麼。
+PAGE_OG = {   # 值是 img/og/og-<值>.jpg 的 <值>
+    "luodian/index.html": "luodian",
+    "luodian/tc.html": "luodian-tc",
+    "portfolio/index.html": "portfolio",
+    "voc/index.html": "voc",
+    "explore/index.html": "explore",
+    "apcs/practice/index.html": "apcs",
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -47,18 +59,78 @@ def page_url(rel):
     return SITE + rel
 
 
+def og_named(name):
+    """img/og/og-<name>.jpg 存在就回它的網址，不存在回 None。"""
+    if name and os.path.exists(os.path.join(ROOT, "img", "og", "og-%s.jpg" % name)):
+        return SITE + "img/og/og-%s.jpg" % name
+    return None
+
+
 def og_image(rel):
-    """國中社會漫畫每一冊有自己的預覽圖，其他用官網通用圖。"""
+    """國中社會漫畫每一冊、升學工具各頁有自己的預覽圖，其他用官網通用圖。"""
     rel = rel.replace(os.sep, "/")
     m = re.match(r"social/([a-z]{3}\d[ab])/", rel)
     if m:
-        p = os.path.join(ROOT, "img", "og", "og-%s.jpg" % m.group(1))
-        if os.path.exists(p):
-            return SITE + "img/og/og-%s.jpg" % m.group(1)
-    if rel == "social/index.html" and os.path.exists(
-            os.path.join(ROOT, "img", "og", "og-social.jpg")):
-        return SITE + "img/og/og-social.jpg"
+        return og_named(m.group(1)) or DEFAULT_OG
+    if rel == "social/index.html":
+        return og_named("social") or DEFAULT_OG
+    if rel in PAGE_OG:
+        return og_named(PAGE_OG[rel]) or DEFAULT_OG
     return DEFAULT_OG
+
+
+SECTION = {
+    "classes": "班別與課程", "teacher": "莊老師", "learn": "學習中心",
+    "news": "最新消息", "luodian": "落點分析", "portfolio": "備審小幫手",
+    "voc": "技高專業科目", "practice": "線上練習", "quiz": "數學練習卷出題",
+    "science": "國中自然", "social": "國中社會", "explore": "學群探索",
+    "apcs": "APCS", "videos": "影片", "cards": "圖卡", "search": "站內搜尋",
+    "jh-planet": "探險星球", "u": "單元", "tools": "小工具",
+}
+
+
+SOC_SUBJ = {"civ": "公民", "geo": "地理", "his": "歷史"}
+SOC_GRADE = {"7a": "國一上", "7b": "國一下", "8a": "國二上",
+             "8b": "國二下", "9a": "國三上", "9b": "國三下"}
+
+
+def seg_name(seg):
+    """資料夾名稱 → 看得懂的中文。社會漫畫的 civ7a 這種代號要拆成「公民 國一上」。"""
+    if seg in SECTION:
+        return SECTION[seg]
+    m = re.fullmatch(r"([a-z]{3})(\d[ab])", seg)
+    if m and m.group(1) in SOC_SUBJ and m.group(2) in SOC_GRADE:
+        return "%s %s" % (SOC_SUBJ[m.group(1)], SOC_GRADE[m.group(2)])
+    return seg
+
+
+def breadcrumb_ld(rel, title):
+    """產生 BreadcrumbList：Google 搜尋結果會把路徑顯示成「正賦文理 › 學習中心 › …」，
+    比一長串網址好認，也讓第二層的頁面有機會拿到 sitelink。首頁本身不需要。
+
+    最後一層一律用頁面標題的第一段，不要用資料夾名字——apcs/practice/ 用資料夾會
+    變成「APCS › 線上練習」，跟站上另一個「線上練習」撞名。"""
+    rel = rel.replace(os.sep, "/")
+    parts = rel.split("/")
+    if parts[0] in ("index.html", "404.html", "count.html"):
+        return ""
+    leaf = (title or "").split("｜")[0].strip()
+    folders = parts[:-1]
+    if parts[-1] == "index.html":      # 資料夾首頁：最後一層就是這個資料夾本身
+        folders = folders[:-1]
+    items, acc = [{"name": "首頁", "item": SITE}], ""
+    for seg in folders:
+        acc += seg + "/"
+        items.append({"name": seg_name(seg), "item": SITE + acc})
+    if leaf:
+        items.append({"name": leaf, "item": page_url(rel)})
+    if len(items) < 2:
+        return ""
+    return json.dumps({
+        "@context": "https://schema.org", "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": it["name"], "item": it["item"]}
+            for i, it in enumerate(items)]}, ensure_ascii=False)
 
 
 def esc(s):
@@ -87,6 +159,15 @@ def fix(path):
     desc = grab(html, r'<meta\s+name="description"\s+content="(.*?)"')
     url = page_url(rel)
     img = og_image(rel)
+
+    # og:image 只在「目前寫的是通用圖、而這一頁已經有專屬圖」時才換。
+    # 不能一律覆寫：apcs/、practice/、quiz/、social/ 各自有手做的 og.jpg，會被蓋掉。
+    if img != DEFAULT_OG:
+        pat = r'(<meta\s+property="og:image"\s+content=")(.*?)(")'
+        m = re.search(pat, html, re.I | re.S)
+        if m and m.group(2) == DEFAULT_OG:
+            html = html[:m.start()] + m.group(1) + img + m.group(3) + html[m.end():]
+            added.append("og:image（換成專屬圖）")
 
     # 改過標題或說明之後，分享預覽的 og 也要跟著換，否則 LINE 上還是舊的
     for prop, want in (("og:title", title), ("og:description", desc)):
@@ -130,6 +211,10 @@ def fix(path):
     need('property="og:locale"', '<meta property="og:locale" content="zh_TW">')
     need('name="twitter:card"',
          '<meta name="twitter:card" content="summary_large_image">')
+    crumb = breadcrumb_ld(rel, title)
+    if crumb:
+        need('"BreadcrumbList"',
+             '<script type="application/ld+json">%s</script>' % crumb)
 
     if block:
         # 有些頁面沒寫 </head>（瀏覽器容忍，但要有個插入點），

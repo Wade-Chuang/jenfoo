@@ -51,8 +51,9 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
 .top nav a[aria-current="page"]{color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--brass)}
 @media (max-width:900px){
   .top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:0;gap:10px}
-  .top nav{order:3;width:100%;margin:0;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}
-  .top nav a{white-space:nowrap;font-size:14px;padding:6px 10px}
+  /* 六個項目在 375px 放不下，原本橫捲會把「最新消息」切掉又沒有提示；改成折成兩列，全部看得到 */
+  .top nav{order:3;width:100%;margin:0;flex-wrap:wrap;row-gap:2px;padding-bottom:6px}
+  .top nav a{white-space:nowrap;font-size:14px;padding:11px 10px}
   .top-cta{margin-left:auto}
 }
 
@@ -63,6 +64,8 @@ code{font-family:var(--mono);background:var(--brass-soft);padding:1px 6px;border
 .shead h2{font-size:clamp(26px,3.4vw,36px)}
 .shead p:not(.label){margin-top:14px;color:var(--ink-2)}
 .shead.row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;max-width:none}
+/* 手機：標題和右邊的「全部看 →」不要並排搶寬度，不然大標一行只剩四五個字 */
+@media (max-width:640px){.shead.row{flex-direction:column;align-items:flex-start;gap:10px}}
 .two{display:grid;grid-template-columns:1.5fr 1fr;gap:56px;align-items:start}
 @media (max-width:900px){.band{padding:64px 0}.two{grid-template-columns:1fr;gap:40px}}
 
@@ -324,14 +327,6 @@ footer .brand small{color:#c7cedb}
   .hero.slim .cta{margin-top:14px}.hero.slim .cta .btn-line{display:none}.hero.slim .cta .btn{padding:9px 18px;font-size:14px}
   .band.play{padding:20px 0 48px}.band.play .shead{margin-bottom:18px}
 }
-
-/* 頁尾「家長常看」：在地搜尋常用的詞，給 Google 也給家長 */
-.flinks{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
-.flinks b{color:#fff;margin:0}
-.flinks a{color:#c7cedb;text-decoration:none}
-.flinks a:hover{color:var(--brass,#c69e46);text-decoration:underline}
-.flinks + .fbottom{margin-top:18px;padding-top:0;border-top:0}
-
 /* 學習中心：加 LINE 領講義 */
 .lineband{padding:40px 0 8px}
 .lb-card{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;background:var(--surface);border:2px solid var(--line-green);border-radius:var(--radius);padding:32px}
@@ -347,17 +342,3 @@ footer .brand small{color:#c7cedb}
 .lb-qr b{color:var(--ink);font-size:16px}
 @media (max-width:760px){.lb-card{grid-template-columns:1fr;padding:22px;gap:22px}.lb-qr img{width:150px;height:150px}.lb-kw{grid-template-columns:1fr}}
 .lb-text .note{margin:16px 0 0}
-
-.notice.notice-apcs{background:linear-gradient(90deg,#1F3A5F,#2C4F7C)}
-.notice.notice-apcs a{color:#fff}
-.notice.notice-apcs b{color:#F3D77A}
-.notice.notice-apcs em{color:#F3D77A}
-
-/* 首頁「11 月剛上線」三格：一排三個，手機一行一個。
-   .tiles.three 比 .tiles 多一個 class，所以上面 900px 的兩欄規則不會蓋過來。 */
-.tiles.three{grid-template-columns:repeat(3,1fr)}
-.tiles.three .tile{min-height:224px}
-@media (max-width:900px){.tiles.three{grid-template-columns:1fr}.tiles.three .tile{min-height:0}}
-
-/* 磚裡內文要強調數字時用 <b>，但 .tile b 是 21px 標題樣式，會把數字撐得比標題還大 */
-.tile .sub b{font:inherit;font-weight:700;color:#fff}

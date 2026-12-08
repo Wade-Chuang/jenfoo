@@ -34,8 +34,7 @@ header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
 .brand small{display:block;font:400 12px/1.4 var(--sans);color:#c9d1de;margin-top:4px}
 .top .saved{margin-left:auto;font-size:13px;color:#c9d1de}
 .top a.home{font-size:14px;color:#e7d3a0;text-decoration:none;white-space:nowrap}
-/* 手機：頁首有 4 個工具互連＋搜尋鈕，不換行的話品牌字會被擠成一個字一行 */
-@media(max-width:760px){header.top .wrap{flex-wrap:wrap;gap:4px 10px;min-height:0;padding-top:9px;padding-bottom:9px}.top .saved{display:none}.brand{flex:0 0 100%;min-width:0}.top a.home{font-size:13px;margin-left:0}}
+@media(max-width:520px){.top .saved{display:none}.top a.home{margin-left:auto}}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav.tabs .wrap::-webkit-scrollbar{display:none}
@@ -204,19 +203,17 @@ dialog .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:1
 <link rel="canonical" href="https://wade-chuang.github.io/jenfoo/portfolio/">
 <meta property="og:url" content="https://wade-chuang.github.io/jenfoo/portfolio/">
 <meta property="og:site_name" content="正賦文理短期補習班">
-<meta property="og:image" content="https://wade-chuang.github.io/jenfoo/img/og.jpg">
+<meta property="og:image" content="https://wade-chuang.github.io/jenfoo/img/og/og-portfolio.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "備審小幫手", "item": "https://wade-chuang.github.io/jenfoo/portfolio/"}]}</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home">備審小幫手<small>莊老數學教室｜正賦文理 免費提供</small></a>
   <span class="saved" id="savedAt"></span>
-  <a class="home" href="../luodian/">學測落點</a>
-  <a class="home" href="../luodian/#ast">分科落點</a>
-  <a class="home" href="../luodian/tc.html">統測落點</a>
-  <a class="home" href="../learn/">更多免費資源 →</a>
+  <a class="home" href="https://wade-chuang.github.io/jenfoo/learn/" target="_blank" rel="noopener">更多免費資源 →</a>
 </div></header>
 
 <nav class="tabs" aria-label="功能"><div class="wrap">
@@ -425,14 +422,6 @@ dialog .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:1
 </div>
 </main>
 
-<!--handout-->
-<style>.jhc{background:#0f1b30;color:#fff;padding:26px 0;font-family:system-ui,'Noto Sans TC',sans-serif}.jhc *{box-sizing:border-box}.jhc-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.jhc-t{flex:1 1 340px;min-width:0}.jhc-lab{font-size:12.5px;letter-spacing:.12em;color:#c69e46;font-weight:700;margin:0}.jhc h2{margin:6px 0 6px;font-size:21px;line-height:1.45}.jhc p.sub{margin:0 0 12px;font-size:14px;color:#aab3c4;line-height:1.7}.jhc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.jhc li{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:#dfe4ec;line-height:1.6}.jhc code{background:rgba(198,158,70,.16);border:1px solid rgba(198,158,70,.45);color:#f0d389;border-radius:6px;padding:2px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}.jhc .note{margin:12px 0 0;font-size:12.5px;color:#8e98ab}.jhc-q{flex:0 0 auto;text-align:center}.jhc-q img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}.jhc-q b{display:block;margin-top:6px;font-size:13px;color:#dfe4ec}.jhc-q a{display:inline-block;margin-top:8px;background:#06c755;color:#fff;text-decoration:none;border-radius:9px;padding:9px 16px;font-size:14.5px;font-weight:700}@media (max-width:640px){.jhc-in{gap:16px}.jhc-q{flex:1 1 100%}.jhc-q img{margin:0 auto}}</style>
-<section class="jhc no-print" aria-label="免費講義"><div class="jhc-in"><div class="jhc-t"><p class="jhc-lab">免費講義・全台都能領</p><h2>加 LINE 傳關鍵字，莊老師直接把講義給你。</h2><p class="sub">不用註冊、不用留 email，加好友後傳下面的關鍵字，馬上收到下載連結。</p><ul><li><code>高中生</code><span>學測數學圖解筆記 試閱版（數A／數B）</span></li><li><code>總複習A</code><span>學測數A 第一到三冊總複習（講義＋模擬卷＋詳解）</span></li><li><code>總複習B</code><span>學測數B 第一到三冊總複習（講義＋模擬卷＋詳解）</span></li></ul><p class="note">不知道傳什麼？傳「講義」看全部清單。</p></div><div class="jhc-q"><img src="../img/line-qr.png" width="132" height="132" alt="LINE 官方帳號 @chuanglaomath 加好友 QR Code" loading="lazy"><b>@chuanglaomath</b><a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE 領講義</a></div></div></section>
-<!--/handout-->
-<!--related-->
-<style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
-<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../luodian/" class="next"><em>還沒算落點？先看哪些校系有機會</em><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../practice/"><b>數學線上練習</b><span>國中到技高 133 單元，答完馬上批改</span></a><a href="../quiz/"><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../jh-planet/"><b>國中探險星球</b><span>轉星球登島：數學・自然・社會 170 個地點</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
-<!--/related-->
 <footer><div class="wrap">
   備審小幫手 由 <b>莊老數學教室｜正賦文理短期補習班</b> 免費提供（宜蘭羅東・府教終字第0990094303號）<br>
   <a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">LINE 官方帳號 @chuanglaomath</a>　<a href="https://www.youtube.com/@chuanglaomath" target="_blank" rel="noopener">YouTube @chuanglaomath</a>　<a href="https://www.instagram.com/jf_chuang/" target="_blank" rel="noopener">IG @jf_chuang</a>　<a href="https://www.facebook.com/profile.php?id=100054212841294" target="_blank" rel="noopener">FB 粉絲專頁</a><br>
@@ -1211,7 +1200,6 @@ renderCounts();route();
 </script>
 <script src="link_luodian.js?v=3c44a43a"></script>
 <script src="track.js?v=fb63d432"></script>
-<script src="check.js?v=4f7e9711"></script>
 <div style="text-align:center;font-size:13px;color:#8a93a3;margin:10px 0 24px;line-height:2">
   <span id="visits" hidden>備審小幫手累計使用 <b id="busuanzi_value_page_pv"></b> 人次</span>
   <span id="brandTotal" hidden>　正賦全站累計 <b></b> 人次</span>
