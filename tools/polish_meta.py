@@ -13,6 +13,7 @@
     python tools/polish_meta.py          # 檢查並補齊全站
     python tools/polish_meta.py --dry    # 只看會改哪些，不真的改
 """
+import hashlib
 import json
 import os
 import re
@@ -36,6 +37,9 @@ PAGE_OG = {   # 值是 img/og/og-<值>.jpg 的 <值>
 }
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+_CSS = os.path.join(os.path.dirname(HERE), "assets", "site.css")
+CSS_V = (hashlib.md5(open(_CSS, "rb").read()).hexdigest()[:8]
+         if os.path.exists(_CSS) else "")
 ROOT = os.path.dirname(HERE)
 
 GA = """<!-- Google tag (gtag.js) -->
@@ -146,6 +150,15 @@ def fix(path):
     rel = os.path.relpath(path, ROOT)
     html = open(path, encoding="utf-8", errors="ignore").read()
     added = []
+
+    # 0. 樣式檔加上內容版本號。沒有的話，回訪的人會一直用瀏覽器快取裡的舊 CSS，
+    #    改好的版面要等他們的快取自己過期才看得到。
+    if CSS_V:
+        new, n = re.subn(r'(href="[^"]*assets/site\.css)(\?v=[a-f0-9]+)?"',
+                         r'\1?v=%s"' % CSS_V, html)
+        if n and new != html:
+            html = new
+            added.append("site.css 版本號")
 
     # 1. 分析碼：接在 <head> 後面，越早越好
     if GA_ID not in html:
