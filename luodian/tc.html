@@ -102,7 +102,7 @@ footer{color:var(--mute);font-size:12.5px;line-height:1.8;padding:16px 0 30px;bo
     <div class="panel" id="pickPanel"><h2 id="pickTitle">推薦志願</h2><div id="picks"></div>
       <div class="no-print" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="usePicks">把這些放進我的志願</button><button class="btn ghost" id="shareParent">🔗 分享結果給家長</button></div>
       <div id="pickBS" class="no-print" hidden style="margin-top:12px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;background:var(--gold3)"></div>
-      <div id="shareBox" class="no-print" hidden style="margin-top:8px"><div class="note">把這個連結傳給家長，打開就會看到同一份結果（成績只放在連結裡，不會上傳到任何伺服器）：</div><input id="shareLink" readonly onclick="this.select()" style="margin-top:4px;font-size:13px"></div>
+      <div id="shareBox" class="no-print" hidden style="margin-top:8px"><div class="note">把這個連結傳給家長，打開就會看到同一份結果（成績只放在連結裡，不會上傳到任何伺服器）：</div><input id="shareLink" aria-label="分享給家長的結果連結" readonly onclick="this.select()" style="margin-top:4px;font-size:13px"></div>
     </div>
     <div class="panel no-print" style="background:#eefaf2;border-color:#bfe6cc"><b>🔔 116 簡章公布後，機率會更新</b><div class="note" style="margin:4px 0 8px">116 學年度簡章（倍率、名額、二階規定）預計 12 月初公布，公布後本站會重新計算。加 LINE 官方帳號，更新時第一時間通知你，也可以直接問莊老師志願怎麼排。</div><a class="btn line" href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE @chuanglaomath 收更新通知</a></div>
   </section>
@@ -115,7 +115,7 @@ footer{color:var(--mute);font-size:12.5px;line-height:1.8;padding:16px 0 30px;bo
 
   <section class="panel no-print" id="explore">
     <h2><span class="n">4</span>找校系</h2>
-    <div class="filters"><input id="kw" type="search" placeholder="搜尋：電機、資工、北科、護理…"><select id="ftier"><option value="">全部等級</option></select><select id="fpub"><option value="">公私立不限</option><option>公立</option><option>私立</option></select><select id="farea"><option value="">全部地區</option></select></div>
+    <div class="filters"><input id="kw" type="search" placeholder="搜尋：電機、資工、北科、護理…"><select id="ftier" aria-label="篩選學校等級"><option value="">全部等級</option></select><select id="fpub" aria-label="篩選公立或私立"><option value="">公私立不限</option><option>公立</option><option>私立</option></select><select id="farea" aria-label="篩選地區"><option value="">全部地區</option></select></div>
     <div class="chips" id="sortbar"></div>
     <div class="chips" id="cchips"></div>
     <div id="list"></div><button class="more" id="more" hidden>顯示更多</button>
@@ -160,6 +160,15 @@ footer{color:var(--mute);font-size:12.5px;line-height:1.8;padding:16px 0 30px;bo
 <script src="tc_stage2.js?v=6b940ccf"></script>
 <script src="tc_fav.js?v=64e5383c"></script>
 <script src="tc_report.js?v=6db01942"></script>
+<!-- 這六支（行事曆、志願排序、落點快照、導覽、備份）2026-12-09 之前只存在 jenfoo/luodian/，
+     從 web/ 重新部署就被洗掉。snaps.js / intro.js / backup.js 與學測版共用同一個資料夾，
+     由 luodian 那一步複製過去。12-10 補回原始檔。 -->
+<script src="tc_cal.js?v=1d121ee7"></script>
+<script src="tc_order.js?v=dd377589"></script>
+<script src="snaps.js?v=0cf6f2d9"></script>
+<script src="tc_snaps.js?v=cfb4f78a"></script>
+<script src="intro.js?v=915c2145"></script>
+<script src="backup.js?v=805c6832"></script>
 <div style="text-align:center;font-size:13px;color:#8a93a3;margin:10px 0 24px;line-height:2">
   <span id="visits" hidden>統測落點分析累計使用 <b id="busuanzi_value_page_pv"></b> 人次</span>
   <span id="brandTotal" hidden>　正賦全站累計 <b></b> 人次</span>

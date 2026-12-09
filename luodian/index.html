@@ -235,7 +235,7 @@ footer{font-size:12.5px;color:var(--mute);padding:10px 16px 60px;max-width:1080p
         <b style="color:var(--navy)">📝 下一步：準備備審資料</b>
         <div class="note" style="margin:4px 0 8px">把這幾個志願帶到「備審小幫手」，116 官方審查項目、必備項目、字數規定、二階比例、繳件與甄試日期會自動帶進去，還會幫你整理哪些資料可以共用。</div>
         <a class="btn navy" id="toBeishen" href="#" target="_blank" rel="noopener" style="text-decoration:none">帶到備審小幫手開始準備 →</a> <button class="btn ghost" id="copyCodes">複製志願代碼</button>
-        <div id="codeWrap" hidden style="margin-top:8px"><div class="note">如果打開後沒有自動帶入：在備審小幫手的「目標校系」按「從落點分析匯入」，貼上這串代碼（點一下就會全選）：</div><input id="codeBox" readonly onclick="this.select()" style="margin-top:4px;width:100%;font-family:monospace;font-size:13px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px"></div>
+        <div id="codeWrap" hidden style="margin-top:8px"><div class="note">如果打開後沒有自動帶入：在備審小幫手的「目標校系」按「從落點分析匯入」，貼上這串代碼（點一下就會全選）：</div><input id="codeBox" aria-label="落點分析匯入代碼" readonly onclick="this.select()" style="margin-top:4px;width:100%;font-family:monospace;font-size:13px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px"></div>
       </div>
       <div class="no-print" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="background:#06c755;color:#fff;text-decoration:none" href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">想請莊老師幫你看志願？加官方 LINE @chuanglaomath</a></div>
     </div>
@@ -245,14 +245,14 @@ footer{font-size:12.5px;color:var(--mute);padding:10px 16px 60px;max-width:1080p
     <h2><span class="n">4</span>找校系</h2>
     <div class="filters">
       <input type="search" id="kw" placeholder="搜尋：資工、醫學、台大、會計…">
-      <select id="fg"><option value="">全部學群</option></select>
-      <select id="fr"><option value="">全部地區</option></select>
-      <select id="ft"><option value="">全部等級</option></select>
+      <select id="fg" aria-label="篩選學群"><option value="">全部學群</option></select>
+      <select id="fr" aria-label="篩選地區"><option value="">全部地區</option></select>
+      <select id="ft" aria-label="篩選學校等級"><option value="">全部等級</option></select>
     </div>
     <div class="filters2">
-      <select id="fs"><option value="">全部學校</option></select>
-      <select id="fsub"><option value="">採計科目：不限</option><option value="no2">篩選不看數學</option><option value="has2">篩選有數學A</option><option value="has3">篩選有數學B</option><option value="no5">篩選不看自然</option><option value="no4">篩選不看社會</option></select>
-      <select id="fs2"><option value="">二階：不限</option><option value="doc">只審資料，不用到校</option><option value="int">有面試／口試</option><option value="wri">有筆試</option></select>
+      <select id="fs" aria-label="篩選學校"><option value="">全部學校</option></select>
+      <select id="fsub" aria-label="篩選採計科目"><option value="">採計科目：不限</option><option value="no2">篩選不看數學</option><option value="has2">篩選有數學A</option><option value="has3">篩選有數學B</option><option value="no5">篩選不看自然</option><option value="no4">篩選不看社會</option></select>
+      <select id="fs2" aria-label="篩選第二階段方式"><option value="">二階：不限</option><option value="doc">只審資料，不用到校</option><option value="int">有面試／口試</option><option value="wri">有筆試</option></select>
       <select id="sort" hidden><option value="rank">依學校排名</option><option value="prob">依機率高→低</option><option value="probAsc">依機率低→高</option><option value="date">依甄試日期</option></select>
     </div>
     <div class="chips" id="sortbar" style="margin-top:10px;align-items:center"></div>
@@ -551,9 +551,18 @@ window.__LD={judgeWith,eqScore,poolCount,st,D,RJ:()=>RJ,TIERS,RG,REG,RN,S5,save,
 </script>
 <script src="ast_data.js?v=1268c866"></script>
 <script src="ast_app.js?v=c54603a1"></script>
+<!-- 這七支（志願排序、第二階段、行事曆、導覽、落點快照、備份）2026-12-09 之前只存在 jenfoo/luodian/，原始檔和 deploy_site.py 都沒有，所以從 web/ 重新部署一次就全部消失、
+     功能在線上死了一天。12-10 補回原始檔，以後重建不會再掉。 -->
+<script src="ast_order.js?v=6d31acac"></script>
 <script src="report_qr.js?v=80eee7b1"></script>
 <script src="report_pdf.js?v=e0276ea4"></script>
+<script src="stage2.js?v=027f09e5"></script>
+<script src="cal.js?v=a11afb9b"></script>
 <script src="share_ld.js?v=96da9a52"></script>
+<script src="intro.js?v=915c2145"></script>
+<script src="snaps.js?v=0cf6f2d9"></script>
+<script src="ast_snaps.js?v=113d5095"></script>
+<script src="backup.js?v=805c6832"></script>
 <div style="text-align:center;font-size:13px;color:#8a93a3;margin:10px 0 24px;line-height:2">
   <span id="visits" hidden>落點分析累計使用 <b id="busuanzi_value_page_pv"></b> 人次</span>
   <span id="brandTotal" hidden>　正賦全站累計 <b></b> 人次</span>

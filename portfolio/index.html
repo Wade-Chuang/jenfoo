@@ -322,7 +322,7 @@ dialog .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:1
   <h2 style="font-size:26px">範例牆</h2>
   <p class="muted" style="margin-top:8px">每篇都標出「這句好在哪」。<b>全部是虛構的示範</b>，看的是寫法，內容一定要換成你自己的經歷，照抄會被看出來。</p>
   <div class="row" style="margin-top:14px">
-    <select id="exGroup" style="width:auto"></select>
+    <select id="exGroup" aria-label="選擇學群看範例" style="width:auto"></select>
     <div class="seg small" id="exSec" style="margin:0"></div>
   </div>
   <div class="exwall" id="exWall" style="margin-top:16px"></div>
@@ -366,7 +366,7 @@ dialog .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:1
     <div class="card">
       <h3 style="font-size:19px">匯出這個校系的草稿</h3>
       <p class="muted" style="margin:6px 0 12px">Word 檔可以再自己排版；PDF 是在列印視窗選「另存為 PDF」。上傳前請對照該系的格式與頁數規定。</p>
-      <select id="exportTarget"></select>
+      <select id="exportTarget" aria-label="選擇要匯出的校系"></select>
       <div id="exportCheck" style="margin-top:12px"></div>
       <div class="row" style="margin-top:12px">
         <button class="btn" id="doDocx">下載 Word 檔</button>
@@ -1208,6 +1208,9 @@ renderCounts();route();
 </script>
 <script src="link_luodian.js?v=3c44a43a"></script>
 <script src="track.js?v=fb63d432"></script>
+<!-- 送出前最後檢查（校名改錯、漏 AI 使用聲明、超字數）。2026-12-09 之前只存在 jenfoo/portfolio/，
+     原始檔沒有，重新部署一次就整塊不見。12-10 補回原始檔。 -->
+<script src="check.js?v=4f7e9711"></script>
 <div style="text-align:center;font-size:13px;color:#8a93a3;margin:10px 0 24px;line-height:2">
   <span id="visits" hidden>備審小幫手累計使用 <b id="busuanzi_value_page_pv"></b> 人次</span>
   <span id="brandTotal" hidden>　正賦全站累計 <b></b> 人次</span>
