@@ -15,8 +15,8 @@
 <meta name="referrer" content="no-referrer-when-downgrade">
 <title>國中探險星球｜數學・自然・社會一顆星球逛完｜莊老數學教室・正賦文理</title>
 <meta name="description" content="轉動星球、登上八座島：國中數學 34 單元、理化生物地科講解影片、地理歷史公民 108 話重點漫畫、會考真題。登島挑戰答對插旗、升等拿稱號、每天三個任務、每週挑戰、探險護照卡可下載分享。免費、不用註冊。">
-<meta property="og:title" content="國中探險星球｜轉星球、登島嶼，國中三年一次逛完">
-<meta property="og:description" content="八座島 192 個地點，登島挑戰答對就插旗、升等拿稱號。免費不用註冊。">
+<meta property="og:title" content="國中探險星球｜數學・自然・社會一顆星球逛完｜莊老數學教室・正賦文理">
+<meta property="og:description" content="轉動星球、登上八座島：國中數學 34 單元、理化生物地科講解影片、地理歷史公民 108 話重點漫畫、會考真題。登島挑戰答對插旗、升等拿稱號、每天三個任務、每週挑戰、探險護照卡可下載分享。免費、不用註冊。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://wade-chuang.github.io/jenfoo/jh-planet/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -511,7 +511,51 @@ body{background:
   .pill,.btnx{padding:5px 11px;font-size:12.5px}
 }
 
+
+/* ── (10) 知識寶物圖鑑 2026-12-09 ───────────────────────────────
+   收集系統本來就做好了（56 件 × 10 材質、詳情頁、分享卡都有），
+   少的是「看得見、想收集」這一層：沒收集的被壓成 brightness(.35) 的全黑塊，
+   上面再蓋一個大「?」，滑鼠移上去只寫「還沒收集的普通寶物」——
+   學生既看不到獎品長什麼樣，也不知道它叫什麼。看不到的東西不會有人想收集。 */
+
+/* 暗一階但看得出來是什麼，和已收集的仍然一眼分得開 */
+#stks img.lock,.bdflip img.lock{filter:grayscale(.9) brightness(.62) contrast(1.04);opacity:.85}
+#stks button.nope:hover img{filter:grayscale(.45) brightness(.82);transform:scale(1.06)}
+#stks button.nope:hover{outline:2px solid rgba(230,200,121,.5);outline-offset:-2px}
+
+/* 鎖縮到角落，不要蓋住圖案 */
+#stks i{position:static;display:block;width:auto;height:auto;padding:0;
+  position:absolute;right:2px;bottom:8px;inset:auto;
+  font-size:11px;line-height:1;opacity:.75;filter:grayscale(1)}
+
+/* 七天內剛拿到的標 NEW */
+#stks u{position:absolute;left:0;top:0;text-decoration:none;font-size:9.5px;font-weight:900;
+  letter-spacing:.04em;background:#c2410c;color:#fff;border-radius:999px;padding:1px 5px;
+  box-shadow:0 2px 6px rgba(0,0,0,.35)}
+
+/* 一座島收齊了要看得出來 */
+.sgrp.full h4{color:#ffe3a3}
+.setdone{margin-left:auto;font-size:11.5px;font-weight:800;color:#1a1405;
+  background:linear-gradient(90deg,#e6c879,#c69e46);border-radius:999px;padding:1px 9px}
+.sgrp.full .sg{outline:1px solid rgba(230,200,121,.45);outline-offset:4px;border-radius:10px}
+
+/* 圖鑑篩選：56 件一次攤開找不到目標，先讓學生挑一個方向 */
+.bdfil{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 8px}
+.bdfil button{border:1px solid rgba(230,200,121,.38);background:rgba(198,158,70,.12);
+  color:#f3dc9c;border-radius:999px;padding:4px 13px;font-size:13px;cursor:pointer;min-height:44px}
+/* 44px 是手指點得到的最小高度，前幾輪體檢已經把全站都調成這個標準 */
+.bdfil button:hover{background:rgba(198,158,70,.26)}
+.bdfil button.on{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:800}
+
+/* 還沒收集時也看得到十階材質，只是全暗 */
+.tierbar.dim span{opacity:.45}
+
 </style>
+<meta property="og:site_name" content="正賦文理短期補習班">
+<meta property="og:url" content="https://wade-chuang.github.io/jenfoo/jh-planet/">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "國中探險星球", "item": "https://wade-chuang.github.io/jenfoo/jh-planet/"}]}</script>
 </head>
 <body>
 <section class="space">
@@ -563,7 +607,7 @@ body{background:
    <h2>🛂 探險護照</h2>
    <p class="note">逛過一個地點蓋銅章、逛過一半變銀章、全部逛完變金章；紅色數字是插了幾面旗。</p>
    <div class="stamps" id="stamps"></div>
-   <div class="album"><b>🏅 知識寶物 <span id="stkN"></span></b><small>56 件寶物分在八座島，<b>在哪座島挑戰就抽那座島的寶物</b>。重複抽到就升級：鐵灰 → 鐵 → 銅 → 純銅 → 銀 → 純銀 → 金 → 純金 → 白金 → 鑽石。<b>每天達成自己的目標必抽一次</b>（插旗、大挑戰 8 題以上也有機會，一天一次）；<b>每天第一次分享寶物卡再多抽一次</b>。</small><div id="stks"></div></div>
+   <div class="album"><b>🏅 知識寶物 <span id="stkN"></span></b><small>56 件寶物分在八座島，<b>在哪座島挑戰就抽那座島的寶物</b>。重複抽到就升級：鐵灰 → 鐵 → 銅 → 純銅 → 銀 → 純銀 → 金 → 純金 → 白金 → 鑽石。<b>每天達成自己的目標必抽一次</b>（插旗、大挑戰 8 題以上也有機會，一天一次）；<b>每天第一次分享寶物卡再多抽一次</b>。</small><div class="bdfil" id="bdfil" role="group" aria-label="圖鑑篩選"><button data-f="all" class="on">全部</button><button data-f="no">還沒收集</button><button data-f="got">已收集</button><button data-f="c">普通</button><button data-f="r">稀有</button><button data-f="l">傳說</button></div><div id="stks"></div></div>
    <div class="pcard"><input id="nick" maxlength="12" placeholder="探險家暱稱（可不填）" aria-label="探險家暱稱"><button id="dlCard">📸 下載我的護照卡</button></div>
    <div class="pcard"><button class="ghost" id="bkSave">💾 備份紀錄</button><button class="ghost" id="bkLoad">📥 還原紀錄</button><button class="ghost" id="install" hidden>📲 加到手機主畫面</button></div>
    <p class="legend">護照卡是 IG 貼文尺寸，可以發限動炫耀。紀錄只存在這台裝置的瀏覽器，不用註冊、不會上傳；要換手機先按「備份紀錄」，把備份碼用 LINE 傳給自己。</p>
@@ -679,6 +723,14 @@ body{background:
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<!--handout-->
+<style>.jhc{background:#0f1b30;color:#fff;padding:26px 0;font-family:system-ui,'Noto Sans TC',sans-serif}.jhc *{box-sizing:border-box}.jhc-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.jhc-t{flex:1 1 340px;min-width:0}.jhc-lab{font-size:12.5px;letter-spacing:.12em;color:#c69e46;font-weight:700;margin:0}.jhc h2{margin:6px 0 6px;font-size:21px;line-height:1.45}.jhc p.sub{margin:0 0 12px;font-size:14px;color:#aab3c4;line-height:1.7}.jhc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.jhc li{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:#dfe4ec;line-height:1.6}.jhc code{background:rgba(198,158,70,.16);border:1px solid rgba(198,158,70,.45);color:#f0d389;border-radius:6px;padding:2px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}.jhc .note{margin:12px 0 0;font-size:12.5px;color:#8e98ab}.jhc-q{flex:0 0 auto;text-align:center}.jhc-q img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}.jhc-q b{display:block;margin-top:6px;font-size:13px;color:#dfe4ec}.jhc-q a{display:inline-block;margin-top:8px;background:#06c755;color:#fff;text-decoration:none;border-radius:9px;padding:9px 16px;font-size:14.5px;font-weight:700}@media (max-width:640px){.jhc-in{gap:16px}.jhc-q{flex:1 1 100%}.jhc-q img{margin:0 auto}}</style>
+<section class="jhc no-print" aria-label="免費講義"><div class="jhc-in"><div class="jhc-t"><p class="jhc-lab">免費講義・全台都能領</p><h2>加 LINE 傳關鍵字，莊老師直接把講義給你。</h2><p class="sub">不用註冊、不用留 email，加好友後傳下面的關鍵字，馬上收到下載連結。</p><ul><li><code>國中生</code><span>國中數學 一到三冊重點整理（每單元附影片 QR）</span></li><li><code>國中圖解</code><span>國中數學圖解筆記 試閱版</span></li><li><code>社會</code><span>國中社會 18 冊重點漫畫＋講義</span></li></ul><p class="note">不知道傳什麼？傳「講義」看全部清單。</p></div><div class="jhc-q"><img src="../img/line-qr.png" width="132" height="132" alt="LINE 官方帳號 @chuanglaomath 加好友 QR Code" loading="lazy"><b>@chuanglaomath</b><a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE 領講義</a></div></div></section>
+<!--/handout-->
+<!--related-->
+<style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
+<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../practice/" class="next"><em>想一次刷整冊數學？</em><b>數學線上練習</b><span>國中到技高 133 單元，答完馬上批改</span></a><a href="../quiz/"><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
+<!--/related-->
 <footer>
  <div>莊老數學教室｜正賦文理　·　<a href="../">回首頁</a>　·　<a href="../learn/">學習中心</a>　·　<a href="../practice/">數學線上練習</a></div>
  <div style="margin-top:6px">星球與島嶼圖像、程式皆為本站自行製作；內容依 108 課綱，各版本章節順序略有不同，請以學校進度為準。</div>
@@ -1509,16 +1561,52 @@ $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');i
   document.querySelector('.space').scrollIntoView({behavior:REDUCE?'auto':'smooth'})});
 function renderStk(){const o=ST.stk||{},key=JSON.stringify(o);if(renderStk.k===key)return;renderStk.k=key;
   $('#stkN').textContent=Object.keys(o).length+' / '+BADGES.length+' 種・升級 '+stagesN()+' / '+BADGES.length*TN.length;
-  const cell=b=>{const tr=tierOf(b.id);return '<button data-bd="'+b.id+'" class="'+(tr>=0?'on t'+tr:'')+'" aria-label="'+(tr>=0?esc(b.n)+'・'+TN[tr]:'還沒收集的'+RNAME[b.r]+'寶物')+'">'+badgeImg(b,tr>=0?'':'lock',Math.max(0,tr))+(tr>=0?'<em>'+TN[tr]+'</em>':'<i>?</i>')+'</button>'};
+  /* 圖鑑的每一格。原本沒收集的蓋一個大大的「?」、連名字都不給
+     （aria 只寫「還沒收集的普通寶物」），學生看不到獎品長什麼樣，也不知道它叫什麼——
+     看不到的東西不會有人想收集。改成：圖案看得見（只是暗一階）、鎖縮到角落、
+     名字與所屬島寫進 title，七天內剛拿到的標 NEW。 */
+  const isNew=id=>{const r=(ST.stk||{})[id];if(!r||!r.d)return false;
+    const d=new Date(r.d+'T00:00:00'),n=new Date(today()+'T00:00:00');
+    return (n-d)/86400000<=7};
+  const cell=b=>{const tr=tierOf(b.id),own=tr>=0,iln=(ISLANDS.find(i=>i.id===b.i)||{}).n||'';
+    const lab=own?b.n+'・'+TN[tr]+'（'+iln+'・'+RNAME[b.r]+'）'
+                 :b.n+'（'+iln+'・'+RNAME[b.r]+'）還沒收集';
+    return '<button data-bd="'+b.id+'" data-r="'+b.r+'" data-own="'+(own?1:0)+'" class="'+(own?'on t'+tr:'nope')+'"'
+      +' title="'+esc(lab)+'" aria-label="'+esc(lab)+'">'
+      +badgeImg(b,own?'':'lock',Math.max(0,tr))
+      +(own?'<em>'+TN[tr]+'</em>'+(isNew(b.id)?'<u>NEW</u>':''):'<i aria-hidden="true">🔒</i>')
+      +'</button>'};
   $('#stks').innerHTML=ISLANDS.map(isl=>{const bs=BADGES.filter(b=>b.i===isl.id);if(!bs.length)return '';const got=bs.filter(b=>tierOf(b.id)>=0).length;
-    return '<div class="sgrp"><h4>'+isl.e+' '+esc(isl.n)+'<small>'+got+' / '+bs.length+'</small></h4><div class="sg">'+bs.map(cell).join('')+'</div></div>'}).join('');loadBD()}
+    const full=got===bs.length;
+    return '<div class="sgrp'+(full?' full':'')+'"><h4>'+isl.e+' '+esc(isl.n)+'<small>'+got+' / '+bs.length+'</small>'
+      +(full?'<span class="setdone">★ 集滿</span>':'')+'</h4><div class="sg">'+bs.map(cell).join('')+'</div></div>'}).join('');
+  applyBdFilter();loadBD()}
+/* 56 件一次攤開會找不到目標，給一排篩選讓學生自己定下一個要收的 */
+let BDFIL='all';
+function applyBdFilter(){
+  document.querySelectorAll('#stks button[data-bd]').forEach(btn=>{
+    const own=btn.dataset.own==='1',r=btn.dataset.r;
+    const show = BDFIL==='all' || (BDFIL==='no'&&!own) || (BDFIL==='got'&&own) || BDFIL===r;
+    btn.hidden=!show});
+  document.querySelectorAll('#stks .sgrp').forEach(g=>{
+    g.hidden=![...g.querySelectorAll('button[data-bd]')].some(b=>!b.hidden)});
+}
+$('#bdfil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
+  BDFIL=b.dataset.f;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
+  applyBdFilter()});
 function openBadge(id){const b=BG(id),tr=tierOf(id),own=tr>=0;
-  $('#bdTitle').textContent=own?'🏅 '+b.n+'・'+TN[tr]:'🔒 還沒收集';
+  /* 原本沒收集時標題只寫「🔒 還沒收集」，連這件寶物叫什麼都看不到。 */
+  $('#bdTitle').textContent=own?'🏅 '+b.n+'・'+TN[tr]:'🔒 '+b.n+'・還沒收集';
   $('#bdBody').innerHTML='<div class="bdflip'+(own?'':' lockd')+'" tabindex="0"><div class="bf">'+badgeImg(b,own?'':'lock',Math.max(0,tr))+'</div><div class="bb"><small>'+esc(b.s)+'・'+RNAME[b.r]+(own?'・'+TN[tr]:'')+'</small><b>'+esc(b.n)+'</b><p>'+esc(own?b.f:'在「'+(ISLANDS.find(i=>i.id===b.i)||{}).n+'」登島挑戰插旗就有機會抽到。')+'</p><span class="seal">正賦文理<br>認證</span></div></div>'+
     (own?'<div class="tierbar">'+TN.map((n,k)=>'<span class="'+(k<=tr?'on':'')+'">'+n+'</span>').join('')+'</div>'+
       '<p class="note" style="text-align:center;margin:6px 0 0">'+(tr<TMAX?'再抽到一次就升成「'+TN[tr+1]+'」・':'已經是最高的鑽石了！・')+'點寶物翻面看小知識</p>'+
       '<div class="qact" style="justify-content:center"><button class="pri" data-sharebadge="'+b.id+'">📤 分享這件寶物'+(ST.shareDay===today()?'':'（今天第一次分享多抽一次）')+'</button></div>'
-    :'<p class="note" style="text-align:center;margin-top:10px">稀有度：'+RNAME[b.r]+'</p>');
+    /* 沒收集的也把十階材質攤出來（全暗），讓學生看得到「這件可以一路養到鑽石」，
+       不然只看到一個鎖，不知道拿到之後還有什麼。 */
+    :'<div class="tierbar dim">'+TN.map(n=>'<span>'+n+'</span>').join('')+'</div>'
+     +'<p class="note" style="text-align:center;margin:6px 0 0">稀有度：'+RNAME[b.r]
+     +'・拿到之後每再抽到一次就升一階，最高鑽石</p>');
   $('#bdlg2').showModal&&$('#bdlg2').showModal();loadBD()}
 $('#stks').addEventListener('click',e=>{const x=e.target.closest('[data-bd]');if(x)openBadge(x.dataset.bd)});
 function renderAch(){
