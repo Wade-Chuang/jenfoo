@@ -102,7 +102,7 @@ details[open]>.grade-head>span::before{transform:rotate(90deg)}
 .check input{accent-color:var(--gold);width:16px;height:16px;margin:0}
 .note{font-size:.78rem;color:var(--muted);background:var(--chip);border-radius:6px;padding:8px 10px;margin:0}
 
-.stage{display:grid;gap:22px;min-width:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;min-width:0}/* 不鎖住欄寬的話，格線欄會被卷子的最小內容撐開：320px 的手機上整張卷子變成 388px 寬，整頁可以左右滑、卷子右邊被切掉（實測 scrollWidth 403）。minmax(0,1fr) 把欄寬壓回容器寬。 */
 .tips{margin-top:14px;padding:14px 14px 10px;border-radius:8px;background:var(--chip);border:1px solid var(--line)}
 .tips h2{margin:0 0 8px;font-size:.85rem;letter-spacing:.1em;color:var(--gold-ink);font-weight:700}
 .tips h2 em{font-style:normal;color:var(--ink);margin-left:6px;letter-spacing:0}
@@ -147,11 +147,11 @@ details[open]>.grade-head>span::before{transform:rotate(90deg)}
 .paper.ans .a{display:flex;gap:2mm;align-items:baseline;break-inside:avoid;min-width:0;padding-block:1mm}
 .paper.ans .a .no{font-weight:700;min-width:7mm;flex:none;font-variant-numeric:tabular-nums}
 .paper.ans .a .body{min-width:0;overflow-wrap:anywhere}
-.paper .cta-box{margin-top:8mm;border:1.2px solid var(--paper-ink);display:grid;grid-template-columns:auto 1fr;gap:5mm;align-items:center;padding:4mm 5mm;font-family:var(--f-body);break-inside:avoid}
+.paper .cta-box{margin-top:8mm;border:1.2px solid var(--paper-ink);display:grid;grid-template-columns:auto minmax(0,1fr);gap:5mm;align-items:center;padding:4mm 5mm;font-family:var(--f-body);break-inside:avoid}
 .paper .cta-box .code{width:24mm;height:24mm}
 .paper .cta-box .code svg{width:100%;height:100%;display:block}
 .paper .cta-box b{font-size:13pt;letter-spacing:.06em}
-.paper .cta-box p{margin:1mm 0 0;font-size:9.5pt;color:#333}
+.paper .cta-box p{margin:1mm 0 0;font-size:9.5pt;color:#333;overflow-wrap:anywhere}/* 解答頁的 QR 說明裡有 youtube.com/@chuanglaomath 這種不會自己斷行的網址，窄螢幕上它會把整欄撐寬。 */
 .paper .foot{margin-top:6mm;padding-top:2mm;border-top:.6px solid var(--paper-line);font-family:var(--f-body);font-size:7.5pt;color:var(--paper-soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .paper mjx-container{color:var(--paper-ink)}
 .paper mjx-container[jax="SVG"]{direction:ltr}
@@ -4491,7 +4491,7 @@ function renderVids(units){
   return ids;
 }
 function render(){
-  if(!state.sel.size){$('vids').hidden=true;$('summary').textContent='還沒有選單元';$('sheet').innerHTML='<div class="empty-sheet">請先在左邊選學段，再勾選要練習的單元<br>勾好之後，卷子會自動出現在這裡</div>';$('answers').innerHTML='';$('answers').hidden=true;return}
+  if(!state.sel.size){$('vids').hidden=true;$('summary').textContent='還沒有選單元';$('sheet').innerHTML='<div class="empty-sheet">請先選學段，再勾選要練習的單元<br>勾好之後，卷子會自動出現在這裡</div>';$('answers').innerHTML='';$('answers').hidden=true;return}
   $('answers').hidden=false;
   const sections=build(),units=sections.map(s=>s.u),grades=[...new Set(units.map(u=>u.g))].map(g=>{const st=stageOf(g);return st==='國中'?g:(st==='國小'?'國小'+glabel(g):st==='技高'?'技高'+glabel(g):glabel(g))}).join('・');
   const total=sections.reduce((n,s)=>n+s.items.length,0),qr=qrSvg();
@@ -4540,7 +4540,14 @@ $('clearAll').addEventListener('click',()=>{state.sel.clear();refresh()});
 $('stageSeg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;state.stage=v;OPEN.clear();const st=STAGES.find(s=>s.k===v);U.forEach(u=>{if(state.sel.has(u.id)&&st.g.includes(u.g))OPEN.add(u.g)});if(!OPEN.size)OPEN.add(st.g[0]);save();renderControls()});
 $('diffSeg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;state.diff=v==='mix'?'mix':+v;refresh()});
 $('numSeg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;state.n=+v;refresh()});
-$('newBtn').addEventListener('click',()=>{state.seed=newSeed();refresh()});
+$('newBtn').addEventListener('click',()=>{
+  state.seed=newSeed();refresh();
+  /* 手機上設定面板本身就有 2,700px 高，卷子排在它下面。按了「出一份新卷子」，
+     整張卷子都在畫面外（375x812 實測：按鈕在 y1264、卷子在 y2793，頁面完全不捲），
+     學生會以為按了沒反應。block:'nearest'＝已經看得到就不動，所以電腦版
+     卷子本來就在右邊時不會亂跳，只有真的看不到才捲最小距離。 */
+  requestAnimationFrame(()=>{try{$('sheet').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});
+});
 $('seedBtn').addEventListener('click',()=>{const v=parseInt($('seedIn').value,10);if(v>=100000&&v<=999999){state.seed=v;refresh()}else{$('seedIn').value=state.seed}});
 $('seedIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('seedBtn').click()});
 $('withAns').addEventListener('change',e=>{state.withAns=e.target.checked;save();document.body.classList.toggle('no-ans',!state.withAns)});

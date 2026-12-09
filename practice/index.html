@@ -149,6 +149,9 @@ footer a{font-weight:700}
 @media (max-width:760px){footer a{display:inline-flex;align-items:center;min-height:44px}footer{gap:0 16px}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (max-width:520px){.tabs{gap:2px}.tabs a{padding:8px 9px;font-size:14.5px;white-space:nowrap}}
+/* 320px 的手機（iPhone SE）上三個分頁要 313px、容器只有 288px，「闖關對戰」會被擠出畫面，
+   而且整頁變成可以左右滑。縮一點內距與字就排得下，不必把分頁藏進橫向捲動裡。 */
+@media (max-width:380px){.tabs a{padding:8px 5px;font-size:13.5px;letter-spacing:0}}
 /* ===== 闖關對戰（移植自啟賦小學堂，改成正賦 CI） ===== */
 :root{--sun:#d9a520}
 .big.game{background:linear-gradient(135deg,#16223a,#23382f);color:#eef1e8;border-color:#16223a}.big.game b{color:#e3c26a}.big.game span{color:#cfd6cc}
