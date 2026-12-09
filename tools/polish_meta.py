@@ -161,7 +161,10 @@ def fix(path):
             added.append("site.css 版本號")
 
     # 1. 分析碼：接在 <head> 後面，越早越好
-    if GA_ID not in html:
+    #    count.html 例外：它是每頁用隱藏 iframe 載入的計數器，不是給人看的頁面。
+    #    裝 GA 的話每一次真實瀏覽都會多記一筆它的瀏覽，GA 總量被灌水一倍，
+    #    count.html 還會變成「最熱門頁面」。
+    if GA_ID not in html and os.path.basename(rel) != "count.html":
         m = re.search(r"<head[^>]*>", html, re.I)
         if not m:
             return rel, ["沒有 head，跳過"], html, False
@@ -240,6 +243,26 @@ def fix(path):
         if not m:
             return rel, ["找不到 head 結尾，跳過"], html, False
         html = html[:m.start()] + "\n".join(block) + "\n" + html[m.start():]
+
+    # 3. 全站累計瀏覽：total.js 會開一個隱藏的 count.html，count.html 自己的
+    #    瀏覽次數就是整站總數。原本只有 20 頁載它，等於 148 頁裡有 128 頁的
+    #    瀏覽從來沒被算進「正賦全站累計」，公開顯示的數字長期嚴重低估。
+    #    這裡只補載入，不動任何頁面的外觀——total.js 找不到 #brandTotal 就不顯示，
+    #    但隱藏 iframe 照樣會把這一次瀏覽算進去。
+    #    count.html 自己不能載（會變成無限巢狀 iframe）；404 是 noindex 的錯誤頁，跳過。
+    base = os.path.basename(rel)
+    if "total.js" not in html and base not in ("count.html", "404.html"):
+        up = "../" * (len(rel.replace(os.sep, "/").split("/")) - 1)
+        tag = '<script src="%stotal.js"></script>' % up
+        m = None
+        for pat in (r"</footer>", r"</body>"):
+            for mm in re.finditer(pat, html, re.I):
+                m = mm
+            if m:
+                break
+        if m:
+            html = html[:m.start()] + tag + chr(10) + html[m.start():]
+            added.append("全站累計計數")
 
     return rel, added, html, bool(added)
 
