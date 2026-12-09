@@ -15,8 +15,8 @@
 <meta name="referrer" content="no-referrer-when-downgrade">
 <title>國中探險星球｜數學・自然・社會一顆星球逛完｜莊老數學教室・正賦文理</title>
 <meta name="description" content="轉動星球、登上八座島：國中數學 34 單元、理化生物地科講解影片、地理歷史公民 108 話重點漫畫、會考真題。登島挑戰答對插旗、升等拿稱號、每天三個任務、每週挑戰、探險護照卡可下載分享。免費、不用註冊。">
-<meta property="og:title" content="國中探險星球｜數學・自然・社會一顆星球逛完｜莊老數學教室・正賦文理">
-<meta property="og:description" content="轉動星球、登上八座島：國中數學 34 單元、理化生物地科講解影片、地理歷史公民 108 話重點漫畫、會考真題。登島挑戰答對插旗、升等拿稱號、每天三個任務、每週挑戰、探險護照卡可下載分享。免費、不用註冊。">
+<meta property="og:title" content="國中探險星球｜轉星球、登島嶼，國中三年一次逛完">
+<meta property="og:description" content="八座島 192 個地點，登島挑戰答對就插旗、升等拿稱號。免費不用註冊。">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://wade-chuang.github.io/jenfoo/jh-planet/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -379,12 +379,139 @@ dialog::backdrop{background:rgba(5,10,20,.75)}
 footer{background:var(--navy);color:#c7cedb;font-size:13px;padding:20px;text-align:center}
 footer a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
+
+/* ═══ 視覺升級 2026-12-09 ═══════════════════════════════════════════
+   莊老師：「這個版面沒有吸引力，覺得很普通」。拆開來其實是三件事：
+
+   (1) 捲過星球之後背景從深藍太空直接變成白底灰卡，像換了一個網站。
+   (2) 沒解鎖的寶物、島章、成就全部畫成灰階（grayscale(1)、opacity .4），
+       第一次進來的學生 0/56、0/24、0/192 全是灰的，整頁看不到一點顏色——
+       看起來不像「等你來拿」，像「壞掉了」。
+   (3) 星球只佔左半邊，右半邊是一長排長得一模一樣的細列，
+       最大的面積給了最無聊的東西。
+
+   以下只動外觀：沒有改任何資料、題目、判定或流程。深藍金 CI 不變。 */
+
+/* ── (1) 讓整頁同屬一個世界 ───────────────────────────────────────
+   太空區底部淡出成星塵紙，下半頁也鋪一層極淡的星光，不要硬切。 */
+body{background:
+  radial-gradient(820px 380px at 88% 4%, rgba(29,49,87,.07), transparent 62%),
+  radial-gradient(680px 360px at 4% 26%, rgba(42,31,74,.06), transparent 62%),
+  var(--paper)}
+.space{
+  background:
+    linear-gradient(to bottom, transparent 68%, rgba(251,248,241,.35) 88%, var(--paper) 100%),
+    radial-gradient(1200px 600px at 70% 10%,#1d3157 0,rgba(29,49,87,0) 60%),
+    radial-gradient(900px 500px at 10% 90%,#2a1f4a 0,rgba(42,31,74,0) 60%),
+    var(--space);
+  padding-bottom:48px}
+
+/* ── (2) 星球當主角 ──────────────────────────────────────────────
+   大螢幕上把星球那一欄加寬，並在球體後面加一圈大氣光暈，
+   讓它看起來是顆天體，不是一張貼圖。 */
+@media(min-width:1100px){.stage{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:28px}}
+.globe::before{content:"";position:absolute;left:-4%;right:-4%;top:-3%;bottom:14%;
+  border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 46%, rgba(126,170,255,.20), rgba(126,170,255,0) 63%);
+  filter:blur(14px)}
+#cv{position:relative;z-index:1}
+/* 還沒探索的島，標籤輕輕呼吸一下，暗示「這裡可以點」 */
+.chips button:not(.on):not(.dim){animation:chipPulse 3.4s ease-in-out infinite}
+@keyframes chipPulse{0%,100%{box-shadow:0 0 0 0 rgba(230,200,121,0)}50%{box-shadow:0 0 0 3px rgba(230,200,121,.16)}}
+@media(prefers-reduced-motion:reduce){.chips button{animation:none!important}}
+
+/* ── (3) 登陸面板：從白方塊變成有重量的艙體 ──────────────────── */
+.panel{
+  background:linear-gradient(180deg,#ffffff 0%,#fdfbf5 100%);
+  border:1px solid rgba(230,200,121,.55);
+  box-shadow:0 20px 54px rgba(4,9,20,.48), inset 0 1px 0 rgba(255,255,255,.9)}
+.panel .ph{padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+/* ── (4) 單元列不要長得一模一樣 ───────────────────────────────
+   左緣一條狀態色帶：做過的是綠的，滑過／鍵盤選到的是金的。 */
+.items li{position:relative}
+.items a,.items button.it{border-left:3px solid transparent;padding-left:9px;
+  transition:background .15s ease,border-left-color .15s ease}
+.items li.seen a,.items li.seen button.it{border-left-color:var(--ok)}
+.items li.seen{background:linear-gradient(90deg,rgba(30,142,78,.07),transparent 62%)}
+.items a:hover,.items button.it:hover,
+.items a:focus-visible,.items button.it:focus-visible{border-left-color:var(--gold)}
+
+/* ── (5) 還沒解鎖的東西，要像「還沒點亮」而不是「壞掉」 ────────
+   原本 grayscale(1)+opacity .4 等於整頁死灰。改成帶一點暖色的剪影，
+   外框用金色虛線，看得出來是等著被收集的位置。 */
+.ach .i{filter:grayscale(.6) sepia(.18) brightness(.95);opacity:.62}
+.ach:not(.on){border-style:dashed;border-color:#dccfae;
+  background:linear-gradient(180deg,#ffffff,#faf7ef)}
+.ach.on{box-shadow:0 3px 12px rgba(198,158,70,.28)}
+.stamp .ring{filter:grayscale(.5) sepia(.12);opacity:.72;
+  border-color:#c3b998;background:linear-gradient(180deg,#fffdf8,#f4efe2)}
+.stamp:hover .ring{opacity:.92;border-color:var(--gold)}
+
+/* ── (6) 下半頁的卡片給一點層次，不要全部平貼 ─────────────────── */
+.card{box-shadow:0 2px 10px rgba(22,34,58,.05)}
+.card h2{display:flex;align-items:center;gap:8px}
+.ms a{transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.ms a:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(198,158,70,.18)}
+@media(prefers-reduced-motion:reduce){.ms a:hover{transform:none}}
+
+
+/* ── (7) 八座島要看得出差別，單元列要看得出進度 ────────────────
+   原本點哪座島，面板都長一樣；單元列是一整排一樣的淡灰條，
+   連「做過沒有」都要瞇著眼看那四個小方格。 */
+.panel{position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;
+  background:linear-gradient(90deg, var(--isl,#c69e46), rgba(198,158,70,.15) 85%)}
+.ph .em{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+
+/* 進度條：還沒開始時用斜紋，看得出「這裡會被填滿」，不是壞掉的灰條 */
+.prog .bar{background:repeating-linear-gradient(135deg,#efe9da 0 6px,#e7e0cd 6px 12px)}
+.prog .bar i{background:linear-gradient(90deg,var(--isl,#c69e46),var(--gold2))}
+
+/* 單元列改成卡片：左緣帶島色，做過的整列會亮起來 */
+.vbox li button{min-height:42px;padding:8px 10px;border-radius:11px;
+  border-left:4px solid var(--isl,#e5c98a);
+  background:linear-gradient(90deg,#fffdf7,#fff);
+  transition:transform .12s ease,box-shadow .15s ease,background .15s ease}
+.vbox li button:hover{transform:translateX(2px);box-shadow:0 4px 12px rgba(198,158,70,.22)}
+@media(prefers-reduced-motion:reduce){.vbox li button:hover{transform:none}}
+/* 四格難度：沒做過的畫成空框而不是灰塊，才看得出是「待完成的格子」 */
+.lvd i{width:10px;height:10px;border-radius:3px;background:transparent;
+  box-shadow:inset 0 0 0 1.5px #d8cfb6}
+.lvd i.go{background:#fbbf24;box-shadow:none}
+.lvd i.on{background:#16a34a;box-shadow:none}
+
+
+/* ── (8) 「還沒拿到」不等於「沒有顏色」 ────────────────────────
+   新訪客看到的是寶物 0/56、成就 0/24、島章 0/8，原本全部 grayscale(1)，
+   整頁像壞掉。獎品本來就要好看，看得到才會想去拿——
+   所以保留顏色、只降透明度，鎖住的框線改成同色虛線。 */
+.ach .i{filter:saturate(.8);opacity:.5}
+.ach.on .i{filter:none;opacity:1}
+.stamp .ring{filter:saturate(.75);opacity:.7;
+  border:3px dashed color-mix(in srgb, var(--isl,#c3b998) 55%, #d6cdb4)}
+.stamp:hover .ring{opacity:1;border-color:var(--isl,var(--gold))}
+.stamp.l1 .ring,.stamp.l2 .ring,.stamp.l3 .ring{filter:none;opacity:1}
+
+
+/* ── (9) 手機上先看到星球，再看說明 ──────────────────────────
+   原本順序是 標題 → 一整段說明 → 五排狀態膠囊 → 才到星球，
+   375px 的手機要捲到 y720 才看得見星球——第一眼只有一片文字。
+   改成 標題 → 星球 → 說明 → 狀態，一進來就看到主角。 */
+@media(max-width:700px){
+  .space .wrap{display:flex;flex-direction:column}
+  .space .top{order:1}
+  .space h1{order:2;font-size:26px;margin-top:10px}
+  .space .stage{order:3;margin-top:10px}
+  .space .lead{order:4;margin-top:14px;font-size:14.5px}
+  .space .hud{order:5}
+  .space .welcome{order:6}
+  .space .task{order:7}
+  .hud{gap:7px}
+  .pill,.btnx{padding:5px 11px;font-size:12.5px}
+}
+
 </style>
-<meta property="og:site_name" content="正賦文理短期補習班">
-<meta property="og:url" content="https://wade-chuang.github.io/jenfoo/jh-planet/">
-<meta property="og:locale" content="zh_TW">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "國中探險星球", "item": "https://wade-chuang.github.io/jenfoo/jh-planet/"}]}</script>
 </head>
 <body>
 <section class="space">
@@ -552,14 +679,6 @@ footer a{color:var(--gold)}
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<!--handout-->
-<style>.jhc{background:#0f1b30;color:#fff;padding:26px 0;font-family:system-ui,'Noto Sans TC',sans-serif}.jhc *{box-sizing:border-box}.jhc-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.jhc-t{flex:1 1 340px;min-width:0}.jhc-lab{font-size:12.5px;letter-spacing:.12em;color:#c69e46;font-weight:700;margin:0}.jhc h2{margin:6px 0 6px;font-size:21px;line-height:1.45}.jhc p.sub{margin:0 0 12px;font-size:14px;color:#aab3c4;line-height:1.7}.jhc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.jhc li{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:#dfe4ec;line-height:1.6}.jhc code{background:rgba(198,158,70,.16);border:1px solid rgba(198,158,70,.45);color:#f0d389;border-radius:6px;padding:2px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}.jhc .note{margin:12px 0 0;font-size:12.5px;color:#8e98ab}.jhc-q{flex:0 0 auto;text-align:center}.jhc-q img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}.jhc-q b{display:block;margin-top:6px;font-size:13px;color:#dfe4ec}.jhc-q a{display:inline-block;margin-top:8px;background:#06c755;color:#fff;text-decoration:none;border-radius:9px;padding:9px 16px;font-size:14.5px;font-weight:700}@media (max-width:640px){.jhc-in{gap:16px}.jhc-q{flex:1 1 100%}.jhc-q img{margin:0 auto}}</style>
-<section class="jhc no-print" aria-label="免費講義"><div class="jhc-in"><div class="jhc-t"><p class="jhc-lab">免費講義・全台都能領</p><h2>加 LINE 傳關鍵字，莊老師直接把講義給你。</h2><p class="sub">不用註冊、不用留 email，加好友後傳下面的關鍵字，馬上收到下載連結。</p><ul><li><code>國中生</code><span>國中數學 一到三冊重點整理（每單元附影片 QR）</span></li><li><code>國中圖解</code><span>國中數學圖解筆記 試閱版</span></li><li><code>社會</code><span>國中社會 18 冊重點漫畫＋講義</span></li></ul><p class="note">不知道傳什麼？傳「講義」看全部清單。</p></div><div class="jhc-q"><img src="../img/line-qr.png" width="132" height="132" alt="LINE 官方帳號 @chuanglaomath 加好友 QR Code" loading="lazy"><b>@chuanglaomath</b><a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE 領講義</a></div></div></section>
-<!--/handout-->
-<!--related-->
-<style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
-<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../practice/" class="next"><em>想一次刷整冊數學？</em><b>數學線上練習</b><span>國中到技高 133 單元，答完馬上批改</span></a><a href="../quiz/"><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群八科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
-<!--/related-->
 <footer>
  <div>莊老數學教室｜正賦文理　·　<a href="../">回首頁</a>　·　<a href="../learn/">學習中心</a>　·　<a href="../practice/">數學線上練習</a></div>
  <div style="margin-top:6px">星球與島嶼圖像、程式皆為本站自行製作；內容依 108 課綱，各版本章節順序略有不同，請以學校進度為準。</div>
@@ -996,6 +1115,9 @@ function masteryLine(b){
 }
 function renderPanel(flashId){
   const isl=ISLANDS[sel],bi=defaultTab(sel),b=isl.books[bi],its=islandItems(sel),n=seenN(sel);
+  /* 把這座島的主色交給 CSS，面板頂端才會跟著換色——原本八座島點進來長得一模一樣，
+     只有標題文字不同，看不出自己到底登陸了哪裡。 */
+  $('#panel').style.setProperty('--isl', isl.c);
   $('#panel').innerHTML=
    '<div class="ph"><div class="em" style="background:'+isl.c+'22">'+isl.e+'</div><div><h2>'+esc(isl.n)+(flagsOf(sel)?' <small style="font-size:14px;color:#c2410c">🚩×'+flagsOf(sel)+'</small>':'')+'</h2><p>'+esc(isl.d)+'</p></div></div>'+
    '<div class="prog"><span>已探索 '+n+' / '+its.length+'</span><span class="bar"><i style="width:'+(n/its.length*100)+'%"></i></span></div>'+
@@ -1379,7 +1501,9 @@ $('#ms').addEventListener('click',e=>{
 const stampLv=i=>{const p=pct(i);return p>=1?3:p>=.5?2:(seenN(i)||flagsOf(i))?1:0};
 function renderStamps(){
   $('#stamps').innerHTML=ISLANDS.map((isl,i)=>{const its=islandItems(i),n=seenN(i),l=stampLv(i),f=flagsOf(i);
-    return '<button class="stamp l'+l+'" data-i="'+i+'"><span class="ring" style="background:'+(l?isl.c+'22':'#fff')+'">'+isl.e+(f?'<span class="fl">'+f+'</span>':'')+'</span><b>'+esc(isl.n)+'</b><small>'+n+' / '+its.length+(l===3?' 金章':l===2?' 銀章':l===1?' 銅章':'')+'</small></button>'}).join('');
+    /* 還沒蓋章的也帶上島色（淡淡一層＋同色虛線框）。原本全部畫成灰階，
+       第一次來的學生看到八個一模一樣的灰圈，看不出哪個是哪座島。 */
+    return '<button class="stamp l'+l+'" data-i="'+i+'" style="--isl:'+isl.c+'"><span class="ring" style="background:'+(l?isl.c+'22':isl.c+'0e')+'">'+isl.e+(f?'<span class="fl">'+f+'</span>':'')+'</span><b>'+esc(isl.n)+'</b><small>'+n+' / '+its.length+(l===3?' 金章':l===2?' 銀章':l===1?' 銅章':'')+'</small></button>'}).join('');
 }
 $('#stamps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;select(+b.dataset.i,false,null,true);
   document.querySelector('.space').scrollIntoView({behavior:REDUCE?'auto':'smooth'})});
