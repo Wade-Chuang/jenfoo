@@ -410,7 +410,10 @@ body{background:
    大螢幕上把星球那一欄加寬，並在球體後面加一圈大氣光暈，
    讓它看起來是顆天體，不是一張貼圖。 */
 @media(min-width:1100px){.stage{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:28px}}
-.globe::before{content:"";position:absolute;left:-4%;right:-4%;top:-3%;bottom:14%;
+.globe::before{content:"";position:absolute;left:0;right:0;top:-3%;bottom:14%;
+  /* 左右不要超出容器：原本 -4% 會把光暈推到 .wrap 外面，768px 的平板上整頁
+     scrollWidth 變成 761（視窗 753）。現在是靠 body{overflow-x:hidden} 蓋住才看不出來，
+     但那是遮起來不是修好，而且光暈右側本來就被切掉。模糊本身就會往外暈，不需要負邊。 */
   border-radius:50%;pointer-events:none;z-index:0;
   background:radial-gradient(circle at 50% 46%, rgba(126,170,255,.20), rgba(126,170,255,0) 63%);
   filter:blur(14px)}

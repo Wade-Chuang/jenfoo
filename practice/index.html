@@ -156,7 +156,7 @@ footer a{font-weight:700}
 :root{--sun:#d9a520}
 .big.game{background:linear-gradient(135deg,#16223a,#23382f);color:#eef1e8;border-color:#16223a}.big.game b{color:#e3c26a}.big.game span{color:#cfd6cc}
 /* 我的紀錄：闖關對戰首頁上方，一眼看到自己累積了什麼 */
-.myrec{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.myrec{margin-top:12px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}/* 原本寫 var(--card)，但這份檔案從來沒有定義過 --card，整個 background 會變成無效值、退回透明，卡片看起來跟頁面融在一起。--paper 淺色是 #fff、深色是 #172033，兩邊都對。 */
 .myrec>b{display:block;margin-bottom:12px}
 .myrec>b small{font-weight:400;color:var(--ink-2);font-size:13px}
 .recs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}

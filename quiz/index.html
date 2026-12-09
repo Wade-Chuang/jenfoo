@@ -176,7 +176,7 @@ details[open]>.grade-head>span::before{transform:rotate(90deg)}
 .visits b{font-size:1.35rem;line-height:1;color:var(--gold-ink);font-variant-numeric:tabular-nums}
 .sitefoot .wrap{align-items:center}
 
-.vids{background:var(--card,#fff);border:1px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:16px}
+.vids{background:var(--panel);/* 原本寫 var(--card,#fff)，但 --card 這個變數整份檔案從來沒有定義過，所以永遠退回白色。深色模式會把 --ink 換成米白 #ECE6D8，結果是米白字印在白底上，手機開深色模式（沒開強制深色時）這一整塊看不見。--panel 淺色是 #FFFFFF、深色是 #1C2531，兩邊都正確。 */border:1px solid var(--gold);border-radius:14px;padding:16px;margin-bottom:16px}
 .vids h2{font-size:1.05rem;margin:0 0 4px}
 .vids .vsub{margin:0 0 12px;color:var(--muted);font-size:.9rem}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
