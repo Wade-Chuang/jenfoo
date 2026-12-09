@@ -244,6 +244,30 @@ def fix(path):
             return rel, ["找不到 head 結尾，跳過"], html, False
         html = html[:m.start()] + "\n".join(block) + "\n" + html[m.start():]
 
+    # 2.5 字型樣式表不要擋住畫面繪製
+    #     Google Fonts 的 css2 樣式表光自己就 170KB（中文字型要展開 552 個 unicode 子集），
+    #     而 <link rel=stylesheet> 會擋住繪製——學生點 LINE 連結進來要等它下載完才看得到東西。
+    #     tools/optimize_fonts.py 早就修過一次，但各產生器重建頁面時會把它洗回舊寫法
+    #     （2026-12-10 實測：首頁、班別課程、莊老師、出題、練習等 13 個最重要的落地頁都被洗掉）。
+    #     搬進這支每次都會跑的流程，才不會再漏。外觀完全不變：本來就有 display=swap。
+    try:
+        import optimize_fonts as _of
+        if "fonts.googleapis.com/css2" in html and _of.MARK not in html:
+            _m = _of.FONT.search(html)
+            if _m:
+                _href = _m.group(1) or _m.group(2)
+                html = html[:_m.start()] + ('<link rel="stylesheet" href="%s" media="print" onload="this.media=\'all\'">\n<noscript><link rel="stylesheet" href="%s"></noscript>' % (_href, _href)) + html[_m.end():]
+                added.append("字型不擋畫面")
+            if "fonts.gstatic.com" not in html:
+                _i = html.find("<link")
+                if _i < 0:
+                    _i = html.find("<head")
+                    _i = html.find(">", _i) + 1 if _i >= 0 else 0
+                html = html[:_i] + _of.PRECONNECT + html[_i:]
+                added.append("preconnect")
+    except Exception as _e:
+        print("   字型最佳化跳過：", _e)
+
     # 3. 全站累計瀏覽：total.js 會開一個隱藏的 count.html，count.html 自己的
     #    瀏覽次數就是整站總數。原本只有 20 頁載它，等於 148 頁裡有 128 頁的
     #    瀏覽從來沒被算進「正賦全站累計」，公開顯示的數字長期嚴重低估。

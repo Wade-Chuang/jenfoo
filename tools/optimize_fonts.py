@@ -89,4 +89,5 @@ def main():
         print("配不到標籤、要手動看：%d 頁" % nolink)
 
 
-main()
+if __name__ == "__main__":
+    main()
