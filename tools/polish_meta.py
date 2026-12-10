@@ -146,6 +146,19 @@ def grab(html, pattern):
     return m.group(1).strip() if m else ""
 
 
+_SEARCH_VER = None
+
+
+def search_ver():
+    """assets/search.js 的 crc32，當網址上的版本戳。檔案一改，所有頁面自動換網址。"""
+    global _SEARCH_VER
+    if _SEARCH_VER is None:
+        import zlib
+        with open(os.path.join(ROOT, "assets", "search.js"), "rb") as f:
+            _SEARCH_VER = "%08x" % (zlib.crc32(f.read()) & 0xFFFFFFFF)
+    return _SEARCH_VER
+
+
 def fix(path):
     rel = os.path.relpath(path, ROOT)
     html = open(path, encoding="utf-8", errors="ignore").read()
@@ -287,6 +300,33 @@ def fix(path):
         if m:
             html = html[:m.start()] + tag + chr(10) + html[m.start():]
             added.append("全站累計計數")
+
+    # 4. 站內搜尋（右上角放大鏡）
+    #    assets/search.js 會自己在 header.top 的選單旁長出一顆放大鏡，點了開全螢幕搜尋。
+    #    2026-12-09 從原始檔重建時，13 個最重要的落地頁（首頁、班別課程、莊老師、學習中心、
+    #    最新消息、出題、練習、影片、自然、社會、APCS、圖卡、技高）的這一行全部被洗掉——
+    #    和字型最佳化被洗掉的是同一批頁面、同一個原因。148 頁裡只剩 9 頁還找得到搜尋。
+    #    判斷依據用 class="top"：有這個固定頁首的才是主要頁面，放大鏡才有地方掛。
+    if "assets/search.js" in html:
+        # 已經有了就只把版本戳更新成檔案的 crc32。改過比對規則卻沒換網址的話，
+        # 回訪的人會一直拿瀏覽器裡那份舊的。404 與隱藏計數頁沒有 class="top"，
+        # 但同樣要跟著換版本，所以這一段放在外面。
+        before = html
+        html = re.sub(r'(src="[^"]*assets/search\.js)(\?v=[0-9a-f]+)?"',
+                      r'\1?v=%s"' % search_ver(), html)
+        if html != before:
+            added.append("搜尋版本戳")
+    elif 'class="top"' in html:
+        up = "../" * (len(rel.replace(os.sep, "/").split("/")) - 1)
+        if True:
+            tag = '<script src="%sassets/search.js?v=%s" defer></script>' % (up, search_ver())
+            m = None
+            for mm in re.finditer(r"</body>", html, re.I):
+                m = mm
+            if m:
+                html = html[:m.start()] + tag + chr(10) + html[m.start():]
+                added.append("站內搜尋")
+
 
     return rel, added, html, bool(added)
 

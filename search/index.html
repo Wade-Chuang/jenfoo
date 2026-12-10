@@ -114,8 +114,14 @@
     for(var i=0;i<ts.length;i++){var x=ts[i],p=t.indexOf(x);
       if(p===0)sum+=100;else if(p>0)sum+=70;else if(s.indexOf(x)>=0)sum+=40;else if(k.indexOf(x)>=0)sum+=30;else if(d.indexOf(x)>=0)sum+=15;else return -1}
     return sum+(r.w||0)}
-  function hl(t,ts){var h=esc(t);ts.forEach(function(x){var i=h.toLowerCase().indexOf(x.toLowerCase());
-    if(i>=0)h=h.slice(0,i)+'<mark>'+h.slice(i,i+x.length)+'</mark>'+h.slice(i+x.length)});return h}
+  function collect(ts){var r=[];DATA.forEach(function(row,i){var s=score(row,ts);if(s>=0)r.push([s,i,row])});
+    r.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]});return r}
+  function mark1(h,x){var i=h.toLowerCase().indexOf(x.toLowerCase());
+    return i<0?null:h.slice(0,i)+'<mark>'+h.slice(i,i+x.length)+'</mark>'+h.slice(i+x.length)}
+  function hl(t,ts){var h=esc(t);ts.forEach(function(x){var m=mark1(h,x);if(m){h=m;return}
+    if(!/^[\u3400-\u9fff]{4,10}$/.test(x))return;
+    for(var c=2;c<=x.length-2;c++){var a=mark1(h,x.slice(0,c));if(!a)continue;
+      var b=mark1(a,x.slice(c));if(b){h=b;return}}});return h}
   function href(u){return /^https?:/.test(u)?u:'../'+u}
   document.getElementById('tags').innerHTML=HOT.map(function(h){return '<button type="button">'+esc(h)+'</button>'}).join('');
   document.getElementById('tags').addEventListener('click',function(e){
@@ -124,9 +130,30 @@
     var v=q.value.trim();
     history.replaceState(null,'',v?'?q='+encodeURIComponent(v):'./');
     if(!v||!DATA){out.innerHTML='';return}
-    var ts=terms(v),res=[];
-    DATA.forEach(function(r,i){var s=score(r,ts);if(s>=0)res.push([s,i,r])});
-    res.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]});
+    var ts=terms(v),res=collect(ts);
+    /* 中文沒有空白，使用者打的是「會考真題」「統測真題」「高中數學」這種四字詞。
+       整串當一個子字串去比對，索引裡那一筆叫「會考數學歷屆真題」就永遠對不上——
+       實測「統測真題」「高中數學」「國中理化」都是 0 筆，而「會考真題」還是本站
+       自己列在「大家在找」的建議字。所以整串比完之後，把純中文查詢切成兩段再找一次，
+       兩段都要命中才算（沿用同一套 score），所以不會因為切詞就亂噴不相干的結果。
+       切出來的一律接在整串命中之後，精準的還是排前面。 */
+    if(ts.length===1&&/^[\u3400-\u9fff]{4,10}$/.test(ts[0])){
+      /* 不能只是把切詞的結果接在後面：查「會考真題」時，探險星球的介紹文裡剛好有這四個字
+         （只值 15 分），而真正那一頁叫「會考數學歷屆真題」，切成「會考」＋「真題」後
+         兩個詞都落在標題上（170 分）。所以兩輪合併後重新照分數排，整串命中只多給 25 分
+         的優勢用來打平手，不讓一個描述裡的巧合壓過標題。 */
+      var best={};res.forEach(function(x){x[0]+=25;best[x[2].u]=x});
+      for(var c=2;c<=ts[0].length-2;c++){
+      /* 切成兩段會拿到兩個詞的分數加總（最高 170），整串只算一個詞（最高 100），
+         直接比大小的話「三角比與正弦函數的圖形」會壓過標題就叫「三角函數」的那一筆。
+         所以切詞那一輪取「每個詞的平均分」再加回權重，兩輪才在同一個尺度上。 */
+        collect([ts[0].slice(0,c),ts[0].slice(c)]).forEach(function(x){
+          var w=x[2].w||0;x[0]=(x[0]-w)/2+w;
+          var cur=best[x[2].u];
+          if(!cur)best[x[2].u]=x;else if(x[0]>cur[0])cur[0]=x[0]})}
+      res=Object.keys(best).map(function(u){return best[u]});
+      res.sort(function(a,b){return b[0]-a[0]||a[1]-b[1]});
+    }
     if(!res.length){out.innerHTML='<p class="sp-empty">找不到「'+esc(v)+'」。換個說法試試，或看 <a href="../learn/">學習中心</a> 的完整清單。</p>';return}
     out.innerHTML='<p class="sp-note" style="margin:16px 0 0">找到 '+res.length+' 筆</p><ul class="sp-res">'+
       res.slice(0,60).map(function(x){var r=x[2];
@@ -141,6 +168,6 @@
     .catch(function(){out.innerHTML='<p class="sp-empty">搜尋索引載入失敗，請重新整理。</p>'});
 })();
 </script>
-<script src="../assets/search.js" defer></script>
+<script src="../assets/search.js?v=917c53e6" defer></script>
 </body>
 </html>

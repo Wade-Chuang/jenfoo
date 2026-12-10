@@ -79,24 +79,80 @@
     return sum + (row.w || 0);
   }
 
-  function search(q, limit) {
-    var ts = terms(q);
-    if (!ts.length || !DATA) return [];
+  function collect(ts) {
     var out = [];
     for (var i = 0; i < DATA.length; i++) {
       var sc = score(DATA[i], ts);
       if (sc >= 0) out.push([sc, i, DATA[i]]);
     }
     out.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+    return out;
+  }
+
+  /* 中文沒有空白，使用者打的是「會考真題」「統測真題」「高中數學」這種四字詞。
+     整串當一個子字串去比對，索引裡那一筆叫「會考數學歷屆真題」就永遠對不上——
+     實測「統測真題」「高中數學」「國中理化」都是 0 筆，而「會考真題」還是本站
+     自己列在「大家在找」的建議字。所以整串比完之後，把純中文查詢切成兩段再找一次，
+     兩段都要命中才算（沿用同一套 score），所以不會因為切詞就亂噴不相干的結果。
+     切出來的一律接在整串命中之後，精準的還是排前面。 */
+  function splitExtra(word) {
+    var best = {}, extra = [];
+    for (var c = 2; c <= word.length - 2; c++) {
+      collect([word.slice(0, c), word.slice(c)]).forEach(function (x) {
+        /* 切成兩段會拿到兩個詞的分數加總（最高 170），整串只算一個詞（最高 100），
+           直接比大小的話「三角比與正弦函數的圖形」會壓過標題就叫「三角函數」的那一筆。
+           所以切詞那一輪取「每個詞的平均分」再加回權重，兩輪才在同一個尺度上。 */
+        var w = x[2].w || 0;
+        x[0] = (x[0] - w) / 2 + w;
+        var cur = best[x[2].u];
+        if (!cur) { best[x[2].u] = x; extra.push(x); }
+        else if (x[0] > cur[0]) cur[0] = x[0];
+      });
+    }
+    return extra;
+  }
+
+  function search(q, limit) {
+    var ts = terms(q);
+    if (!ts.length || !DATA) return [];
+    var out = collect(ts);
+    if (ts.length === 1 && /^[\u3400-\u9fff]{4,10}$/.test(ts[0])) {
+      /* 不能只是把切詞的結果接在後面：查「會考真題」時，探險星球的介紹文裡剛好有這四個字
+         （只值 15 分），而真正那一頁叫「會考數學歷屆真題」，切成「會考」＋「真題」後
+         兩個詞都落在標題上（170 分）。所以兩輪合併後重新照分數排，整串命中只多給 25 分
+         的優勢用來打平手，不讓一個描述裡的巧合壓過標題。 */
+      var best = {};
+      out.forEach(function (x) { x[0] += 25; best[x[2].u] = x; });
+      splitExtra(ts[0]).forEach(function (x) {
+        var cur = best[x[2].u];
+        if (!cur) best[x[2].u] = x;
+        else if (x[0] > cur[0]) cur[0] = x[0];
+      });
+      out = Object.keys(best).map(function (u) { return best[u]; });
+      out.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1]; });
+    }
     return out.slice(0, limit || 30).map(function (x) { return x[2]; });
+  }
+
+  function mark1(h, q) {
+    var i = h.toLowerCase().indexOf(q.toLowerCase());
+    return i < 0 ? null : h.slice(0, i) + "<mark>" + h.slice(i, i + q.length) + "</mark>" + h.slice(i + q.length);
   }
 
   function hl(text, ts) {
     var h = esc(text);
     ts.forEach(function (q) {
       if (!q) return;
-      var i = h.toLowerCase().indexOf(q.toLowerCase());
-      if (i >= 0) h = h.slice(0, i) + "<mark>" + h.slice(i, i + q.length) + "</mark>" + h.slice(i + q.length);
+      var m = mark1(h, q);
+      if (m) { h = m; return; }
+      // 整串沒中（查「會考真題」、標題是「會考數學歷屆真題」）就改標兩半
+      if (!/^[\u3400-\u9fff]{4,10}$/.test(q)) return;
+      for (var c = 2; c <= q.length - 2; c++) {
+        var a = mark1(h, q.slice(0, c));
+        if (!a) continue;
+        var b = mark1(a, q.slice(c));
+        if (b) { h = b; return; }
+      }
     });
     return h;
   }
