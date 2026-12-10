@@ -146,6 +146,21 @@ def grab(html, pattern):
     return m.group(1).strip() if m else ""
 
 
+def put_last(html, tag, anchors):
+    """把 tag 插在最後一個 anchor 之前；都找不到就接在檔尾。
+
+    出題頁（quiz/index.html）整份沒有 <body>／</body>（HTML5 容許省略），
+    只認 </body> 的話會靜靜地漏掉它——而它是最多人用的頁面之一。
+    """
+    for pat in anchors:
+        m = None
+        for mm in re.finditer(pat, html, re.I):
+            m = mm
+        if m:
+            return html[:m.start()] + tag + chr(10) + html[m.start():]
+    return html.rstrip() + chr(10) + tag + chr(10)
+
+
 _SEARCH_VER = None
 
 
@@ -291,22 +306,17 @@ def fix(path):
     if "total.js" not in html and base not in ("count.html", "404.html"):
         up = "../" * (len(rel.replace(os.sep, "/").split("/")) - 1)
         tag = '<script src="%stotal.js"></script>' % up
-        m = None
-        for pat in (r"</footer>", r"</body>"):
-            for mm in re.finditer(pat, html, re.I):
-                m = mm
-            if m:
-                break
-        if m:
-            html = html[:m.start()] + tag + chr(10) + html[m.start():]
-            added.append("全站累計計數")
+        html = put_last(html, tag, (r"</footer>", r"</body>"))
+        added.append("全站累計計數")
 
     # 4. 站內搜尋（右上角放大鏡）
     #    assets/search.js 會自己在 header.top 的選單旁長出一顆放大鏡，點了開全螢幕搜尋。
     #    2026-12-09 從原始檔重建時，13 個最重要的落地頁（首頁、班別課程、莊老師、學習中心、
     #    最新消息、出題、練習、影片、自然、社會、APCS、圖卡、技高）的這一行全部被洗掉——
     #    和字型最佳化被洗掉的是同一批頁面、同一個原因。148 頁裡只剩 9 頁還找得到搜尋。
-    #    判斷依據用 class="top"：有這個固定頁首的才是主要頁面，放大鏡才有地方掛。
+    #    判斷依據是頁首的 class：top 或 topbar 才是主要頁面，放大鏡才有地方掛。
+    #    （出題頁用的是 topbar，只認 top 的話剛好漏掉它——它是最多人用的頁之一。
+    #      社會／自然的 108 頁章節頁是 cover、18 頁分冊首頁是 hero，本來就沒有搜尋，不動。）
     if "assets/search.js" in html:
         # 已經有了就只把版本戳更新成檔案的 crc32。改過比對規則卻沒換網址的話，
         # 回訪的人會一直拿瀏覽器裡那份舊的。404 與隱藏計數頁沒有 class="top"，
@@ -316,16 +326,12 @@ def fix(path):
                       r'\1?v=%s"' % search_ver(), html)
         if html != before:
             added.append("搜尋版本戳")
-    elif 'class="top"' in html:
+    elif re.search(r'<header[^>]*class="(top|topbar)"', html):
         up = "../" * (len(rel.replace(os.sep, "/").split("/")) - 1)
         if True:
             tag = '<script src="%sassets/search.js?v=%s" defer></script>' % (up, search_ver())
-            m = None
-            for mm in re.finditer(r"</body>", html, re.I):
-                m = mm
-            if m:
-                html = html[:m.start()] + tag + chr(10) + html[m.start():]
-                added.append("站內搜尋")
+            html = put_last(html, tag, (r"</body>",))
+            added.append("站內搜尋")
 
 
     return rel, added, html, bool(added)
