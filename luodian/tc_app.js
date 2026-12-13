@@ -56,6 +56,15 @@ function judgeA(d){
   if(d.st==="unf")return{cat:"unf"};
   if(!d.pred||!d.pred.length)return{cat:"nodata"};
   const sums=d.pred.map(([subs])=>stepSum(d.g,subs));if(sums.some(v=>v==null))return{cat:"miss",why:"總級分要五科都有成績"};
+  /* 116 的篩選科目沒變、但倍率改了（例如 2 倍改 3 倍）：倍率放大、過關人數變多，
+     去年的門檻會往下掉，照搬會太樂觀。改用「倍率改了、同科目關卡」那組比較寬的
+     回測誤差分布（ARC，平均絕對 1.72 級分，一般是 1.5），並且標成估計。 */
+  if(d.mchg){
+    const s3=d.pred.map(([subs])=>stepSum(d.g,subs));
+    let P3=1;d.pred.forEach(([subs,t],i)=>P3*=stepP(t,s3[i],ARC,15*(subs.includes("tot")?5:subs.length)));
+    const p3=Math.min(.9,Math.max(.05,calA(P3)));
+    return{cat:catOf(p3),p:p3,sums:s3,est:true};
+  }
   let P=1;d.pred.forEach(([subs,t],i)=>P*=stepP(t,sums[i],pickR(nsub(subs)),15*(subs.includes("tot")?5:subs.length)));
   const p=calA(P);return{cat:catOf(p),p,sums}}
 // ---- 共用畫面 ----
