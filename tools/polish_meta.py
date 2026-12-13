@@ -164,14 +164,55 @@ def put_last(html, tag, anchors):
 _SEARCH_VER = None
 
 
+_VER_CACHE = {}
+
+
+def file_ver(path):
+    """檔案內容的 md5 前 8 碼，當網址上的版本戳。
+    全站只用這一套算法：之前 site.css 用 md5、stamp.py 用 crc32，
+    兩邊都往同一個 ?v= 寫，每次建置就互相覆蓋、來回改個不停。"""
+    if path not in _VER_CACHE:
+        try:
+            with open(path, "rb") as f:
+                _VER_CACHE[path] = hashlib.md5(f.read()).hexdigest()[:8]
+        except OSError:
+            _VER_CACHE[path] = None
+    return _VER_CACHE[path]
+
+
 def search_ver():
-    """assets/search.js 的 crc32，當網址上的版本戳。檔案一改，所有頁面自動換網址。"""
-    global _SEARCH_VER
-    if _SEARCH_VER is None:
-        import zlib
-        with open(os.path.join(ROOT, "assets", "search.js"), "rb") as f:
-            _SEARCH_VER = "%08x" % (zlib.crc32(f.read()) & 0xFFFFFFFF)
-    return _SEARCH_VER
+    """assets/search.js 的版本戳。走 file_ver() 以免和 restamp() 算出不同值互相覆蓋。"""
+    return file_ver(os.path.join(ROOT, "assets", "search.js")) or ""
+
+
+def restamp(html, page_path):
+    """把頁面上所有本站 js/css 的 ?v= 換成該檔案現在的 crc32。
+
+    為什麼要自動做：tools/stamp.py 是手動工具，要自己把檔名一個一個列出來。
+    2026-12-13 實測統測落點頁有六支（union_data、apply_data、tc_app、tc_stage2、
+    tc_fav、tc_report）內容早就改了、版本戳卻還是舊的——回訪的人一直拿到瀏覽器
+    快取裡的舊檔，而且前端不會報任何錯，只是行為停在舊版。
+    這種「要記得跑」的東西一律改成每次建置自動做。
+    """
+    base = os.path.dirname(page_path)
+    n = 0
+
+    def sub(m):
+        nonlocal n
+        url, ver = m.group(1), m.group(2)
+        if url.startswith(("http", "//", "data:")):
+            return m.group(0)
+        v = file_ver(os.path.normpath(os.path.join(base, url)))
+        if not v:
+            return m.group(0)
+        if ver == "?v=" + v:
+            return m.group(0)
+        n += 1
+        return 'src="%s?v=%s"' % (url, v) if m.group(0).startswith("src") else 'href="%s?v=%s"' % (url, v)
+
+    html = re.sub(r'src="([^"?]+\.js)(\?v=[0-9a-f]+)?"', sub, html)
+    html = re.sub(r'href="([^"?]+\.css)(\?v=[0-9a-f]+)?"', sub, html)
+    return html, n
 
 
 def fix(path):
@@ -179,14 +220,8 @@ def fix(path):
     html = open(path, encoding="utf-8", errors="ignore").read()
     added = []
 
-    # 0. 樣式檔加上內容版本號。沒有的話，回訪的人會一直用瀏覽器快取裡的舊 CSS，
-    #    改好的版面要等他們的快取自己過期才看得到。
-    if CSS_V:
-        new, n = re.subn(r'(href="[^"]*assets/site\.css)(\?v=[a-f0-9]+)?"',
-                         r'\1?v=%s"' % CSS_V, html)
-        if n and new != html:
-            html = new
-            added.append("site.css 版本號")
+    # 版本戳統一在最後由 restamp() 處理（涵蓋所有本站 js/css），
+    # 原本這裡只管 site.css 的那一段已經併進去了。
 
     # 1. 分析碼：接在 <head> 後面，越早越好
     #    count.html 例外：它是每頁用隱藏 iframe 載入的計數器，不是給人看的頁面。
@@ -333,6 +368,10 @@ def fix(path):
             html = put_last(html, tag, (r"</body>",))
             added.append("站內搜尋")
 
+
+    html, _nv = restamp(html, path)
+    if _nv:
+        added.append("版本戳 %d 支" % _nv)
 
     return rel, added, html, bool(added)
 
