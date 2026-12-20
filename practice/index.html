@@ -681,12 +681,23 @@ function texPlain(t){let x=String(t==null?'':t);
     pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',sigma:'σ',mu:'μ',Delta:'Δ',
     sin:'sin',cos:'cos',tan:'tan',cot:'cot',sec:'sec',csc:'csc',
     log:'log',ln:'ln',det:'det',lim:'lim',sum:'Σ',int:'∫'};
+  /* 跳脫寫法：\% \$ \& \{ \} 是要讓人看到的符號，\, \; \ \\ 是 LaTeX 的間距。
+     只處理「反斜線接英文字」的話這些全都會留下一個裸反斜線——
+     線上實測看到的「19,\ 6,\ 16」就是這樣來的（題庫裡 \% 有 154 處、\ 有 75 處）。
+     \{ \} 要先換成暫時記號，不然會被最後清大括號那一步一起清掉，
+     集合 {1,2,3} 的括號就會整個不見。 */
+  x=x.replace(/\\\\/g,' ')
+     .replace(/\\\{/g,'\u0001').replace(/\\\}/g,'\u0002').replace(/\\\$/g,'\u0003')
+     .replace(/\\([%&#_])/g,'$1')
+     .replace(/\\[,;:!> ]/g,' ');
   x=x.replace(/\\([a-zA-Z]+)/g,(m,w)=>M[w]!==undefined?M[w]:' ');
   /* 上下標：單一字元後面如果還接著英數字就要補括號，
      不然 \log_{2}8 會印成 log_28，老師看不出到底是 log_2 的 8 還是 log 的 28。 */
   x=x.replace(/([\^_])\{([^{}]*)\}/g,(m,c,bd,off,str)=>
     bd.length>1||/[0-9A-Za-z]/.test(str.charAt(off+m.length))?c+'('+bd+')':c+bd);
   return x.replace(/\{,\}/g,',').replace(/[${}]/g,'')
+          .replace(/\\/g,'')                                   // 還有漏網的裸反斜線就拿掉
+          .replace(/\u0001/g,'{').replace(/\u0002/g,'}').replace(/\u0003/g,'$')
           .replace(/([∠△√⌢Σ∫]) +/g,'$1')      // ∠ A → ∠A
           .replace(/\s+/g,' ').trim()}
 /* 把 HTML 片段（題目、選項可能含標籤）變成純文字 */
