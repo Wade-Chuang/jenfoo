@@ -106,7 +106,7 @@ h3{font:700 16px var(--sans);margin:16px 0 8px;color:var(--muted)}
 @media (min-width:640px){.opts{grid-template-columns:1fr 1fr}}
 .opts.abcd{grid-template-columns:repeat(4,1fr)}
 .opt{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font-size:18px;font-weight:700;display:flex;gap:10px;align-items:center;min-height:56px;overflow-wrap:anywhere}
-.abcd .opt{justify-content:center;font:700 22px var(--mono)}
+.abcd .opt{justify-content:center;font:700 clamp(18px,5vw,22px) var(--mono);padding-left:6px;padding-right:6px;white-space:nowrap}
 .opt .k{width:28px;height:28px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 14px var(--mono);flex:none}
 .opt:hover:not(:disabled){border-color:var(--brass)}
 .opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 13%,var(--paper))}
@@ -351,7 +351,10 @@ body.inquiz .xsnow{display:none}
   color:var(--ink);padding:10px 12px;font:500 13.5px/1.7 inherit;resize:vertical;min-height:120px}
 .repbtns{display:flex;flex-wrap:wrap;gap:8px}
 .repbtns .btn{flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.repbtns .btn.primary{background:var(--line-green);border-color:var(--line-green);color:#fff}
+/* 綠色是 LINE 的顏色，只能給「傳到 LINE」那一顆。
+   電腦上「複製」才是主要動作（LINE 預填只有手機支援），但要用深色不是綠色。 */
+.repbtns .repline{background:var(--line-green);border-color:var(--line-green);color:#fff}
+.repbtns .repmain{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 @media print{.repq,.repbg{display:none!important}}
 </style>
 <meta name="theme-color" content="#1b2430">
@@ -708,7 +711,7 @@ function repSheet(it,k){
     <div class="repwhy" role="group" aria-label="哪裡怪怪的">${REP_WHY.map((w,i)=>`<button type="button" data-y="${i}" aria-pressed="${!i}">${w}</button>`).join('')}</div>
     <textarea class="reptxt" id="repTxt" readonly aria-label="回報內容" rows="9"></textarea>
     <p class="hint" style="margin:0">按「傳到 LINE」會打開莊老師的官方帳號、把上面的文字填好，<b>要你自己按傳送</b>。網站不會自動送出任何資料。${REP_MOBILE?'':'<br>（LINE 官方文件寫明預填文字只有手機版支援，電腦請用「複製」再貼到 LINE。）'}</p>
-    <div class="repbtns">${REP_MOBILE?'<a class="btn primary" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a><button class="btn" id="repCopy">📋 複製</button>':'<button class="btn primary" id="repCopy">📋 複製</button><a class="btn" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a>'}<button class="btn" id="repClose">關閉</button></div></div>`;
+    <div class="repbtns">${REP_MOBILE?'<a class="btn repline" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a><button class="btn" id="repCopy">📋 複製</button>':'<button class="btn repmain" id="repCopy">📋 複製</button><a class="btn repline" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a>'}<button class="btn" id="repClose">關閉</button></div></div>`;
   document.body.appendChild(bg);
   const ta=bg.querySelector('#repTxt'),ln=bg.querySelector('#repLine');
   const fill=()=>{const t=repText(it,k,why);ta.value=t;
@@ -717,7 +720,8 @@ function repSheet(it,k){
   fill();
   bg.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{why=REP_WHY[+b.dataset.y];
     bg.querySelectorAll('[data-y]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fill()});
-  const close=()=>{bg.remove();document.removeEventListener('keydown',esc)};
+  const close=()=>{bg.remove();document.removeEventListener('keydown',esc);
+    window.removeEventListener('hashchange',close)};
   const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
   document.addEventListener('keydown',esc);
   bg.querySelector('#repClose').onclick=close;
@@ -727,6 +731,9 @@ function repSheet(it,k){
       let ok=false;try{ok=document.execCommand('copy')}catch(e){}
       ta.setAttribute('readonly','');repTip(bg,ok?'📋 複製好了，貼到 LINE 傳給莊老師':'請長按上面的文字複製')};
     navigator.clipboard?navigator.clipboard.writeText(t).then(()=>repTip(bg,'📋 複製好了，貼到 LINE 傳給莊老師'),fb):fb()};
+  /* 開著回報視窗時按手機的「上一頁」會換路由，蓋板不跟著關就會卡在新畫面上面，
+     看起來像當掉。所以路由一變就收掉。 */
+  window.addEventListener('hashchange',close,{once:true});
   bg.querySelector('[data-y]').focus()}
 function repTip(bg,msg){let t=bg.querySelector('.reptip');
   if(!t){t=document.createElement('p');t.className='hint reptip';t.setAttribute('aria-live','polite');
