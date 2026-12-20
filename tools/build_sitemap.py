@@ -51,9 +51,9 @@ def git_date(path):
 
 def body_hash(html):
     """只看讀者看得到的正文。<main> 以外的（head、頁首頁尾、script）不算改版。"""
-    m = re.search(r"<main[^>]*>(.*?)</main>", html, re.S | re.I)
+    m = re.search(r"<main\b[^>]*>(.*?)</main>", html, re.S | re.I)
     body = m.group(1) if m else html
-    body = re.sub(r"<script.*?</script>", "", body, flags=re.S | re.I)
+    body = re.sub(r"<script\b.*?</script>", "", body, flags=re.S | re.I)
     body = re.sub(r"\s+", " ", body)
     return hashlib.md5(body.encode("utf-8")).hexdigest()[:12]
 

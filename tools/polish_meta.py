@@ -417,6 +417,29 @@ def run_block_tools(dry):
             print("  %-26s 處理 %d 頁" % (name, n))
 
 
+def run_sitemap(dry):
+    """最後重建 sitemap.xml（和 robots.txt）。
+
+    為什麼也放進來：build_sitemap.py 原本同樣是「要自己記得跑」的工具，
+    結果 12/20 上線的 xmas/ 整頁都沒被收進 sitemap，Google 不知道有這一頁。
+    這是第八次踩到同一個坑，規則不變：會忘記跑的就併進一定會跑的流程。
+
+    ⚠ 一定要放在逐頁補強「之後」：新頁面要先存在、區塊要先補好，
+    sitemap 的頁面清單和 <main> 內容雜湊才算得準。
+    """
+    if dry:
+        print("  （--dry 跳過 sitemap）")
+        return
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_sitemap.py")],
+                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        print("  build_sitemap.py 失敗：%s" % (r.stderr or "").strip()[:200])
+    else:
+        for line in (r.stdout or "").splitlines():
+            if line.strip():
+                print("  " + line.strip())
+
+
 def main(dry):
     run_block_tools(dry)
     changed = clean = 0
@@ -446,6 +469,8 @@ def main(dry):
         print("\n補了什麼：")
         for k, v in sorted(counts.items(), key=lambda kv: -kv[1]):
             print("  %-22s %d 頁" % (k, v))
+    print()
+    run_sitemap(dry)
 
 
 if __name__ == "__main__":
