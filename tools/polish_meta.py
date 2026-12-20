@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 GA_ID = "G-NSNBQNLSDN"
@@ -391,7 +392,33 @@ def fix(path):
     return rel, added, html, bool(added)
 
 
+def run_block_tools(dry):
+    """先把兩塊「後處理區塊」補回來，再做下面逐頁的補強。
+
+    為什麼放在這裡：build_related.py（其他免費資源）和 build_handout_card.py
+    （加 LINE 領免費講義）原本是兩支要自己記得跑的工具。2026-12-20 重建練習站
+    （正賦線上練習/build.py）之後，practice/index.html 的這兩塊整個不見了——
+    和站內搜尋、字型、全站計數、版本戳掉的是同一個原因：原始檔裡本來就沒有，
+    全靠後處理加上去，而後處理沒有每次都跑。
+
+    ⚠ 順序不能反：build_handout_card 會把自己的區塊插在 <!--related--> 前面，
+    related 還沒建立的話它只能退回 footer 前面，兩塊的上下關係就顛倒了。
+    """
+    if dry:
+        print("  （--dry 跳過區塊工具）")
+        return
+    for name in ("build_related.py", "build_handout_card.py"):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", name)],
+                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            print("   %s 失敗：%s" % (name, (r.stderr or "").strip()[:200]))
+        else:
+            n = len([l for l in (r.stdout or "").splitlines() if l.strip() and not l.startswith("－")])
+            print("  %-26s 處理 %d 頁" % (name, n))
+
+
 def main(dry):
+    run_block_tools(dry)
     changed = clean = 0
     counts = {}
     for dirpath, dirnames, filenames in os.walk(ROOT):
