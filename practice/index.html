@@ -334,6 +334,25 @@ body.inquiz .xsnow{display:none}
 .twd{font-size:12.5px;opacity:.88;line-height:1.5}
 .twg{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--brass-2,#c9a14a)}
 @media (max-width:520px){.twcard{flex-wrap:wrap}.twg{width:100%;text-align:right}}
+/* 回報題目 */
+.repq{display:block;margin:10px auto 0;min-height:44px;padding:6px 16px;border-radius:99px;
+  background:transparent;border:2px dashed var(--line);color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
+.repq:hover{border-color:var(--brass);color:var(--brass)}
+.repbg{position:fixed;inset:0;z-index:90;background:rgba(10,16,26,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media (min-width:600px){.repbg{align-items:center}}
+.repsheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--paper);color:var(--ink);
+  border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px -12px rgba(10,16,26,.6)}
+.repsheet h3{margin:0;font-size:18px}
+.repwhy{display:flex;flex-wrap:wrap;gap:8px}
+.repwhy button{min-height:44px;padding:6px 14px;border-radius:99px;background:var(--bg);border:2px solid var(--line);
+  color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.repwhy button[aria-pressed="true"]{border-color:var(--brass);background:var(--brass-soft)}
+.reptxt{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;background:var(--bg);
+  color:var(--ink);padding:10px 12px;font:500 13.5px/1.7 inherit;resize:vertical;min-height:120px}
+.repbtns{display:flex;flex-wrap:wrap;gap:8px}
+.repbtns .btn{flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.repbtns .btn.primary{background:var(--line-green);border-color:var(--line-green);color:#fff}
+@media print{.repq,.repbg{display:none!important}}
 </style>
 <meta name="theme-color" content="#1b2430">
 <meta property="og:locale" content="zh_TW">
@@ -607,6 +626,11 @@ function answer(k){
     ${hk?solHTML(hk):''}<button class="next" id="nextBtn">${Q.i+1<Q.items.length?'下一題 →':'看成績 →'}</button>`;
   typeset($('#fb'));
   $('#nextBtn').onclick=next;
+  /* 「這題怪怪的」：作答後才出現，放在「下一題」下面。
+     陀螺充能有 90 秒倒數，跳出對話框會害人白白損失時間，所以充能時不長這顆。 */
+  if(!Q.meta.top){const rb=document.createElement('button');
+    rb.className='repq';rb.type='button';rb.textContent='🔍 這題怪怪的';
+    $('#fb').appendChild(rb);rb.onclick=()=>repSheet(it,k)}
   /* 黏底只有在解析夠長、按鈕有空間往上浮時才有用；解析短的題目還是會差幾 px 被切掉。
      block:'nearest'＝看得到就不動，看不到才捲最小距離，不會把正在看的解析捲走。 */
   requestAnimationFrame(()=>{try{$('#nextBtn').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}});
@@ -615,6 +639,99 @@ function answer(k){
   if(Q.meta.adv)advHit(ok);
   if(Q.meta.top)topHit(ok);
 }
+/* ================= 回報題目 =================
+   學生按「🔍 這題怪怪的」→ 把這一題整理成一段看得懂的文字，
+   學生自己按「傳到 LINE」或「複製」送出。**網站不會自動送出任何資料。**
+   LINE 的預填網址格式出自官方文件 developers.line.biz/en/docs/messaging-api/
+   using-line-url-scheme/：https://line.me/R/oaMessage/{帳號}/?{訊息}，
+   帳號和訊息都要 percent-encode。⚠ 官方文件寫明這個格式**只有手機版 LINE 支援**
+   （iOS／Android），電腦版 LINE 不支援，所以電腦上把「複製」排前面並說明。 */
+const REP_WHY=['答案好像不對','題目看不懂','有錯字','圖或公式怪怪的','其他'];
+const REP_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* LaTeX 轉成老師在 LINE 上看得懂的寫法。國高中的公式比國小多很多，
+   這張對照表是把 practice/data 裡實際出現過的指令全部掃出來逐一對應的。 */
+function texPlain(t){let x=String(t==null?'':t);
+  x=x.replace(/\\(?:left|right|big|bigg|Big|quad|qquad|displaystyle|limits)\b/g,'')
+     .replace(/\\(?:circ|degree)\b/g,'°')
+     .replace(/\^\s*\{?\s*°\s*\}?/g,'°');       // 30^{\circ} 要變成 30°，不是 30^°
+  /* 吃大括號的指令要反覆跑到不再變，巢狀才會一層一層剝乾淨。
+     只跑一次的話 \dfrac{\sqrt{2}}{2} 的 frac 會因為內層還有大括號而比對不到，
+     接著 \dfrac 被當成不認得的指令換成空白——分數就這樣無聲無息消失了。 */
+  for(let i=0;i<6;i++){const before=x;
+    x=x.replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g,'$1')
+       .replace(/\\sqrt\s*\[\s*3\s*\]\s*\{([^{}]*)\}/g,'³√($1)')
+       .replace(/\\sqrt\s*\{([^{}]*)\}/g,'√($1)')
+       .replace(/\\overrightarrow\s*\{([^{}]*)\}/g,'向量$1')
+       .replace(/\\overline\s*\{([^{}]*)\}/g,'線段$1')
+       .replace(/\\vec\s*\{([^{}]*)\}/g,'向量$1')
+       .replace(/\\overset\s*\{[^{}]*\}\s*\{([^{}]*)\}/g,'$1')
+       .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'($1)/($2)');
+    if(x===before)break}
+  x=x.replace(/\\vec\s*([A-Za-z])/g,'向量$1')
+     .replace(/\\begin\{[^{}]*\}|\\end\{[^{}]*\}|\\hline/g,' ');
+  const M={times:'×',div:'÷',cdot:'·',pm:'±',mp:'∓',
+    angle:'∠',triangle:'△',frown:'⌢',parallel:'∥',perp:'⊥',cong:'≅',sim:'∼',
+    lt:'<',gt:'>',le:'≤',leq:'≤',leqq:'≤',ge:'≥',geq:'≥',geqq:'≥',ne:'≠',neq:'≠',approx:'≈',
+    Rightarrow:'⇒',Leftrightarrow:'⇔',leftrightarrow:'↔',to:'→',rightarrow:'→',
+    cap:'∩',cup:'∪','in':'∈',mid:'|',infty:'∞',
+    cdots:'…',ldots:'…',dots:'…',langle:'⟨',rangle:'⟩',checkmark:'✓',
+    pi:'π',theta:'θ',alpha:'α',beta:'β',gamma:'γ',sigma:'σ',mu:'μ',Delta:'Δ',
+    sin:'sin',cos:'cos',tan:'tan',cot:'cot',sec:'sec',csc:'csc',
+    log:'log',ln:'ln',det:'det',lim:'lim',sum:'Σ',int:'∫'};
+  x=x.replace(/\\([a-zA-Z]+)/g,(m,w)=>M[w]!==undefined?M[w]:' ');
+  /* 上下標：單一字元後面如果還接著英數字就要補括號，
+     不然 \log_{2}8 會印成 log_28，老師看不出到底是 log_2 的 8 還是 log 的 28。 */
+  x=x.replace(/([\^_])\{([^{}]*)\}/g,(m,c,bd,off,str)=>
+    bd.length>1||/[0-9A-Za-z]/.test(str.charAt(off+m.length))?c+'('+bd+')':c+bd);
+  return x.replace(/\{,\}/g,',').replace(/[${}]/g,'')
+          .replace(/([∠△√⌢Σ∫]) +/g,'$1')      // ∠ A → ∠A
+          .replace(/\s+/g,' ').trim()}
+/* 把 HTML 片段（題目、選項可能含標籤）變成純文字 */
+function repPlain(h){const d=document.createElement('div');d.innerHTML=String(h==null?'':h);
+  d.querySelectorAll('script,style').forEach(x=>x.remove());
+  return texPlain(d.textContent||'')||'（圖片）'}
+function repText(it,k,why){
+  const L='ABCD',hk=it.kind==='hk'?hkById(it.hk):null;
+  const head=`【正賦線上練習・回報題目】\n問題：${why}\n單元：${it.tag||''}`;
+  if(hk)   // 真題的選項在圖片裡，寫題目代號就夠老師找得到
+    return `${head}\n（歷屆真題，題目和選項在圖片裡）\n網站的答案：(${L[it.ans]})\n我選的：(${L[k]})`;
+  const q=repPlain(it.q)+(it.fig?'（有附圖）':'');
+  const os=(it.opts||[]).map((o,i)=>L[i]+'. '+repPlain(o)).join('\n');
+  return `${head}${Q&&Q.meta.unit?'（'+Q.meta.unit+'）':''}\n題目：${q}\n${os}\n網站的答案：${L[it.ans]}\n我選的：${L[k]}`}
+function repSheet(it,k){
+  if(Q)clearTimeout(Q.auto);      // 不清掉的話答對會在看回報畫面時自動跳題
+  let why=REP_WHY[0];
+  const bg=document.createElement('div');bg.className='repbg';
+  bg.innerHTML=`<div class="repsheet" role="dialog" aria-modal="true" aria-label="回報這一題">
+    <h3>🔍 回報這一題</h3>
+    <p class="hint" style="margin:0">謝謝你幫忙抓錯！哪裡怪怪的？</p>
+    <div class="repwhy" role="group" aria-label="哪裡怪怪的">${REP_WHY.map((w,i)=>`<button type="button" data-y="${i}" aria-pressed="${!i}">${w}</button>`).join('')}</div>
+    <textarea class="reptxt" id="repTxt" readonly aria-label="回報內容" rows="9"></textarea>
+    <p class="hint" style="margin:0">按「傳到 LINE」會打開莊老師的官方帳號、把上面的文字填好，<b>要你自己按傳送</b>。網站不會自動送出任何資料。${REP_MOBILE?'':'<br>（LINE 官方文件寫明預填文字只有手機版支援，電腦請用「複製」再貼到 LINE。）'}</p>
+    <div class="repbtns">${REP_MOBILE?'<a class="btn primary" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a><button class="btn" id="repCopy">📋 複製</button>':'<button class="btn primary" id="repCopy">📋 複製</button><a class="btn" id="repLine" target="_blank" rel="noopener">💬 傳到 LINE</a>'}<button class="btn" id="repClose">關閉</button></div></div>`;
+  document.body.appendChild(bg);
+  const ta=bg.querySelector('#repTxt'),ln=bg.querySelector('#repLine');
+  const fill=()=>{const t=repText(it,k,why);ta.value=t;
+    ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+6,360)+'px';
+    ln.href='https://line.me/R/oaMessage/%40chuanglaomath/?'+encodeURIComponent(t)};
+  fill();
+  bg.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{why=REP_WHY[+b.dataset.y];
+    bg.querySelectorAll('[data-y]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fill()});
+  const close=()=>{bg.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+  document.addEventListener('keydown',esc);
+  bg.querySelector('#repClose').onclick=close;
+  bg.onclick=e=>{if(e.target===bg)close()};
+  bg.querySelector('#repCopy').onclick=()=>{const t=ta.value;
+    const fb=()=>{ta.removeAttribute('readonly');ta.focus();ta.select();
+      let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+      ta.setAttribute('readonly','');repTip(bg,ok?'📋 複製好了，貼到 LINE 傳給莊老師':'請長按上面的文字複製')};
+    navigator.clipboard?navigator.clipboard.writeText(t).then(()=>repTip(bg,'📋 複製好了，貼到 LINE 傳給莊老師'),fb):fb()};
+  bg.querySelector('[data-y]').focus()}
+function repTip(bg,msg){let t=bg.querySelector('.reptip');
+  if(!t){t=document.createElement('p');t.className='hint reptip';t.setAttribute('aria-live','polite');
+    t.style.cssText='color:var(--good);font-weight:700;margin:6px 0 0';bg.querySelector('.repbtns').after(t)}
+  t.textContent=msg}
 function next(){if(!Q)return;clearTimeout(Q.auto);if(Q.meta.adv&&Q.hearts<=0)return finish();Q.i++;if(Q.i<Q.items.length)drawQ();else finish()}
 function finish(){
   if(Q.meta.adv)return advFinish();
