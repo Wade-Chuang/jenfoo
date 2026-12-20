@@ -369,6 +369,21 @@ def fix(path):
             added.append("站內搜尋")
 
 
+    # 5. 節慶裝飾（assets/season.js）
+    #    聖誕／春節期間，頁首品牌旁多一個小圖示、畫面飄幾片雪。
+    #    日期判斷在瀏覽器端做，活動一過自己消失，不用回來手動拆。
+    #    為什麼不寫進頁面的 HTML：建置腳本每次都整份重蓋，寫進去一定被洗掉。
+    #    練習站（practice/）跳過——它自己有一套節慶活動系統，含限定陀螺和徽章，
+    #    兩邊都下雪會疊在一起。count.html 是隱藏計數器、404 是錯誤頁，都不裝飾。
+    relp = rel.replace(os.sep, "/")
+    if ("assets/season.js" not in html
+            and os.path.basename(rel) not in ("count.html", "404.html")
+            and not relp.startswith("practice/")):
+        up = "../" * (len(relp.split("/")) - 1)
+        tag = '<script src="%sassets/season.js" defer></script>' % up
+        html = put_last(html, tag, (r"</body>",))
+        added.append("節慶裝飾")
+
     html, _nv = restamp(html, path)
     if _nv:
         added.append("版本戳 %d 支" % _nv)

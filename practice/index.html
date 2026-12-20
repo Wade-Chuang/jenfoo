@@ -285,6 +285,55 @@ footer a{font-weight:700}
 .bstage{font-size:13px;font-weight:700;color:var(--muted);text-align:center;line-height:1.4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .sol mjx-container,.fb mjx-container,.qtext mjx-container{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+
+/* ===== 節慶活動 ===== */
+.evbox{border:2px solid var(--evc,#1E9E5B)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--evc) 8%,var(--paper)),var(--paper))}
+.evbox h3{color:var(--evc)}
+.evbox h3 small{font-weight:700;color:var(--muted);margin-left:8px}
+.evtasks{display:grid;gap:10px;margin-top:10px}
+.evtask{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.evtask.ok{border-color:var(--evc);background:color-mix(in srgb,var(--evc) 10%,var(--paper))}
+.evbi{font-size:26px;width:34px;text-align:center;flex:none;filter:grayscale(1);opacity:.5}
+.evtask.ok .evbi{filter:none;opacity:1}
+.evtx{flex:1;min-width:0}
+.evtx b{display:block;font-size:14px}
+.evtx small{color:var(--muted);font-size:12px}
+.evbar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin:5px 0 3px}
+.evbar i{display:block;height:100%;border-radius:99px;background:var(--evc);transition:width .3s}
+.evgot{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.evgot small{color:var(--muted);font-size:12px}
+.evgot>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.evb{font-size:24px;line-height:1.1}
+.evtoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120%);z-index:90;max-width:min(92vw,420px);
+  padding:12px 16px;border-radius:14px;background:var(--paper);border:2px solid var(--brass);box-shadow:0 10px 30px rgba(0,0,0,.25);
+  font-weight:800;line-height:1.7;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.evtoast.go{transform:translate(-50%,0)}
+.evtoast .evb{margin-right:6px}
+
+/* ===== 聖誕節裝飾（只有 body.ev-xmas 才有；12/26 過後自動恢復） ===== */
+body.ev-xmas .logo{position:relative;background:linear-gradient(135deg,#FFF3D6,#FFD56B);color:#7A1C14}
+body.ev-xmas .logo::after{content:"🎅";position:absolute;left:-10px;top:-14px;font-size:18px;transform:rotate(-18deg)}
+body.ev-xmas h2{position:relative}
+.xsnow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.xsnow i{position:absolute;top:-16px;width:var(--w);height:var(--w);border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px rgba(120,160,200,.35),0 1px 3px rgba(60,120,170,.3);opacity:.75;
+  animation:xfall var(--d) linear var(--dl) infinite}
+@keyframes xfall{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(16px,27vh,0)}50%{transform:translate3d(-9px,54vh,0)}75%{transform:translate3d(13px,81vh,0)}100%{transform:translate3d(0,108vh,0)}}
+@media (prefers-reduced-motion:reduce){.xsnow{display:none}}
+@media print{.xsnow,.evtoast{display:none!important}}
+body.inquiz .xsnow{display:none}
+/* 無盡挑戰塔的卡片 */
+.twcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:var(--radius);
+  border:1px solid var(--brass);background:linear-gradient(135deg,#1b2a44,#16223a);color:#fff;cursor:pointer}
+.twcard[aria-pressed="true"]{outline:2px solid var(--brass);outline-offset:2px}
+.twcard.lock{background:var(--surface);color:var(--ink-2);border-color:var(--line);cursor:default}
+.twi{font-size:30px;line-height:1;flex:0 0 auto}
+.twb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.twb b{font-size:16px}
+.twb em{font-style:normal;font-weight:400;opacity:.85;margin-left:.5em;font-size:13px}
+.twd{font-size:12.5px;opacity:.88;line-height:1.5}
+.twg{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--brass-2,#c9a14a)}
+@media (max-width:520px){.twcard{flex-wrap:wrap}.twg{width:100%;text-align:right}}
 </style>
 <meta name="theme-color" content="#1b2430">
 <meta property="og:locale" content="zh_TW">
@@ -306,15 +355,7 @@ footer a{font-weight:700}
   <!-- 只給搜尋引擎與螢幕閱讀器的主標題：畫面上的大字是各區塊的 h2，整頁原本沒有 h1 -->
   <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0">正賦線上練習｜國中、高中、技高數學與會考統測真題，線上作答馬上批改</h1>
   <main id="view"></main>
-  <!--handout-->
-<style>.jhc{background:#0f1b30;color:#fff;padding:26px 0;font-family:system-ui,'Noto Sans TC',sans-serif}.jhc *{box-sizing:border-box}.jhc-in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.jhc-t{flex:1 1 340px;min-width:0}.jhc-lab{font-size:12.5px;letter-spacing:.12em;color:#c69e46;font-weight:700;margin:0}.jhc h2{margin:6px 0 6px;font-size:21px;line-height:1.45}.jhc p.sub{margin:0 0 12px;font-size:14px;color:#aab3c4;line-height:1.7}.jhc ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.jhc li{display:flex;gap:9px;align-items:baseline;font-size:13.5px;color:#dfe4ec;line-height:1.6}.jhc code{background:rgba(198,158,70,.16);border:1px solid rgba(198,158,70,.45);color:#f0d389;border-radius:6px;padding:2px 9px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}.jhc .note{margin:12px 0 0;font-size:12.5px;color:#8e98ab}.jhc-q{flex:0 0 auto;text-align:center}.jhc-q img{display:block;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}.jhc-q b{display:block;margin-top:6px;font-size:13px;color:#dfe4ec}.jhc-q a{display:inline-block;margin-top:8px;background:#06c755;color:#fff;text-decoration:none;border-radius:9px;padding:9px 16px;font-size:14.5px;font-weight:700}@media (max-width:640px){.jhc-in{gap:16px}.jhc-q{flex:1 1 100%}.jhc-q img{margin:0 auto}}</style>
-<section class="jhc no-print" aria-label="免費講義"><div class="jhc-in"><div class="jhc-t"><p class="jhc-lab">免費講義・全台都能領</p><h2>加 LINE 傳關鍵字，莊老師直接把講義給你。</h2><p class="sub">不用註冊、不用留 email，加好友後傳下面的關鍵字，馬上收到下載連結。</p><ul><li><code>國中生</code><span>國中數學 一到三冊重點整理（每單元附影片 QR）</span></li><li><code>國中圖解</code><span>國中數學圖解筆記 試閱版</span></li><li><code>高中生</code><span>學測數學圖解筆記 試閱版（數A／數B）</span></li><li><code>技高生</code><span>統測數學 A・B・C 真題線上練習</span></li></ul><p class="note">不知道傳什麼？傳「講義」看全部清單。</p></div><div class="jhc-q"><img src="../img/line-qr.png" width="132" height="132" alt="LINE 官方帳號 @chuanglaomath 加好友 QR Code" loading="lazy"><b>@chuanglaomath</b><a href="https://line.me/R/ti/p/@chuanglaomath" target="_blank" rel="noopener">加 LINE 領講義</a></div></div></section>
-<!--/handout-->
-<!--related-->
-<style>.jrel{background:#16223a;color:#fff;padding:34px 0 30px;font-family:system-ui,'Noto Sans TC',sans-serif}.jrel *{box-sizing:border-box}.jrel-in{max-width:1120px;margin:0 auto;padding:0 20px}.jrel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#c7cedb}.jrel-h a{color:#c69e46;text-decoration:none;font-weight:700;letter-spacing:0}.jrel-h a:hover{text-decoration:underline}.jrel-h nav{display:flex;flex-wrap:wrap;gap:4px 14px;letter-spacing:0}.jrel-h nav a{color:#c7cedb;font-weight:500}.jrel-h nav a:hover{color:#c69e46}.jrel-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:900px){.jrel-g{grid-template-columns:1fr 1fr}}@media (max-width:520px){.jrel-g{grid-template-columns:1fr}}.jrel-g a{display:block;padding:11px 13px;border:1px solid rgba(255,255,255,.14);border-radius:12px;text-decoration:none;color:#fff;background:rgba(255,255,255,.03)}.jrel-g a:hover{border-color:#c69e46;background:rgba(198,158,70,.12)}.jrel-g b{display:block;font-size:15px;font-weight:700;margin-bottom:2px}.jrel-g span{display:block;font-size:12.5px;color:#aab3c4;line-height:1.5}.jrel-g a.next{grid-column:span 2;border-color:#c69e46;background:rgba(198,158,70,.14)}@media (max-width:520px){.jrel-g a.next{grid-column:span 1}}.jrel-g a.next em{display:block;font-style:normal;font-size:12px;font-weight:700;color:#e6c879;margin-bottom:3px}</style>
-<section class="jrel" aria-label="其他免費資源"><div class="jrel-in"><div class="jrel-h"><span>其他免費資源・全部免費不用註冊</span><nav aria-label="網站其他頁"><a href="../">首頁</a><a href="../classes/">班別課程</a><a href="../teacher/">莊老師</a><a href="../news/">最新消息</a><a href="../learn/">學習中心</a><a href="../search/">搜尋站內</a></nav></div><div class="jrel-g"><a href="../quiz/" class="next"><em>想印成紙本？這裡可以出卷</em><b>數學練習卷</b><span>164 單元一鍵出卷，可列印</span></a><a href="../practice/#/exam"><b>會考・統測真題</b><span>原題作答，官方答案與詳解</span></a><a href="../voc/"><b>技高專業科目</b><span>電機電子群九科＋統測專業科目</span></a><a href="../cards/"><b>段考重點圖卡</b><span>考前只看這 12 格</span></a><a href="../videos/"><b>影片專區</b><span>段考複習、一分鐘觀念</span></a><a href="../jh-planet/"><b>國中探險星球</b><span>轉星球登島：數學・自然・社會 192 個地點</span></a><a href="../science/"><b>國中自然</b><span>影片＋講義 PDF</span></a><a href="../social/"><b>國中社會</b><span>18 冊重點漫畫＋講義</span></a><a href="../apcs/"><b>APCS 程式設計</b><span>12 單元 36 支影片＋講義</span></a><a href="../apcs/practice/"><b>APCS 特訓站</b><span>觀念題＋實作題線上練習</span></a><a href="../explore/"><b>學群探索</b><span>還不知道要讀什麼？21 題縮到三個方向</span></a><a href="../luodian/"><b>學測落點分析</b><span>一階通過機率、推薦志願</span></a><a href="../portfolio/"><b>備審小幫手</b><span>學習歷程、動機、面試</span></a><a href="../luodian/tc.html"><b>統測落點分析</b><span>四技二專甄選・登記分發機率</span></a><a href="../luodian/#ast"><b>分科落點分析</b><span>分科測驗登記分發錄取機率</span></a></div></div></section>
-<!--/related-->
-<footer>
+  <footer>
     <span>© 2026 正賦文理短期補習班・免費線上練習</span>
     <a href="../">回正賦官網</a>
     <a href="../quiz/">數學練習卷（列印版）</a>
@@ -347,7 +388,7 @@ const MATH=U.filter(u=>/^[七八九][上下]$|^數[ABC][一二三四]$|^高一[�
 
 /* ================= 學習紀錄（只存在這台裝置） ================= */
 const KEY='jenfoo.practice.v1';
-let S={grade:'7',xp:0,stars:0,best:{},wrong:[],days:[],mute:false};
+let S={grade:'7',xp:0,stars:0,best:{},wrong:[],days:[],mute:false,ev:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
 S.grade=BOOKS[S.grade]?String(S.grade):'7';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -546,7 +587,7 @@ function answer(k){
   const it=Q.items[Q.i],ok=k===it.ans,bs=document.querySelectorAll('.opt'),hk=it.kind==='hk'?hkById(it.hk):null;
   bs.forEach(b=>b.disabled=true);bs[it.ans].classList.add('ok');if(!ok)bs[k].classList.add('no');
   beep(ok);
-  if(ok){Q.right++;Q.combo++;if(Q.meta.fromWrong)S.wrong=S.wrong.filter(w=>w.key!==it.key)}
+  if(ok){Q.right++;Q.combo++;evHit('r');if(Q.meta.fromWrong)S.wrong=S.wrong.filter(w=>w.key!==it.key)}
   else{Q.combo=0;Q.wrongNow.push(it);if(!S.wrong.some(w=>w.key===it.key))S.wrong.unshift(it);S.wrong=S.wrong.slice(0,150)}
   save();Q.answered=true;
   $('#combo').textContent=Q.combo>=2?'🔥 連對 '+Q.combo:'';
@@ -572,7 +613,7 @@ function finish(){
   if(Q.meta.top)return topChargeEnd();
   const n=Q.items.length,r=Q.right,ratio=r/n,stars=ratio>=1?3:ratio>=.8?2:ratio>=.6?1:0;
   const gain=r*10+stars*20;S.xp+=gain;S.stars+=stars;
-  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);
+  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);evHit('day');
   let newBest=false;if(Q.meta.unit&&stars>(S.best[Q.meta.unit]||0)){S.best[Q.meta.unit]=stars;newBest=true}
   save();header();
   $('#view').innerHTML=`<a class="back" href="${Q.meta.back}">← 回上一頁</a>
@@ -639,7 +680,7 @@ function viewGame(){
       <span class="go">${dn?'繼續闖關 ▶':'開始闖關 ▶'}</span></a>
     <a class="gcard t" href="#/top"><span class="ic">🌀</span><b>陀螺對戰</b>
       <p>先答數學題幫陀螺充能，答對越多、連對越多，陀螺轉得越久、撞得越大力，再上擂台跟電腦對戰。</p>
-      <div class="chips"><span>🏆 勝場 ${winsAll()}</span><span>⚔️ 對戰 ${R.plays} 場</span><span>🌀 陀螺 ${R.unlocked.length} / ${TOPS.length}</span>${winsAll()?`<span>${rankOf(winsAll()).ic} ${rankOf(winsAll()).name}</span>`:''}</div>
+      <div class="chips"><span>🏆 勝場 ${winsAll()}</span><span>⚔️ 對戰 ${R.plays} 場</span><span>🌀 陀螺 ${R.unlocked.length} / ${TOPS.length}</span>${winsAll()?`<span>${rankOf(winsAll()).ic} ${rankOf(winsAll()).name}</span>`:''}${twOpen()?`<span>🗼 挑戰塔 ${R.tw||0} 層</span>`:''}</div>
       <span class="go">進入陀螺大廳 ▶</span></a>
   </div>
   <p class="hint">題目跟「單元練習」同一套出題程式，每次都不一樣；答錯的題目一樣會收進單元錯題本。</p>
@@ -680,7 +721,9 @@ Object.assign(ADV,{
   '數乙 上':{name:'切線山道',ic:'🚵',marks:['🚵','⛰️','📈','🌲','🦅','🪵','🏕️','🧗'],boss:'🦍',bossName:'極值金剛',badge:'⛰️',bg:'linear-gradient(180deg,#EEF5EA 0%,#C9DDBC 55%,#93B67F 100%)',pc:'#35592A'},
   '數乙 下':{name:'統計賭城',ic:'🎲',marks:['🎲','📊','🃏','💰','🎯','🔔','🎪','📈'],boss:'🦊',bossName:'常態狐狸',badge:'📊',bg:'linear-gradient(180deg,#FFF0E6 0%,#F7CDAE 55%,#E89A69 100%)',pc:'#8C3B12'}});
 const ADV_DEF={name:'數學秘境',ic:'🗺️',marks:['📐','📏','🔢','🧮'],boss:'👾',bossName:'數學魔王',badge:'🏅',bg:'linear-gradient(180deg,#EEF1F5 0%,#CDD6E2 100%)',pc:'#16223a'};
-const advTheme=b=>ADV[b]||ADV_DEF;
+const advTheme=b=>{const t=ADV[b]||ADV_DEF,E=evNow();
+  /* 活動期間魔王換皮（只改圖示和名字，難度不變） */
+  return E&&E.boss?Object.assign({},t,{boss:E.boss.ic,bossName:E.boss.name}):t};
 function advLevels(g,bi){
   const book=BOOKS[g][bi],units=book?MATH.filter(u=>u.g===book):[],levels=[];let grp=0,bn=0;
   units.forEach((u,i)=>{levels.push({type:'n',id:u.id,unit:u,name:u.name.replace(/（附圖）/,'')});grp++;
@@ -766,7 +809,8 @@ function advFinish(){
   const stars=!win?0:A.king?Math.max(1,Math.min(3,Q.hearts-2)):Q.hearts;
   const rec=advRec(A.key),old=rec.b[A.id]||0;if(stars>old)rec.b[A.id]=stars;
   const gain=r*10+stars*20+(win&&A.boss?50:0)+(win&&A.king?150:0);S.xp+=gain;S.stars+=stars+(win&&A.king?3:0);
-  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);
+  if(win&&A.boss)evHit('boss');
+  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);evHit('day');
   save();header();
   const allDone=win&&A.last;
   const msg=A.king?(win?`冊王！${bookName(A.book)}整冊 20 題混在一起你還是撐住了，這一冊可以說是你的了。`:
@@ -799,6 +843,61 @@ function advFinish(){
 /* ================= 陀螺對戰（原創陀螺；答數學題充能 → 跟電腦對戰） ================= */
 /* 紀錄存在 S.top＝{sel,opp,src,wins:{easy,pro,champ},plays,losses,unlocked:[],
    wpn:[擁有的武器],wsel:裝備中武器,arena:擂台,lch:[兌換來的發射器],lsel:發射器,spent:兌換花掉的星星,easy:簡單模式,aw:{各擂台勝場},ach:{perfect,hazard}}，不影響其他存檔 */
+/* ================= 節慶活動 =================
+   日期到了自動開、過了自動關，節慶和日期跟啟賦小學堂同一套（兩邊同時變裝）。
+   活動期間：魔王換皮、限定陀螺開放、完成任務拿限定徽章。
+   本機測試可加 ?evdate=2026-12-25 指定日期（只在 localhost 生效）。 */
+const EVENTS=[
+  {id:'xmas',name:'聖誕節',ic:'🎄',span:['12-18','12-26'],c:'#1E9E5B',deco:['❄️','⭐','🔔','🎁'],
+   msg:'限定陀螺「雪鈴鹿」來了，闖關的魔王也變成暴風雪人',
+   boss:{ic:'⛄',name:'暴風雪人'},
+   tasks:[{k:'r',n:60,t:'活動期間答對 60 題',bg:{id:'xm-tree',ic:'🎄',name:'聖誕樹徽章'}},
+          {k:'boss',n:1,t:'闖關打倒 1 隻暴風雪人',bg:{id:'xm-snow',ic:'⛄',name:'暴風雪人徽章'}},
+          {k:'win',n:3,t:'陀螺對戰贏 3 場',bg:{id:'xm-deer',ic:'🦌',name:'雪鈴鹿徽章'}}]},
+  {id:'cny',name:'過年',ic:'🧧',dates:{2027:['01-30','02-13'],2028:['01-19','02-02']},c:'#D9483B',deco:['🧧','🏮','🎆','🍊'],
+   msg:'新年快樂！活動期間練習有限定徽章',
+   boss:{ic:'🦁',name:'新春大舞獅'},
+   tasks:[{k:'r',n:60,t:'活動期間答對 60 題',bg:{id:'ny-red',ic:'🧧',name:'大紅包徽章'}},
+          {k:'days',n:3,t:'活動期間有 3 天來練習',bg:{id:'ny-lantern',ic:'🏮',name:'好運燈籠徽章'}}]},
+  {id:'halloween',name:'萬聖節',ic:'🎃',span:['10-24','11-02'],c:'#7A3FB0',deco:['🦇','🕸️','👻','🍬'],
+   msg:'闖關的魔王變成南瓜了！',
+   boss:{ic:'🎃',name:'南瓜大魔王'},
+   tasks:[{k:'r',n:60,t:'活動期間答對 60 題',bg:{id:'hw-pumpkin',ic:'🎃',name:'南瓜燈徽章'}},
+          {k:'boss',n:1,t:'闖關打倒 1 隻南瓜大魔王',bg:{id:'hw-bat',ic:'🦇',name:'夜空蝙蝠徽章'}}]},
+  /* 考前衝刺週：每年日期不同，要開的時候把日期填進 dates，例如 2027:['05-11','05-16'] */
+  {id:'sprint',name:'考前衝刺週',ic:'💪',dates:{},c:'#0B6FA8',deco:['📚','✏️','💯','⭐'],
+   msg:'衝刺週：這幾天練的，考場上都算數',
+   tasks:[{k:'r',n:100,t:'衝刺週答對 100 題',bg:{id:'sp-medal',ic:'🏅',name:'衝刺獎牌徽章'}}]}];
+const EV_DATE=(()=>{try{const m=/[?&]evdate=(\d{4})-(\d{1,2})-(\d{1,2})/.exec(location.search);
+  if(m&&/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname))return new Date(+m[1],m[2]-1,+m[3],12)}catch(e){}return null})();
+const evToday=()=>EV_DATE?new Date(EV_DATE.getTime()):new Date();
+const evMD=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function evNow(){const d=evToday(),y=d.getFullYear(),t=evMD(d);
+  for(const E of EVENTS){const sp=E.dates?E.dates[y]:E.span;if(!sp)continue;
+    if(sp[0]<=sp[1]?(t>=sp[0]&&t<=sp[1]):(t>=sp[0]||t<=sp[1]))return E}
+  return null}
+const evById=id=>EVENTS.find(E=>E.id===id);
+function evRec(id){S.ev=S.ev||{};const r=S.ev[id]||(S.ev[id]={r:0,boss:0,win:0,days:[],got:[]});
+  r.days=r.days||[];r.got=r.got||[];return r}
+const evVal=(E,k)=>{const r=evRec(E.id);return k==='days'?r.days.length:(r[k]||0)};
+/* 完成的任務發徽章；已經拿過的不會重發 */
+function evCheck(){const E=evNow();if(!E)return[];const r=evRec(E.id),got=[];
+  (E.tasks||[]).forEach(t=>{if(t.bg&&!r.got.includes(t.bg.id)&&evVal(E,t.k)>=t.n){r.got.push(t.bg.id);got.push(t.bg)}});
+  if(got.length){save();evToast(got)}
+  return got}
+/* 計數：kind = r（答對）/ boss（打倒魔王）/ win（陀螺贏）/ day（來練習） */
+function evHit(kind,n){const E=evNow();if(!E)return;const r=evRec(E.id);
+  if(kind==='day'){const t=today();if(r.days.includes(t))return;r.days.push(t);r.days=r.days.slice(-40)}
+  else r[kind]=(r[kind]||0)+(n||1);
+  save();evCheck()}
+/* 拿到徽章的提示（本站原本沒有 toast，這裡自己做一個小的） */
+function evToast(list){const d=document.createElement('div');d.className='evtoast';
+  d.innerHTML=list.map(b=>`<span class="evb">${b.ic}</span><b>拿到限定徽章：${b.name}</b>`).join('<br>');
+  document.body.appendChild(d);setTimeout(()=>d.classList.add('go'),30);
+  setTimeout(()=>{d.classList.remove('go');setTimeout(()=>d.remove(),400)},4200)}
+const evBadges=()=>{const out=[];EVENTS.forEach(E=>{const r=(S.ev||{})[E.id];if(!r)return;
+  (E.tasks||[]).forEach(t=>{if(t.bg&&(r.got||[]).includes(t.bg.id))out.push(Object.assign({ev:E.name},t.bg))})});return out};
+
 const CHARGE_SEC=90;   // 國高中數學要計算，充能時間比國小版（60 秒）長
 const TOPS=[
   {id:'hawk',name:'疾風隼',ic:'🦅',atk:7,def:4,sta:5,col:['#7FE3FF','#0B6FA8','#063A5C'],pat:'wing',sp:'旋風爪擊',desc:'速度快，衝撞最猛'},
@@ -816,7 +915,23 @@ const TOPS=[
    desc:'左迴旋・撞到對手就吸走他一半的轉速',need:{wins:50}},
   /* rage＝背水一戰：剩不到三成轉速時攻擊暴增，越落後越強 */
   {id:'bull',name:'鬥魂牛',ic:'🐂',atk:8,def:6,sta:7,col:['#FFD0B0','#E04A2F','#6B1508'],pat:'horn',rage:true,sp:'鬥魂衝鋒',
-   desc:'轉速剩不到三成時，撞擊力接近兩倍',need:{stars:150}}];
+   desc:'轉速剩不到三成時，撞擊力接近兩倍',need:{stars:150}},
+  /* 以下 5 顆只有「無盡挑戰塔」拿得到：打贏第 10／20／30／40／50 層的塔主。
+     刻意做成各有極端（防禦滿／攻擊破表／又硬又猛／耐力滿），不是單純比「無界星」更強，
+     不然前面那條打倒傳說的路就白走了。只有塔頂第 50 層的天星麒麟是全能的。 */
+  {id:'whale',name:'蒼海鯨',ic:'🐳',atk:5,def:10,sta:8,col:['#B8F5EC','#14A39A','#0A4F55'],pat:'hex',sp:'巨浪拍擊',
+   desc:'防禦滿格・幾乎推不動，靠耗時間贏',need:{tw:10}},
+  {id:'mantis',name:'翠刃螳',ic:'🦗',atk:10,def:4,sta:6,col:['#E2FF9E','#6DBB1A','#2C5A0B'],pat:'bolt',sp:'翠刃連斬',
+   desc:'攻擊破表・一撞就痛，但自己很脆',need:{tw:20}},
+  {id:'rhino',name:'熔岩犀',ic:'🦏',atk:9,def:9,sta:4,col:['#FFC46B','#C43D14','#4A1208'],pat:'horn',sp:'熔岩衝鋒',
+   desc:'又硬又猛・轉不久，要速戰速決',need:{tw:30}},
+  {id:'fox',name:'極光狐',ic:'🦊',atk:6,def:6,sta:10,col:['#FFD3F4','#D04FB8','#5A1C6E'],pat:'spiral',sp:'極光幻舞',
+   desc:'耐力滿格・轉最久，拖到最後都還在',need:{tw:40}},
+  {id:'qilin',name:'天星麒麟',ic:'🦄',atk:9,def:9,sta:9,col:['#FFF6C9','#E8B21E','#7A4B00'],pat:'star',sp:'天星降臨',
+   desc:'塔頂第 50 層的寶物・樣樣都強',need:{tw:50}},
+  /* 節慶限定：只有活動期間拿得到，拿到之後就一直留著。不做成最強的，免得破壞闖關的進程 */
+  {id:'deer',name:'雪鈴鹿',ic:'🦌',atk:6,def:7,sta:8,col:['#FFF3D6','#D9362B','#0D5A32'],pat:'star',sp:'鈴雪衝鋒',
+   desc:'聖誕限定・耐力很高，越拖越有利',need:{ev:'xmas',n:60}}];
 const TOPP={
   easy:{name:'新手',who:'阿星',ic:'🙂',top:'cat',w:null,mul:.8,dash:.22,noise:.9,sp:0,avoid:.4,perf:.1,need:null,d:1},
   pro:{name:'高手',who:'小雷',ic:'😎',top:'tiger',w:'saw',mul:1,dash:.55,noise:.4,sp:1,avoid:.9,perf:.35,need:'easy',d:2},
@@ -825,6 +940,50 @@ const TOPP={
   /* legend 的數值用 window.__topSim 跑過 120 場校過：好充能約三成勝率、完美發射＋滿充能約九成、普通充能幾乎不會贏 */
   legend:{name:'傳說',who:'零',ic:'🌌',top:'void',w:'spike',mul:1.12,dash:1.05,noise:.05,sp:3,smart:true,avoid:1.55,perf:.72,need:'master',d:3}};
 const DTXT={1:'基礎題',2:'中等題',3:'進階題'};
+/* ---------- 無盡挑戰塔 ----------
+   為什麼要做這個：陀螺、武器、擂台、對手全部解鎖之後就沒有東西可以追了。
+   （啟賦那邊真的有孩子回報「全部解鎖完了好無聊」，正賦同一套玩法一定會撞到。）
+   打倒傳說「零」之後開放，一層一層往上爬、沒有上限。
+   R.tw＝已經過的最高層，R.twl＝目前這層連輸幾次——每輸一次對手弱 3%，
+   最多弱 30%，所以不會有人永遠卡在同一層。
+   對手完全由層數決定，同一層的人遇到的是同一個對手。 */
+/* 每一層對手的強度倍率，用 window.__topSim 逐層校準出來的（2026-12-20）。
+   為什麼是一張表而不是一條公式：這個倍率不是平滑的，是懸崖——
+   實測第 50 層 mul=1.0 時玩家贏七成五，調到 1.185 就變成零。
+   原因是勝負常常由「時間到誰還轉得比較久」決定，兩邊都是固定衰減，
+   倍率一跨過某個點，先停的人就直接換邊，中間沒有灰色地帶。
+   所以每一層都用二分法找出那條線，讓「充能夠好才贏得了」。
+   校準基準：無界星＋尖刺錘，充能品質隨層數遞增（第 1 層約一半答對，第 50 層接近全對），
+   目標勝率 55%。要重跑：__cal(1,50) 的程式在版控紀錄裡。 */
+const TWM=[1.117,1.103,1.188,1.047,1.230,1.272,1.061,1.075,1.230,1.047,
+  1.159,1.173,0.991,1.230,1.370,1.103,1.258,1.005,1.005,1.342,
+  1.047,1.244,1.356,1.061,1.117,1.272,1.047,1.314,1.075,1.159,
+  1.286,1.188,1.202,1.173,1.202,1.272,1.216,1.145,1.370,1.047,
+  1.145,1.300,1.216,1.159,1.370,1.258,1.117,1.188,1.202,1.061];
+const TW_WHO=[['無名','🌀'],['青嵐','🍃'],['磐石','🪨'],['流霜','❄️'],['赤燼','🔥'],['夜刃','🌙'],['雷轟','⚡'],['墨羽','🪶'],['沙暴','🏜️']];
+const TW_GUARD=[['岩石守衛','🗿','rock','turtle'],['旋風守衛','🌪️','vortex','hawk'],['冰霜守衛','🧊','ice','cat'],['火山守衛','🌋','volcano','koi'],['雷雲守衛','⛈️','storm','tiger']];
+const TW_LORD=[['海之塔主','🐳','vortex','whale'],['森之塔主','🦗','storm','mantis'],['火之塔主','🦏','volcano','rhino'],['光之塔主','🦊','ice','fox'],['天之塔主','🦄','abyss','qilin']];
+const TW_TITLE=['塔樓新星','旋風高手','火山勇者','極光大師','天星塔主','雲端英雄','銀河戰士','時空旅人','塔頂傳說','百層之王'];
+const TW_AR=['bowl','rock','vortex','ice','volcano','storm'],TW_TOP=['cat','hawk','turtle','koi','tiger','dragon','wolf','phoenix'],TW_W=['saw','magnet','spike','drill','shield','rotor','balance','gyro'];
+const twTitle=f=>{const k=Math.floor(f/10);return k<1?'':k<=10?TW_TITLE[k-1]:`百層之王 ${'★'.repeat(Math.min(5,k-10))}`};
+const twOpen=()=>topRec().wins.legend>0;
+/* 第 51 層以後對手在第 31～50 層之間循環，再隨層數慢慢加一點點；
+   不讓它無限變強，不然爬到後面變成純粹不可能，追起來反而沒意思。 */
+function towerOpp(n,loss,m){
+  const e=n<=50?n:31+(n-51)%20,l=Math.min(1,(e-1)/49),q=e-1;
+  const kind=e%10===0?'lord':e%5===0?'guard':'';
+  const B=kind==='lord'?TW_LORD[e/10-1]:kind?TW_GUARD[((e-5)/10)|0]:null,W0=TW_WHO[q%TW_WHO.length];
+  /* 第 51 層以後只多加一點點（最多 +0.05）：倍率是懸崖，加多了整個樓層會直接變成贏不了。
+     每多連輸一次對手弱 3%（約等於一個懸崖的寬度），所以卡關一兩次就會過，不會永遠卡住。 */
+  const k=((m||TWM[e-1]||1)+Math.min(.05,Math.max(0,n-50)*.0005))*(1-.03*Math.min(10,loss||0));
+  return{tower:n,kind,d:3,
+    name:`挑戰塔第 ${n} 層`,who:B?B[0]:W0[0],ic:B?B[1]:W0[1],
+    arena:B?B[2]:TW_AR[(q+((q/5)|0))%TW_AR.length],
+    top:B?B[3]:TW_TOP[(q*5+((q/6)|0))%TW_TOP.length],
+    w:e>=6?TW_W[(q*3+1)%TW_W.length]:null,
+    mul:k,dash:.35+.65*l,noise:.75-.68*l,sp:e<8?1:e<20?2:3,avoid:.6+.95*l,perf:.15+.6*l,smart:e>=15}}
+/* 選對手：挑戰塔的對手是「下一層」，其餘照 TOPP */
+const oppOf=()=>{const R=topRec();return R.opp==='tower'?towerOpp((R.tw||0)+1,R.twl):(TOPP[R.opp]||TOPP.easy)};
 /* 武器（陀螺外圈配件）：mod＝數值增減，tr＝小特性 */
 const WPN=[
   {id:'saw',name:'鋸齒刃',ic:'⚙️',mod:{atk:2,def:-2},k:1.25,short:'攻擊+2 防禦-2',tr:'衝刺撞到對手時，傷害再加三成',price:12,get:'draw'},
@@ -863,11 +1022,13 @@ let _rmT=0,_rmV=false;const rmQ=()=>{const n=performance.now();if(!_rmT||n-_rmT>
 const ZWINS=()=>Object.keys(TOPP).reduce((o,k)=>(o[k]=0,o),{});   // 之後再加對手，舊存檔也不會變成 NaN
 function topRec(){const d={sel:'hawk',opp:'easy',src:null,wins:ZWINS(),plays:0,losses:0,unlocked:['hawk','turtle'],
     wpn:[],wsel:'none',arena:'bowl',lch:[],lsel:'basic',spent:0,easy:null,aw:{},ach:{perfect:0,hazard:0},
-    streak:0,best:0};   // streak＝目前連勝（輸了歸零），best＝最高連勝紀錄
+    streak:0,best:0,   // streak＝目前連勝（輸了歸零），best＝最高連勝紀錄
+    tw:0,twl:0};       // tw＝挑戰塔已過的最高層，twl＝這一層連輸幾次
   if(!S.top||!S.top.__ok){S.top=Object.assign(d,S.top||{});S.top.wins=Object.assign(ZWINS(),S.top.wins);S.top.ach=Object.assign({perfect:0,hazard:0},S.top.ach);
     Object.defineProperty(S.top,'__ok',{value:1,enumerable:false})}
   return S.top}
-const winsAll=()=>{const w=topRec().wins;return Object.keys(TOPP).reduce((s,k)=>s+(w[k]||0),0)};
+/* 塔爬過的層數也算勝場，段位才會跟著一起往上——不然爬塔對段位毫無意義 */
+const winsAll=()=>{const R=topRec(),w=R.wins;return Object.keys(TOPP).reduce((s,k)=>s+(w[k]||0),0)+(R.tw||0)};
 /* 段位：全部解鎖之後還有東西可以追，最後一階無上限 */
 const RANKS=[[0,'見習','🔰'],[3,'練習生','🥉'],[8,'好手','🥈'],[15,'高手','🥇'],[25,'達人','🏅'],[40,'大師','🏆'],[60,'宗師','🎖️'],[90,'傳說','👑']];
 function rankOf(w){let i=0;for(let j=0;j<RANKS.length;j++)if(w>=RANKS[j][0])i=j;
@@ -878,11 +1039,16 @@ const availStars=()=>Math.max(0,S.stars-(topRec().spent||0));
 const easyMode=()=>!!topRec().easy;      // 國高中預設拉繩模式
 function topUnlockCheck(){const R=topRec(),fresh=[];
   TOPS.forEach(t=>{if(R.unlocked.includes(t.id)||!t.need)return;
-    if((t.need.stars&&S.stars>=t.need.stars)||(t.need.beat&&R.wins[t.need.beat]>0)){R.unlocked.push(t.id);fresh.push(t)}});
+    const E=t.need.ev?evNow():null;
+    if((t.need.stars&&S.stars>=t.need.stars)||(t.need.beat&&R.wins[t.need.beat]>0)
+      ||(t.need.tw&&(R.tw||0)>=t.need.tw)
+      ||(t.need.ev&&E&&E.id===t.need.ev&&evVal(E,'r')>=(t.need.n||0))){R.unlocked.push(t.id);fresh.push(t)}});
   return fresh}
 const needOk=n=>!n||(n.beat&&topRec().wins[n.beat]>0)||(n.wins&&winsAll()>=n.wins)||(n.stars&&S.stars>=n.stars);
-const needTxt=x=>{const n=x.need;return n.stars?`累積 ${n.stars} 顆星解鎖`:n.beat?`打倒${TOPP[n.beat].name}解鎖`:n.wins?`勝場 ${n.wins} 場解鎖`:n.price?`用 ⭐${n.price} 兌換`:''};
-const oppOpen=k=>{const n=TOPP[k].need;return !n||topRec().wins[n]>0};
+const needTxt=x=>{const n=x.need;if(n.ev){const E=evById(n.ev),on=evNow()&&evNow().id===n.ev;
+    return on?`${E.name}限定・活動期間答對 ${n.n} 題解鎖（目前 ${evVal(E,'r')} 題）`:`${E.name}限定・要等活動期間才拿得到`}
+  return n.tw?`無盡挑戰塔第 ${n.tw} 層塔主的寶物`:n.stars?`累積 ${n.stars} 顆星解鎖`:n.beat?`打倒${TOPP[n.beat].name}解鎖`:n.wins?`勝場 ${n.wins} 場解鎖`:n.price?`用 ⭐${n.price} 兌換`:''};
+const oppOpen=k=>{if(k==='tower')return twOpen();if(!TOPP[k])return false;const n=TOPP[k].need;return !n||topRec().wins[n]>0};
 const arenaOpen=a=>needOk(a.need);
 const lchOpen=l=>!l.need||(l.need.price?topRec().lch.includes(l.id):needOk(l.need));
 const wOwned=id=>id==='none'||topRec().wpn.includes(id);
@@ -1234,7 +1400,7 @@ function topWorld(cfg){
       W.texts=W.texts.filter(x=>(x.t+=dt)<1.1);W.shake=Math.max(0,W.shake-dt)}};
   return W}
 /* 測試用：兩邊都交給電腦，快速跑完一場（平衡檢查） */
-window.__topSim=function(o={}){const me=topById(o.me||'hawk'),O=TOPP[o.opp||'champ'],bot=Object.assign({dash:.55,noise:.4,avoid:.8,perf:0},o.bot||{});
+window.__topSim=function(o={}){const me=topById(o.me||'hawk'),O=o.floor?towerOpp(o.floor,o.loss,o.m):TOPP[o.opp||'champ'],bot=Object.assign({dash:.55,noise:.4,avoid:.8,perf:0},o.bot||{});
   const W=topWorld({sim:true,arena:o.arena||'bowl',P:{t:me,w:wById(o.w),B:o.B||{spin:.16,pow:.13,sp:2},ai:bot},E:{t:topById(o.et||O.top),w:wById(o.ew!==undefined?o.ew:O.w),mul:o.emul||O.mul,B:o.eB||{spin:0,pow:0,sp:O.sp},ai:o.eai?Object.assign({},O,o.eai):O}});
   W.launch(W.P,-Math.PI/2+(Math.random()-.5)*.5,o.pow??.88,lchById(o.lch||'basic'),!!o.perfect);W.aiLaunch(W.E);W.phase='fight';
   let n=0;while(!W.end&&n<60*70){W.tick(1/60);n++}return W.end};
@@ -1250,6 +1416,30 @@ let TOPRUN=null;     // 對戰中的狀態
 let TOPCH=null;      // 充能計時器
 function topStop(){if(TOPCH){clearInterval(TOPCH);TOPCH=null}
   if(TOPRUN){TOPRUN.dead=true;cancelAnimationFrame(TOPRUN.raf);if(TOPRUN.off)TOPRUN.off();TOPRUN=null}}
+/* 陀螺頁最上面的活動面板：任務進度＋已收集的限定徽章 */
+function evPanel(){const E=evNow();if(!E)return'';const bs=evBadges();
+  const sp=E.dates?E.dates[evToday().getFullYear()]:E.span,til=sp?sp[1].replace('-','/'):'';
+  const rows=(E.tasks||[]).map(t=>{const raw=evVal(E,t.k),v=Math.min(raw,t.n),done=raw>=t.n;
+    return `<div class="evtask${done?' ok':''}"><span class="evbi">${done?t.bg.ic:'🔒'}</span><div class="evtx">
+      <b>${t.t}</b><div class="evbar"><i style="width:${Math.round(v/t.n*100)}%"></i></div>
+      <small>${done?'完成・拿到「'+t.bg.name+'」':v+' / '+t.n}</small></div></div>`}).join('');
+  return `<section class="tbox evbox" style="--evc:${E.c}">
+    <h3>${E.ic} ${E.name}限定活動<small>到 ${til} 為止</small></h3>
+    <p class="hint" style="margin:0">${E.msg}</p>
+    <div class="evtasks">${rows}</div>
+    ${bs.length?`<div class="evgot"><small>已收集的限定徽章（${bs.length}）</small><div>${bs.map(b=>`<span class="evb" title="${b.ev}・${b.name}">${b.ic}</span>`).join('')}</div></div>`:''}
+  </section>`}
+/* 無盡挑戰塔的卡片。沒開放也要顯示鎖著的樣子，讓人知道後面還有東西可以追 */
+function twCard(R){
+  if(!twOpen())return`<div class="twcard lock"><span class="twi" aria-hidden="true">🔒</span><span class="twb"><b>無盡挑戰塔</b><span class="twd">打倒傳說「零」就會開門。裡面一層一層往上爬、沒有上限，還有 5 顆只有塔裡拿得到的陀螺。</span></span></div>`;
+  const tf=R.tw||0,tn=tf+1,tk=((tf/10)|0)*10,O=towerOpp(tn,R.twl),on=R.opp==='tower';
+  const gift=TOPS.find(x=>x.need&&x.need.tw===tk+10),ti=twTitle(tf);
+  const kind=O.kind==='lord'?'🏆 塔主':O.kind==='guard'?'🛡️ 守衛':'';
+  return`<button class="twcard" id="twGo" aria-pressed="${on}"><span class="twi" aria-hidden="true">🗼</span>
+    <span class="twb"><b>無盡挑戰塔<em>${tf?`最高 ${tf} 層${ti?'・'+ti:''}`:'開放了！'}</em></b>
+    <span class="twd">下一關：第 ${tn} 層　${O.ic} ${O.who}${kind?'（'+kind+'）':''}・${arById(O.arena).name}${R.twl?`　（這層連輸 ${R.twl} 次，對手已經弱 ${Math.min(30,R.twl*3)}%）`:''}</span>
+    <span class="twd">${gift?`🎁 第 ${tk+10} 層：新陀螺「${gift.name}」`:`🎁 第 ${tk+10} 層：稱號「${twTitle(tk+10)}」`}　充能題目固定${DTXT[3]}</span></span>
+    <span class="twg">${on?'✓ 挑戰中':'挑戰 ▶'}</span></button>`}
 function viewTop(){
   const R=topRec(),g=S.grade,fresh=topUnlockCheck();if(fresh.length)save();
   const books=BOOKS[g];if(R.src!=='mix'&&!books.includes(R.src))R.src='mix';
@@ -1261,6 +1451,7 @@ function viewTop(){
   $('#view').innerHTML=`<a class="back" href="#/game">← 闖關對戰</a>
   <h2>🌀 陀螺對戰<small>${GNAME[g]}・數學題充能</small></h2>
   <div class="tlobby">
+  ${evPanel()}
   <section class="tbox"><p class="hint" style="margin:0">先答數學題幫陀螺<b>充能</b>（${CHARGE_SEC} 秒內最多 10 題），答對越多、連對越多，陀螺就轉得越久、撞得越大力，每連對 3 題還多一次必殺技！<b>連對 6 題或全對</b>還能抽一件武器。題目難度跟著對手：新手${DTXT[1]}、高手${DTXT[2]}、冠軍以上${DTXT[3]}。</p>
     <div class="trec"><span class="chip" title="總勝場決定段位，最後一階無上限。再贏 ${rk.next-wins} 場升上「${rk.nextName}」">${rk.ic} 段位 <b>${rk.name}</b>・再 ${rk.next-wins} 場</span><span class="chip">🏆 勝場 <b>${wins}</b></span><span class="chip" title="連續贏幾場，輸一場就歸零">🔥 連勝 <b>${R.streak||0}</b>・最高 <b>${R.best||0}</b></span><span class="chip">⚔️ 對戰 <b>${R.plays}</b> 場</span><span class="chip">🌀 陀螺 <b>${R.unlocked.length}</b> / ${TOPS.length}</span><span class="chip">🗡️ 武器 <b>${R.wpn.length}</b> / ${WPN.length}</span><span class="chip" title="累積星星減掉兌換用掉的">⭐ 可兌換 <b>${av}</b></span></div></section>
   <section class="tbox"><h3>① 選我的陀螺</h3>
@@ -1275,9 +1466,10 @@ function viewTop(){
     <p class="hint" style="margin:0">${w?`<b>${w.ic} ${w.name}</b>：${w.short}・${w.tr}`:'沒有裝武器。充能時<b>連對 6 題以上或全對</b>可以抽一件；打倒高手、冠軍各送一件；也可以用星星換。'}</p></section>
   <section class="tbox"><h3>③ 選對手</h3>
     <div class="opps">${Object.entries(TOPP).map(([k,o])=>{const on=oppOpen(k);return`<button class="opp${on?'':' lock'}" data-o="${k}" aria-pressed="${k===R.opp}"${on?'':' aria-disabled="true"'}><span class="ic">${on?o.ic:'🔒'}</span>${o.name}<small>${on?o.who+'・'+topById(o.top).name+(o.w?'＋'+wById(o.w).name:''):'先打倒'+TOPP[o.need].name}</small><small>充能：${DTXT[o.d]}</small>${R.wins[k]?`<small>贏過 ${R.wins[k]} 次</small>`:''}</button>`}).join('')}</div></section>
+  ${twCard(R)}
   <section class="tbox"><h3>④ 選擂台</h3>
     <div class="alist">${ARENAS.map(a=>{const on=arenaOpen(a);return`<button class="apick${on?'':' lock'}" data-a="${a.id}" aria-pressed="${a.id===R.arena}"${on?'':' aria-disabled="true"'}><canvas width="72" height="72" aria-hidden="true"></canvas><span>${on?a.ic:'🔒'} ${a.name}</span><small>${on?(R.aw[a.id]?`贏過 ${R.aw[a.id]} 次`:'可以挑戰'):needTxt(a)}</small></button>`}).join('')}</div>
-    <p class="hint" style="margin:0"><b>${A.ic} ${A.name}</b>：${A.desc}</p></section>
+    <p class="hint" style="margin:0">${R.opp==='tower'?`🗼 <b>挑戰塔的擂台由層數決定</b>，這一層是「${arById(oppOf().arena).name}」。這裡選的擂台，打一般對手時才會用到。`:`<b>${A.ic} ${A.name}</b>：${A.desc}`}</p></section>
   <section class="tbox"><h3>⑤ 發射器</h3>
     <div class="lmode" role="group" aria-label="發射方式"><button data-m="pro" aria-pressed="${!easy}">🎯 拉繩模式<small>自己選方向、拉繩</small></button><button data-m="easy" aria-pressed="${easy}">🚀 自動模式<small>選好方向按「自動發射」</small></button></div>
     <div class="llist">${LCH.map(l=>{const on=lchOpen(l);return on?`<button class="lpick" data-l="${l.id}" aria-pressed="${l.id===R.lsel}"><canvas width="120" height="60" aria-hidden="true"></canvas><span>${l.name}</span><small>${l.desc}</small><small>完美區 ${Math.round(l.lo*100)}～${Math.round(l.hi*100)}%・力道上限 ${Math.round(l.pmax*100)}%</small></button>`
@@ -1286,7 +1478,7 @@ function viewTop(){
   <section class="tbox"><h3>⑥ 用哪一冊的題目充能？</h3>
     <div class="srcs">${books.map(b=>`<button data-s="${b}" aria-pressed="${R.src===b}">📘 ${bookName(b)}</button>`).join('')}<button data-s="mix" aria-pressed="${R.src==='mix'}">🎲 整個年級混合</button></div>
     <div class="grades" role="group" aria-label="年級" style="gap:6px">${['7','8','9','H1','HA','HB','HJ','HY','A','B','C'].map(n=>`<button data-g="${n}" aria-pressed="${n===g}" style="padding:4px 10px;font-size:13px;border-radius:10px">${GNAME[n]}</button>`).join('')}</div></section>
-  <button class="tgo" id="tGo">⚡ 開始充能（${CHARGE_SEC} 秒・10 題・${DTXT[TOPP[R.opp].d]}）</button>
+  <button class="tgo" id="tGo">⚡ 開始充能（${CHARGE_SEC} 秒・10 題・${DTXT[oppOf().d]}）${R.opp==='tower'?`<small>挑戰塔第 ${(R.tw||0)+1} 層</small>`:''}</button>
   </div>`;
   const big=$('#tBig');let a=0;const wid=w?w.id:null;paintThumb(big,t,0,wid);
   document.querySelectorAll('.tpick').forEach(b=>{paintThumb(b.querySelector('canvas'),topById(b.dataset.t),.4);
@@ -1300,6 +1492,7 @@ function viewTop(){
     const [k,id]=b.dataset.buy.split(':'),p=+b.dataset.p;if(availStars()<p)return;R.spent=(R.spent||0)+p;
     if(k==='w'){if(!R.wpn.includes(id))R.wpn.push(id);R.wsel=id}else{if(!R.lch.includes(id))R.lch.push(id);R.lsel=id}save();viewTop()});
   document.querySelectorAll('.opp').forEach(b=>b.onclick=()=>{if(!oppOpen(b.dataset.o))return;R.opp=b.dataset.o;save();viewTop()});
+  if($('#twGo'))$('#twGo').onclick=()=>{R.opp='tower';save();viewTop()};
   document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{R.src=b.dataset.s;save();viewTop()});
   document.querySelectorAll('.tlobby .grades button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;save();header();viewTop()});
   $('#tGo').onclick=topCharge;
@@ -1307,7 +1500,7 @@ function viewTop(){
 }
 
 /* ---------- 充能：沿用一般作答畫面；題目＝目前年級的數學單元，難度跟著對手 ---------- */
-function topSet(src){const g=S.grade,d=(TOPP[topRec().opp]||TOPP.easy).d,items=[],seen=new Set();
+function topSet(src){const g=S.grade,d=oppOf().d,items=[],seen=new Set();
   const us=MATH.filter(u=>src==='mix'?BOOKS[g].includes(u.g):u.g===src);if(!us.length)return[];
   for(let t=0;items.length<10&&t<80;t++){const it=fromMath(pick(us),d);if(!it||seen.has(it.key))continue;seen.add(it.key);items.push(it)}
   return items}
@@ -1333,7 +1526,7 @@ function topDraw(T,right,n){const R=topRec();if(!((T.maxc||0)>=6||(n>=5&&right==
   const w=pick(pool);R.wpn.push(w.id);return{w}}
 function topChargeEnd(){
   if(TOPCH){clearInterval(TOPCH);TOPCH=null}
-  const T=Q.meta.top,B=topBonus(T),R=topRec(),t=topById(R.sel),o=TOPP[R.opp],n=Math.min(Q.items.length,Q.i+(Q.answered?1:0));
+  const T=Q.meta.top,B=topBonus(T),R=topRec(),t=topById(R.sel),o=oppOf(),n=Math.min(Q.items.length,Q.i+(Q.answered?1:0));
   const msg=T.energy>=18?'能量爆表！陀螺發出耀眼的光芒！':T.energy>=10?'充能成功！陀螺轉得呼呼響！':T.energy>=4?'有充到能量，上場試試看吧！':'能量有點少，但還是可以挑戰！';
   const wn=Q.wrongNow,dr=topDraw(T,Q.right,n);if(dr)save();
   if(!S.days.includes(today())){S.days.push(today());S.days=S.days.slice(-60);save()}
@@ -1365,13 +1558,14 @@ function topSnd(k){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.
   const f={hit:[140,'square',.12],rock:[90,'triangle',.1],hot:[220,'sawtooth',.15],dash:[520,'triangle',.08],sp:[300,'square',.2],tick:[660,'sine',.1],go:[880,'sine',.25],perfect:[1046,'sine',.3]}[k]||[300,'sine',.1];
   o.type=f[1];o.frequency.value=f[0]+(k==='hit'?Math.random()*80:0);gg.gain.setValueAtTime(.08,t0);gg.gain.exponentialRampToValueAtTime(.0001,t0+f[2]);o.connect(gg).connect(AC.destination);o.start(t0);o.stop(t0+f[2]+.01)}catch(e){}}
 function topBattle(ctx){
-  topStop();const R=topRec(),me=topById(R.sel),mw=wById(R.wsel),ok=R.opp,O=TOPP[ok],et=topById(O.top),ew=wById(O.w),A=arById(R.arena),L=lchById(R.lsel),easy=easyMode(),rm=RM();
+  topStop();const R=topRec(),me=topById(R.sel),mw=wById(R.wsel),ok=R.opp,O=oppOf(),et=topById(O.top),ew=wById(O.w),
+    A=arById(O.arena||R.arena),L=lchById(R.lsel),easy=easyMode(),rm=RM();   // 挑戰塔的擂台由層數決定，不吃玩家在大廳選的
   $('#view').innerHTML=`<a class="back" href="#/top">← 離開對戰</a>
   <section class="arena">
     <div class="bhud"><div class="side me"><span>${me.ic} 我的${me.name}</span><div class="hp"><i id="hpMe" style="width:100%"></i></div></div>
       <div class="clock" id="bClock">${AR.TIME}</div>
-      <div class="side r"><span>${O.ic} ${O.who}的${et.name}</span><div class="hp"><i id="hpEn" style="width:100%"></i></div></div></div>
-    <div class="bstage">${A.ic} ${A.name}・${A.desc}</div>
+      <div class="side r"><span>${O.ic} ${O.who}${O.tower?'':'的'+et.name}</span><div class="hp"><i id="hpEn" style="width:100%"></i></div></div></div>
+    <div class="bstage">${O.tower?`🗼 第 ${O.tower} 層・`:''}${A.ic} ${A.name}・${A.desc}</div>
     <canvas id="topCv" width="400" height="400" aria-label="陀螺競技場：${A.name}"></canvas>
     <div class="bmsg" id="bMsg" aria-live="polite"></div>
     <canvas id="lchCv" width="400" height="180" aria-label="發射器：${L.name}"></canvas>
@@ -1379,7 +1573,7 @@ function topBattle(ctx){
   </section>`;
   const cv=$('#topCv'),c=cv.getContext('2d'),lc=$('#lchCv'),lx=lc.getContext('2d');
   const W=topWorld({arena:A.id,rm,snd:topSnd,P:{t:me,w:mw,B:ctx.B},E:{t:et,w:ew,mul:O.mul,B:{spin:0,pow:0,sp:O.sp},ai:O}}),P=W.P,E=W.E;
-  const st=TOPRUN={dead:false,phase:'aim',W,P,E,c,cv,aim:-Math.PI/2,sw:0,touched:false,pt:0,drag:null,ldrag:null,pull:null,hold:null,autoPull:null,meter:null,lres:null,raf:0,last:0,paused:false,ctx,ok,A,L,mw,easy};
+  const st=TOPRUN={dead:false,phase:'aim',W,P,E,c,cv,aim:-Math.PI/2,sw:0,touched:false,pt:0,drag:null,ldrag:null,pull:null,hold:null,autoPull:null,meter:null,lres:null,raf:0,last:0,paused:false,ctx,ok,O,A,L,mw,easy};
   const rs=(el,ctx2,w)=>{const d=fitCanvas(el),s=el.width/w;ctx2.setTransform(s,0,0,s,0,0)};
   const resize=()=>{rs(cv,c,400);if(lc.style.display!=='none')rs(lc,lx,400)};resize();
   st.resizeObs=new ResizeObserver(()=>{if(!st.dead)resize()});st.resizeObs.observe(cv);st.resizeObs.observe(lc);
@@ -1501,17 +1695,23 @@ function topBattle(ctx){
   window.__top=st;   // 測試用
 }
 function topResult(st){
-  const R=topRec(),W=st.W,end=st.end,win=end.win,k=st.ok,O=TOPP[k],ctx=st.ctx,first=win&&!R.wins[k];
+  const R=topRec(),W=st.W,end=st.end,win=end.win,k=st.ok,O=st.O||TOPP[k],ctx=st.ctx,
+    tw=O.tower||0,first=win&&!tw&&!R.wins[k];   // tw＝這一場打的是挑戰塔第幾層，0＝一般對手
   st.dead=true;cancelAnimationFrame(st.raf);if(st.off)st.off();TOPRUN=null;
   const arBefore=ARENAS.filter(arenaOpen).map(a=>a.id),lBefore=LCH.filter(lchOpen).map(l=>l.id);
-  R.plays++;if(win){R.wins[k]++;R.aw[st.A.id]=(R.aw[st.A.id]||0)+1}else R.losses++;
+  R.plays++;
+  /* 挑戰塔不記進 R.wins（那是一般對手的勝場表），改記最高層數；
+     輸了就把這一層的連輸次數加一，下次對手會弱一點，不會卡死 */
+  if(win){if(tw){R.tw=Math.max(R.tw||0,tw);R.twl=0}else R.wins[k]++;R.aw[st.A.id]=(R.aw[st.A.id]||0)+1;evHit('win')}
+  else{R.losses++;if(tw)R.twl=(R.twl||0)+1}
   // 連勝：贏了加一，輸了歸零；破紀錄另外標出來
   const stBefore=R.streak||0,bestBefore=R.best||0;
   R.streak=win?stBefore+1:0;R.best=Math.max(bestBefore,R.streak);
   const newBest=win&&R.streak>bestBefore&&R.streak>=2,streakLost=!win&&stBefore>=2;
   if(st.lres&&st.lres.perfect)R.ach.perfect++;if(win&&end.hz)R.ach.hazard++;
-  const stars=win?({easy:1,pro:2,champ:3,master:4,legend:5}[k]||1):0,gain=ctx.right*5+(win?20+stars*20:10);S.stars+=stars;S.xp+=gain;
-  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);
+  const stars=win?(tw?Math.min(6,3+Math.floor(tw/15)):({easy:1,pro:2,champ:3,master:4,legend:5}[k]||1)):0,
+    gain=ctx.right*5+(win?20+stars*20:10);S.stars+=stars;S.xp+=gain;
+  if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);evHit('day');
   // 打倒高手／冠軍：固定送武器
   const GIFT={pro:'magnet',champ:'spike',master:'drill',legend:'gyro'};
   let gw=null,gwStar=false;if(first&&GIFT[k]){const id=GIFT[k];if(!R.wpn.includes(id)){R.wpn.push(id);gw=wById(id)}else{S.stars+=3;gwStar=true}}
@@ -1519,13 +1719,21 @@ function topResult(st){
   const newAr=ARENAS.filter(a=>arenaOpen(a)&&!arBefore.includes(a.id)),newL=LCH.filter(l=>lchOpen(l)&&!lBefore.includes(l.id));
   save();header();
   const newOpp=first?Object.entries(TOPP).find(([kk,o])=>o.need===k):null;
+  /* 塔的里程碑：每 10 層有塔主，打贏就換一個稱號；下一層先預告，讓人知道要往哪走 */
+  const twMile=win&&tw&&tw%10===0,twTi=twMile?twTitle(tw):'',twNext=tw?towerOpp(tw+(win?1:0),win?0:R.twl):null;
   const rkBefore=rankOf(winsAll()-(win?1:0)),rkNow=rankOf(winsAll()),rankUp=win&&rkNow.name!==rkBefore.name;
   const how={out:'把對手撞出場外！',time:'時間到，你的陀螺轉得比較久！',stop:'對手的陀螺停下來了！'}[end.how];
   const howL={out:'被撞出場外了…',time:'時間到，對手轉得比較久…',stop:'陀螺停下來了…'}[end.how];
+  const TWWIN={10:'第 10 層的海之塔主倒下了。蒼海鯨是你的了——它推不動，專門拖垮急著贏的人。',
+    20:'森之塔主被你斬了。翠刃螳的攻擊是全場最高的，但它很脆，別硬碰硬。',
+    30:'火之塔主也過了。熔岩犀又硬又猛，缺點是轉不久，要速戰速決。',
+    40:'光之塔主落幕。極光狐的耐力滿格，拖到最後它都還在轉。',
+    50:'天之塔主倒下了，天星麒麟是塔頂的寶物，樣樣都強。塔沒有頂，但從這裡開始，爬的是你自己的紀錄。'};
   const BIGWIN={champ:'你打倒了冠軍龍王！數學題的能量撐起整場比賽，你就是新冠軍！',
     master:'宗師無影敗下陣了！能走到這裡，代表你那些題目是真的算得出來，不是運氣。',
     legend:'傳說「零」被你打倒了。這是這個遊戲最強的對手，到這裡已經沒有人比你更強——接下來比的是勝場段位。'};
-  const msg=win?(BIGWIN[k]?BIGWIN[k]:pick(['答題的能量讓陀螺超有力，漂亮的勝利！','勝利！你的陀螺轉得好穩。','贏了！下一位對手在等你。'])):
+  const msg=win?(tw?(TWWIN[tw]||(tw%10===0?`第 ${tw} 層的塔主也過了。再往上，題目不會變簡單。`:pick(['第 '+tw+' 層過了，繼續往上。','穩穩過關，下一層在等你。','又一層。你的陀螺和你的計算都還撐得住。']))):BIGWIN[k]?BIGWIN[k]:pick(['答題的能量讓陀螺超有力，漂亮的勝利！','勝利！你的陀螺轉得好穩。','贏了！下一位對手在等你。'])):
+    tw?pick(['差一點。這一層的對手不會變，但你每輸一次它就弱一點。','沒過。回去把錯題看懂，充能滿一點再上來。','再來一次，連對越多必殺技越多。']):
     pick(['差一點就贏了！多答對幾題、多連對幾題，陀螺會更有力。','沒關係！再充能一次，連對越多必殺技越多。','對手很強，把錯題看懂再充能一次。']);
   const ach=[];if(st.lres&&st.lres.perfect)ach.push('✨ 完美發射');
   if(win){if(end.hz)ach.push({rock:'🪨 機關擊退・撞岩石',vortex:'🌪️ 機關擊退・漩渦甩飛',volcano:'🌋 機關擊退・火山噴發'}[st.A.id]||'⚙️ 機關擊退');
@@ -1542,8 +1750,10 @@ function topResult(st){
     <div class="loadout">${loadoutChips(me,st.mw,st.A,st.L)}</div>
     ${ach.length?`<div class="ach">${ach.map(a=>`<span>${a}</span>`).join('')}</div>`:''}
     <b>${msg}</b>
-    ${stars?`<div class="bigstars">${[0,1,2].map(i=>`<span style="color:${i<stars?'var(--brass)':'var(--line)'}">★</span>`).join('')}</div>`:''}
-    <span class="hint">充能答對 ${ctx.right} 題・獲得 ${gain} XP${stars?'・'+stars+' 顆星':''}・目前打倒${O.name} ${R.wins[k]} 次</span>
+    ${stars?`<div class="bigstars">${Array.from({length:Math.max(3,stars)},(_,i)=>`<span style="color:${i<stars?'var(--brass)':'var(--line)'}">★</span>`).join('')}</div>`:''}
+    <span class="hint">充能答對 ${ctx.right} 題・獲得 ${gain} XP${stars?'・'+stars+' 顆星':''}・${tw?`挑戰塔最高 ${R.tw} 層`:`目前打倒${O.name} ${R.wins[k]} 次`}</span>
+    ${tw?`<div class="reward"><b>🗼 挑戰塔第 ${tw} 層${win?'通過！':'沒過…'}</b><span>${win?`下一關是第 ${tw+1} 層：${twNext.ic} ${twNext.who}・${arById(twNext.arena).name}`:`這一層已經連輸 ${R.twl} 次，下次對手會弱 ${Math.min(30,R.twl*3)}%。把剛才的錯題看懂再上。`}</span></div>`:''}
+    ${twMile?`<div class="reward"><b>🏆 打倒第 ${tw} 層塔主！稱號「${twTi}」</b><span>${TOPS.find(x=>x.need&&x.need.tw===tw)?'塔主的寶物已經送到下面了':'再往上 10 層還有新的稱號'}</span></div>`:''}
     ${fresh.map(t=>`<div class="reward"><b>🌀 解鎖新陀螺！</b><canvas class="tnew" data-t="${t.id}" width="90" height="90" style="width:90px;height:90px"></canvas><span>${t.ic} ${t.name}・${t.desc}</span></div>`).join('')}
     ${gw?`<div class="reward"><b>🗡️ 打倒${O.name}，得到武器！</b><canvas id="tGw" width="96" height="96" style="width:96px;height:96px"></canvas><span>${gw.ic} ${gw.name}・${gw.short}・${gw.tr}</span></div>`:gwStar?`<div class="reward"><b>🗡️ 打倒${O.name}！武器已經有了，改送 3 顆星</b></div>`:''}
     ${newAr.map(a=>`<div class="reward"><b>${a.ic} 解鎖新擂台：${a.name}</b><span>${a.desc}</span></div>`).join('')}
@@ -1555,7 +1765,7 @@ function topResult(st){
       :streakLost?`<div class="reward"><b>連勝中斷：${stBefore} 連勝結束</b><span>最高紀錄還留著（${R.best} 連勝），重新開始累積</span></div>`:''}
     <div class="btns"><button class="btn primary" id="tAgain">⚡ ${win?'再充能挑戰':'再充能一次'}</button>${ctx.wrong.length?`<button class="btn" id="review">看錯題（${ctx.wrong.length}）</button>`:''}<a class="btn" href="#/top">換陀螺／武器／擂台</a></div>
   </section>
-  ${win&&(k==='champ'||k==='legend')?classCta():''}`;
+  ${win&&(k==='champ'||k==='legend'||(tw&&tw%10===0))?classCta():''}`;
   paintThumb($('#tBig'),me,0,st.mw?st.mw.id:null);document.querySelectorAll('.tnew').forEach(cv=>paintThumb(cv,topById(cv.dataset.t)));
   if(gw)paintThumb($('#tGw'),me,.3,gw.id);
   if(win)confetti();else beep(false);
@@ -1578,7 +1788,17 @@ function route(){
   if(p[0]==='exam')return viewExam();
   if(p[0]==='wrong')return viewWrong(p[1]==='e');
   viewHome()}
+/* 節慶裝飾：加 body.ev-<id>，聖誕再加飄雪。日期過了自動不套用 */
+function evApply(){const E=evNow(),b=document.body;
+  EVENTS.forEach(x=>b.classList.toggle('ev-'+x.id,!!E&&E.id===x.id));
+  b.classList.toggle('ev-on',!!E);
+  let sn=document.querySelector('.xsnow');
+  if(E&&E.id==='xmas'){if(!sn){sn=document.createElement('div');sn.className='xsnow';sn.setAttribute('aria-hidden','true');
+      sn.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*37+5)%100}%;--w:${[4,6,5,7,4][i%5]}px;--d:${11+(i*5)%9}s;--dl:-${(i*7)%19}s"></i>`).join('');
+      b.appendChild(sn)}}
+  else if(sn)sn.remove()}
 window.addEventListener('hashchange',route);
+evApply();
 // 連到「目前同一個網址」的連結（例如陀螺充能／對戰中回大廳）不會觸發 hashchange，直接重畫
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash){e.preventDefault();route()}});
 $('#muteBtn').onclick=()=>{S.mute=!S.mute;save();header()};
