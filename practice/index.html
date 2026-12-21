@@ -328,6 +328,8 @@ body.inquiz .xsnow{display:none}
 .twcard[aria-pressed="true"]{outline:2px solid var(--brass);outline-offset:2px}
 .twcard.lock{background:var(--surface);color:var(--ink-2);border-color:var(--line);cursor:default}
 .twcard.mel{flex-wrap:wrap;cursor:default}
+.twcard.duo2{text-decoration:none}
+.twcard.duo2 .twd{text-decoration:none}
 .twcard.mel.on{outline:2px solid var(--brass);outline-offset:2px}
 .mlvs{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 button.mlv{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border-radius:9px;
@@ -342,6 +344,69 @@ button.melb.go{background:var(--brass);border-color:var(--brass);color:#16223a}
 button.mlv small{white-space:nowrap}
 @media(max-width:520px){.melbtns{width:100%;justify-content:flex-end;margin-left:0}}
 .twi{font-size:30px;line-height:1;flex:0 0 auto}
+/* 雙人對戰：整個蓋掉畫面，上下各一半；直拿時上面那半轉 180 度面對面 */
+.duo{position:fixed;inset:0;z-index:60;background:var(--bg,#f6f5f1);display:grid;
+  grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.duo.b{grid-template-rows:minmax(118px,1fr) auto minmax(118px,1fr)}
+.dp{min-width:0;min-height:0;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.duo .p1{border-top:5px solid #1A86A8}
+.duo .p2{transform:rotate(180deg);border-top:5px solid #E5533D}
+.dmid{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 10px;position:relative;background:var(--surface,#f1efe9)}
+.dx{width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-weight:900;color:inherit;font-size:17px;cursor:pointer}
+.dx[data-c]{width:auto;padding:0 14px;border-radius:22px;background:var(--bad);color:#fff;border-color:var(--bad)}
+.dclk{width:54px;height:54px;box-sizing:border-box;text-align:center;border-radius:50%;
+  border:3px solid var(--brass);background:var(--ink);color:var(--brass-soft);font:700 24px/48px var(--mono,ui-monospace,monospace)}
+.dclk.warn{border-color:var(--bad);color:#ffb4ab}
+.dh{display:flex;gap:12px;align-items:center;font-weight:800;font-size:15px;flex:none}
+.dh>b:first-child{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:auto;font-size:19px}
+.dqt{flex:1 0 auto;display:grid;place-content:center;text-align:center;font-weight:800;line-height:1.45}
+.dopts{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.dopts button{min-height:52px;padding:6px 8px;border-radius:12px;border:2px solid var(--line);
+  background:var(--paper);color:inherit;font:inherit;font-weight:700;line-height:1.3;cursor:pointer}
+.dopts button.ok{border-color:var(--good);background:#e8f5ec}
+.dopts button.no{border-color:var(--bad);background:#fdeceb}
+.dw{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;font-weight:700}
+.dw>b{font-size:22px}
+.dv{font-size:28px}
+.dsc{white-space:nowrap;font:800 24px/1 var(--mono,ui-monospace,monospace)}
+.duo .dhp{height:14px;border-radius:99px;background:var(--line);overflow:hidden;flex:none}
+.duo .dhp i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),var(--brass-soft))}
+.duo .dctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin-top:auto}
+.duo .dctl button{position:relative;min-height:54px;border-radius:12px;border:2px solid var(--line);
+  background:var(--paper);font-weight:800;font-size:15px;color:inherit;cursor:pointer;overflow:hidden}
+.duo .dctl button:disabled{opacity:.45}
+.duo .dctl button>i{position:absolute;left:0;bottom:0;height:3px;background:var(--brass)}
+.duo .dcv{width:88px;height:88px}
+/* 場地要先被畫面框住，不然兩邊的控制列會被擠出去 */
+.duo #topCv{display:block;width:min(94vw,calc(100dvh - 330px));height:auto;max-width:100%}
+/* 對戰時場地會把中間那排撐滿，離開鍵和計時器改成浮在場地角落（圓形場地的角落本來就是空的） */
+.duo.b .dmid{position:relative;padding:0}
+.duo.b .dx{position:absolute;left:6px;top:6px;z-index:2}
+.duo.b .dclk{position:absolute;right:6px;top:6px;z-index:2}
+@media (orientation:landscape){.duo #topCv{height:min(94vh,94dvh,44vw);width:auto}}
+.dset{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.dset{grid-template-columns:1fr}}
+.dcv{width:96px;height:96px;justify-self:center}
+.dstep{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;align-items:center;margin-top:6px}
+.dstep button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-weight:900;cursor:pointer;color:inherit}
+.dstep>span{display:grid;text-align:center;min-width:0}
+.dstep small{font-size:11.5px;color:var(--muted)}
+.dstep b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dbadsheet{max-height:82vh;overflow:auto}
+.dbad{display:grid;gap:8px;margin:8px 0}
+.dbi{padding:10px 12px;border-radius:12px;background:var(--surface,#f1efe9);display:grid;gap:4px;line-height:1.6}
+.dba{font-weight:800;color:var(--good)}
+.dbe{font-size:13px;color:var(--muted)}
+/* 橫拿：左右各一半，場地放中間 */
+@media (orientation:landscape){
+  /* .duo.b 的優先度比 .duo 高，橫拿時要一起覆蓋，不然格子會被切成兩排、高度只剩一半 */
+  .duo,.duo.b{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .duo .p2{transform:none;border-top:none;border-left:5px solid #E5533D}
+  .duo .p1{border-top:none;border-right:5px solid #1A86A8}
+  .dmid{flex-direction:column}
+}
 .twb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .twb b{font-size:16px}
 .twb em{font-style:normal;font-weight:400;opacity:.85;margin-left:.5em;font-size:13px}
@@ -1712,6 +1777,13 @@ function evPanel(){const E=evNow();if(!E)return'';const bs=evBadges();
     ${bs.length?`<div class="evgot"><small>已收集的限定徽章（${bs.length}）</small><div>${bs.map(b=>`<span class="evb" title="${b.ev}・${b.name}">${b.ic}</span>`).join('')}</div></div>`:''}
   </section>`}
 /* 無盡挑戰塔的卡片。沒開放也要顯示鎖著的樣子，讓人知道後面還有東西可以追 */
+function duoCard(){
+  const sc=DUO&&(DUO.sc[0]||DUO.sc[1])?`<em>目前 ${DUO.sc[0]} : ${DUO.sc[1]}</em>`:'<em>兩個人一台裝置</em>';
+  return`<a class="twcard duo2" href="#/duo"><span class="twi" aria-hidden="true">👫</span>
+    <span class="twb"><b>雙人對戰${sc}</b>
+    <span class="twd">兩個人用同一台手機或平板，各自答題充能再面對面對打。題目各出各的，<b>年級可以不一樣</b>——學長配學弟、哥哥配妹妹都行。</span>
+    <span class="twd">友誼賽，不算進個人紀錄也不給星星。</span></span>
+    <span class="twg">開始 ▶</span></a>`}
 function melCard(R){
   const k=MEL[R.ml]&&melOpen(R.ml)?R.ml:'a',M=MEL[k],on=R.opp==='melee',O=melOpp(),won=(R.mw||{})[k]||0;
   const tiers=Object.entries(MEL).map(([key,m])=>{const o=melOpen(key);
@@ -1761,6 +1833,7 @@ function viewTop(){
     <div class="opps">${Object.entries(TOPP).map(([k,o])=>{const on=oppOpen(k);return`<button class="opp${on?'':' lock'}" data-o="${k}" aria-pressed="${k===R.opp}"${on?'':' aria-disabled="true"'}><span class="ic">${on?o.ic:'🔒'}</span>${o.name}<small>${on?o.who+'・'+topById(o.top).name+(o.w?'＋'+wById(o.w).name:''):'先打倒'+TOPP[o.need].name}</small><small>充能：${DTXT[o.d]}</small>${R.wins[k]?`<small>贏過 ${R.wins[k]} 次</small>`:''}</button>`}).join('')}</div></section>
   ${twCard(R)}
   ${melCard(R)}
+  ${duoCard()}
   <section class="tbox"><h3>④ 選擂台</h3>
     <div class="alist">${ARENAS.map(a=>{const on=arenaOpen(a);return`<button class="apick${on?'':' lock'}" data-a="${a.id}" aria-pressed="${a.id===R.arena}"${on?'':' aria-disabled="true"'}><canvas width="72" height="72" aria-hidden="true"></canvas><span>${on?a.ic:'🔒'} ${a.name}</span><small>${on?(R.aw[a.id]?`贏過 ${R.aw[a.id]} 次`:'可以挑戰'):needTxt(a)}</small></button>`}).join('')}</div>
     <p class="hint" style="margin:0">${R.opp==='tower'?`🗼 <b>挑戰塔的擂台由層數決定</b>，這一層是「${arById(oppOf().arena).name}」。這裡選的擂台，打一般對手時才會用到。`:`<b>${A.ic} ${A.name}</b>：${A.desc}`}</p></section>
@@ -1856,6 +1929,210 @@ const loadoutChips=(t,w,A,L)=>`<span class="chip">${t.ic} ${t.name}</span><span 
 function topSnd(k){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),gg=AC.createGain(),t0=AC.currentTime;
   const f={hit:[140,'square',.12],rock:[90,'triangle',.1],hot:[220,'sawtooth',.15],dash:[520,'triangle',.08],sp:[300,'square',.2],tick:[660,'sine',.1],go:[880,'sine',.25],perfect:[1046,'sine',.3]}[k]||[300,'sine',.1];
   o.type=f[1];o.frequency.value=f[0]+(k==='hit'?Math.random()*80:0);gg.gain.setValueAtTime(.08,t0);gg.gain.exponentialRampToValueAtTime(.0001,t0+f[2]);o.connect(gg).connect(AC.destination);o.start(t0);o.stop(t0+f[2]+.01)}catch(e){}}
+/* 對戰畫面的繪製。本來寫在 topBattle 裡面、closure 綁死 st 和 P/E，
+   雙人對戰要用同一套畫面，所以抽出來。
+   o：{rm 省電模式, phase, aim/L 發射預覽（沒給就不畫）, cnt/pt 倒數,
+       autoPull, paused, tags 每顆陀螺的名牌（沒給就只在自己頭上標「我」）} */
+function paintBattle(c,W,o){o=o||{};const A=W.A,P=W.P,F=W.F||[P,W.E],rm=!!o.rm;
+  const DR=()=>F.filter(f=>f!==P).concat([P]);   // 自己畫最後，才會在最上層
+  c.save();
+    if(W.shake>0&&!rm)c.translate((Math.random()-.5)*10*W.shake/.35,(Math.random()-.5)*10*W.shake/.35);
+    c.clearRect(-20,-20,440,440);drawArena(c,A,W.t,W.phase==='fight'||W.phase==='end');
+    // 虛線預覽軌跡
+    if(o.L&&(o.phase==='aim'||o.phase==='count')){const pts=simPath(A,P.x,P.y,o.aim,(150+.88*280)*o.L.pmax);c.save();c.setLineDash([8,8]);c.lineWidth=4;c.lineCap='round';c.strokeStyle='rgba(242,92,75,.9)';
+      c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([]);const n=pts.length;if(n>1){const [x1,y1]=pts[n-2],[x2,y2]=pts[n-1],a=Math.atan2(y2-y1,x2-x1);c.translate(x2,y2);c.rotate(a);c.fillStyle='#F25C4B';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-8);c.lineTo(-6,8);c.fill()}c.restore()}
+    // 拖尾：記住最近走過的位置，畫成越後面越細越淡，陀螺才看得出在跑
+    if(!rm)DR().forEach(f=>{const tr=f.tr||(f.tr=[]);tr.push({x:f.x,y:f.y});if(tr.length>15)tr.shift();
+      const sp=Math.hypot(f.vx,f.vy);if(f.out||tr.length<4||sp<70)return;
+      c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=f.t.col[1];
+      for(let i=1;i<tr.length;i++){const k=i/tr.length;c.globalAlpha=k*k*.4*Math.min(1,sp/280);c.lineWidth=f.r*1.5*k;
+        c.beginPath();c.moveTo(tr[i-1].x,tr[i-1].y);c.lineTo(tr[i].x,tr[i].y);c.stroke()}
+      c.restore()});
+    DR().forEach(f=>{const sc=f.out?Math.max(.2,1-f.outT*1.2):1,fr=Math.max(0,f.spin/f.s0),wob=fr<.3&&f.spin>0?Math.sin(W.t*25)*(.3-fr)*14:0;
+      const rr=f.r*sc*(f.wid?.86:1);
+      // 衝刺殘影：往前衝的時候留兩個淡分身
+      if(!rm&&f.dashT>0&&f.tr&&f.tr.length>7)for(let k=1;k<=2;k++){const q=f.tr[f.tr.length-1-k*3];if(!q)continue;
+        c.save();c.globalAlpha=.28-k*.09;drawTop(c,q.x,q.y,rr*(1-k*.07),f.t,f.ang-k*.6,{w:f.wid});c.restore()}
+      drawTop(c,f.x+wob,f.y,rr,f.t,f.ang,{w:f.wid,glow:f.spT>0?'#FFB703':W.grab&&W.grab.by===f?'#8FE3FF':null,blur:rm?0:fr,alpha:f.out?Math.max(0,1-f.outT):1});
+      // 必殺技光環：發動中圍一圈轉動的金色弧
+      if(f.spT>0&&!rm&&!f.out){c.save();c.globalCompositeOperation='lighter';c.translate(f.x,f.y);c.rotate(W.t*7);c.lineCap='round';
+        [[1.34,'#FFB703',3.4,.55,0],[1.62,'#FFF3BF',2,.34,.45]].forEach(([kk,col,lw,al,off])=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=lw;
+          for(let i=0;i<6;i++){const a=i/6*Math.PI*2+off;c.beginPath();c.arc(0,0,rr*kk,a,a+.4);c.stroke()}});c.restore()}
+      // 名牌：單人模式只標自己；雙人／大亂鬥每顆都要標，不然分不出誰是誰
+      const tg=o.tags&&o.tags[f.ix];
+      if(!f.out&&(tg||f===P)){const s=tg?tg.n:'我';c.font='900 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.lineWidth=3;
+        c.strokeStyle='#fff';c.strokeText(s,f.x,f.y-f.r-8);c.fillStyle=tg?tg.c:'#16324A';c.fillText(s,f.x,f.y-f.r-8)}});
+    drawParts(c,W.parts);c.textAlign='center';
+    W.texts.forEach(x=>{const pr=x.t/1.1,k=rm?1:x.t<.16?.55+x.t/.16*.6:1.15-Math.min(1,(x.t-.16)/.24)*.15;
+      c.save();c.globalAlpha=Math.max(0,1-pr*pr);c.translate(x.x,x.y-x.t*34);c.scale(k,k);c.textAlign='center';
+      c.font='900 26px "Noto Sans TC",sans-serif';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#16324A';c.strokeText(x.s,0,0);
+      if(!rm){c.shadowColor=x.col;c.shadowBlur=14}c.fillStyle=x.col;c.fillText(x.s,0,0);c.restore()});c.globalAlpha=1;
+    if(o.phase==='count'&&o.cnt>=0){const s=['3','2','1'][o.cnt];if(s){const k=rm?1:1+.4*(1-((o.pt||0)%.7)/.7);c.save();c.translate(200,190);c.scale(k,k);c.font='900 96px "Noto Sans TC",sans-serif';c.lineWidth=10;c.strokeStyle='#16324A';c.strokeText(s,0,32);c.fillStyle='#FFD166';c.fillText(s,0,32);c.restore()}}
+    if(o.phase==='pull'&&o.pt<.8&&!o.autoPull){c.font='900 64px "Noto Sans TC",sans-serif';c.lineWidth=9;c.strokeStyle='#16324A';c.strokeText('發射！',200,215);c.fillStyle='#F25C4B';c.fillText('發射！',200,215)}
+    if(o.paused){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,400,400);c.fillStyle='#fff';c.font='900 28px "Noto Sans TC",sans-serif';c.fillText('暫停中',200,210)}
+    c.restore()}
+/* ---------- 雙人對戰：兩個人用同一台裝置，各自答題充能後面對面對打 ----------
+   直拿：上半部轉 180 度，兩個人面對面坐；橫拿：左右各一半。
+   題目各出各的，年級可以不一樣（哥哥配弟弟、學長配學弟都行）。
+   不記名、不算進個人紀錄，也不給星星和經驗值——分不出是誰答的。 */
+let DUO=null;
+const DUOC=[{n:'藍隊',ic:'🔵',c:'#1A86A8'},{n:'紅隊',ic:'🔴',c:'#E5533D'}],DUOT=60;
+function duoInit(){const R=topRec();
+  if(!DUO)DUO={p:[{t:R.sel,w:R.wsel,g:S.grade},{t:R.unlocked.find(x=>x!==R.sel)||R.sel,w:'none',g:S.grade}],ar:R.arena,sc:[0,0]};
+  DUO.p.forEach(x=>{if(!R.unlocked.includes(x.t))x.t='hawk';if(!wOwned(x.w))x.w='none';if(!BOOKS[x.g])x.g=S.grade});
+  if(!arenaOpen(arById(DUO.ar)))DUO.ar='bowl';
+  return R}
+function viewDuo(){topStop();const R=duoInit();
+  const step=(i,k,lab,txt)=>`<div class="dstep"><button data-p="${i}" data-k="${k}" data-d="-1" aria-label="上一個${lab}">◀</button><span><small>${lab}</small><b>${txt}</b></span><button data-p="${i}" data-k="${k}" data-d="1" aria-label="下一個${lab}">▶</button></div>`;
+  $('#view').innerHTML=`<a class="back" href="#/top" id="duoBack">← 回陀螺大廳</a>
+  <div class="tlobby"><section class="thead"><h1>👫 雙人對戰</h1>
+  <p class="hint" style="margin:0">兩個人用同一台手機或平板。先<b>各自答題充能</b>，再面對面對打。直著拿就面對面坐，橫著拿就坐左右。</p></section>
+  <div class="dset">${DUO.p.map((x,i)=>{const tp=topById(x.t),w=wById(x.w);
+    return`<section class="tbox" style="border-top:5px solid ${DUOC[i].c}"><h3>${DUOC[i].ic} ${DUOC[i].n}</h3>
+    <canvas class="dcv" data-i="${i}" width="96" height="96" aria-hidden="true"></canvas>
+    ${step(i,'t','陀螺',tp.ic+' '+tp.name)}${step(i,'w','武器',w?w.ic+' '+w.name:'不裝')}${step(i,'g','題目',GNAME[x.g])}</section>`}).join('')}</div>
+  <section class="tbox">${step(0,'ar','擂台',arById(DUO.ar).ic+' '+arById(DUO.ar).name)}<p class="hint" style="margin:0">${arById(DUO.ar).desc}</p></section>
+  <button class="tgo" id="duoGo">⚡ 兩個人一起充能<small>每人 10 題・${DUOT} 秒</small></button>
+  <p class="hint" style="margin:0">雙人對戰是友誼賽，不算進個人紀錄，也不給星星。${matchMedia('(pointer:fine)').matches?'<br>⌨️ 用電腦玩：藍隊答題按 1～4、衝刺 A、必殺技 S；紅隊答題按 7～0、衝刺 K、必殺技 L。':''}</p></div>`;
+  document.querySelectorAll('.dcv').forEach(cv=>{const x=DUO.p[cv.dataset.i];paintThumb(cv,topById(x.t),.3,x.w==='none'?null:x.w)});
+  $('#duoBack').onclick=e=>{e.preventDefault();location.hash='#/top'};
+  document.querySelectorAll('.dstep button').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k,x=DUO.p[b.dataset.p],d=+b.dataset.d;
+    const L=k==='t'?TOPS.filter(z=>R.unlocked.includes(z.id)).map(z=>z.id)
+      :k==='w'?['none'].concat(R.wpn)
+      :k==='g'?Object.keys(GNAME)
+      :ARENAS.filter(arenaOpen).map(a=>a.id);
+    const o=k==='ar'?DUO:x;
+    o[k]=L[(Math.max(0,L.indexOf(o[k]))+d+L.length)%L.length];
+    const y=scrollY;viewDuo();scrollTo(0,y);
+    const f=document.querySelector(`.dstep button[data-p="${b.dataset.p}"][data-k="${k}"][data-d="${d}"]`);if(f)f.focus({preventScroll:true})});
+  $('#duoGo').onclick=duoCharge}
+/* 半個畫面放得下的題目：沒有圖、題目和選項都短 */
+function duoSet(g){const us=MATH.filter(u=>BOOKS[g].includes(u.g));if(!us.length)return[];
+  const out=[],seen=new Set(),len=s=>String(s).replace(/\\[a-zA-Z]+|[{}$\\^_]/g,'').length;
+  for(let i=0;out.length<16&&i<500;i++){const it=fromMath(pick(us),1+(Math.random()*3|0));
+    if(!it||it.fig||!it.q||/\n/.test(it.q)||len(it.q)>46||it.opts.some(o=>len(o)>16))continue;
+    if(seen.has(it.key))continue;seen.add(it.key);out.push(it)}
+  return out}
+const duoBox=(cls,a,mid,b)=>`<section class="duo ${cls}"><div class="dp p2" id="dp1">${b}</div><div class="dmid">${mid}</div><div class="dp p1" id="dp0">${a}</div></section>`;
+/* 離開要按兩次，免得搶按時不小心碰到，整場就沒了 */
+function duoX(){const b=$('#dx');if(!b)return;b.onclick=()=>{if(b.dataset.c)return duoQuit();
+  b.dataset.c=1;b.textContent='離開？';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.c;b.textContent='✕'}},2500)}}
+function duoQuit(){topStop();viewDuo();scrollTo(0,0)}
+function duoCharge(){const L=DUO.p.map(x=>duoSet(x.g));
+  if(L.some(a=>a.length<4)){const b=$('#duoGo');if(b)b.textContent='這個年級的短題目不夠，換一個年級試試';return}
+  duoQuiz(L)}
+function duoQuiz(L){topStop();
+  const T=L.map(a=>({items:a.slice(0,10),spare:a.slice(10),i:0,right:0,combo:0,maxc:0,energy:0,sp:0,lock:false,done:false,bad:[]}));
+  const st=TOPRUN={dead:false,raf:0,left:DUOT,T,off(){clearInterval(st.iv);document.removeEventListener('keydown',st.key)}};
+  $('#view').innerHTML=duoBox('q','',`<button class="dx" id="dx" aria-label="離開">✕</button><b class="dclk" id="dClk">${DUOT}</b>`,'');duoX();
+  const done=()=>{if(st.dead)return;st.dead=true;st.off();TOPRUN=null;duoBattle(T)};
+  function pane(k){const t=T[k],el=$('#dp'+k);if(!el)return;
+    const hd=`<div class="dh"><b>${DUOC[k].ic} ${DUOC[k].n}</b><span>${Math.min(t.i+1,t.items.length)} / ${t.items.length}</span><span>⚡ <b>${t.energy}</b></span><span>🔥 ×<b>${t.sp}</b></span></div>`;
+    if(t.done){el.innerHTML=hd+`<div class="dw"><b>答對 ${t.right} 題！</b><span>等對手答完就上場</span></div>`;return}
+    const it=t.items[t.i];
+    el.innerHTML=hd+`<div class="dq"><div class="dqt">${it.q}</div><div class="dopts">${it.opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')}</div></div>`;
+    const q=el.querySelector('.dq');
+    /* 半個畫面本來就小，數學式又會撐高：字級從 22px 一路縮到 13px，
+       還是放不下就換一題備用的（備用也沒了才讓它捲動）。
+       MathJax 排版完要再量一次，不然量到的是還沒變成公式的原始字串。 */
+    const fit=()=>{if(!document.body.contains(q))return true;
+      for(let f=22;f>=13;f--){q.style.fontSize=f+'px';
+        if(q.scrollHeight<=q.clientHeight+1&&q.scrollWidth<=q.clientWidth+1)return true}
+      return false};
+    const swap=()=>{if(t.spare.length){t.items[t.i]=t.spare.shift();pane(k);return true}return false};
+    if(/\$/.test(q.innerHTML)){
+      const run=()=>{if(!document.body.contains(q))return;
+        MathJax.typesetPromise([q]).then(()=>{if(!fit())swap()}).catch(()=>{if(!fit())swap()})};
+      if(window.__mj)run();else document.addEventListener('mj-ready',run,{once:true})}
+    else if(!fit()&&swap())return;
+    el.querySelectorAll('.dopts button').forEach(b=>b.onclick=()=>pick(k,+b.dataset.i))}
+  function pick(k,i){const t=T[k];if(st.dead||t.lock||t.done)return;t.lock=true;
+    const it=t.items[t.i],ok=i===it.ans,bs=$('#dp'+k).querySelectorAll('.dopts button');
+    if(bs[it.ans])bs[it.ans].classList.add('ok');if(!ok&&bs[i])bs[i].classList.add('no');
+    if(ok){t.right++;t.combo++;t.maxc=Math.max(t.maxc,t.combo);t.energy+=1+Math.floor((t.combo-1)/3);if(t.sp<10)t.sp++}
+    else{t.combo=0;t.bad.push(it)}
+    topSnd(ok?'sp':'rock');
+    setTimeout(()=>{if(st.dead)return;t.i++;t.lock=false;if(t.i>=t.items.length)t.done=true;pane(k);
+      if(T.every(x=>x.done))setTimeout(done,700)},ok?420:1300)}
+  st.key=e=>{if(e.repeat)return;const a='1234'.indexOf(e.key),b='7890'.indexOf(e.key);
+    if(a>=0)pick(0,a);else if(b>=0)pick(1,b)};
+  document.addEventListener('keydown',st.key);
+  st.iv=setInterval(()=>{if(document.hidden||st.dead)return;
+    if(!document.querySelector('.duo'))return topStop();
+    st.left--;const c=$('#dClk');if(c){c.textContent=Math.max(0,st.left);c.classList.toggle('warn',st.left<=10)}
+    if(st.left<=0)done()},1000);
+  pane(0);pane(1)}
+function duoBattle(T){topStop();const rm=RM(),A=arById(DUO.ar);
+  const B=T.map(t=>topBonus({energy:t.energy,sp:t.sp,maxc:t.maxc}));
+  const fs=DUO.p.map((x,i)=>({t:topById(x.t),w:x.w==='none'?null:wById(x.w),B:B[i],mul:1,nm:DUOC[i].n}));
+  const W=topWorld({arena:A.id,rm,snd:topSnd,P:fs[0],E:fs[1]}),F=W.F,ks=['Me','En'];
+  const pan=k=>`<div class="dh"><b>${DUOC[k].ic} ${fs[k].t.ic} ${fs[k].t.name}</b></div>
+    <div class="hp dhp"><i id="hp${ks[k]}" style="width:100%"></i></div>
+    <div class="bctl dctl"><button class="dash" data-k="${k}" data-a="dash">💨 衝刺<i></i></button><button class="sp" data-k="${k}" data-a="sp">🔥 必殺技 ×<span class="sn">${F[k].sp}</span></button></div>`;
+  $('#view').innerHTML=duoBox('b',pan(0),`<button class="dx" id="dx" aria-label="離開">✕</button><b class="dclk" id="dClk">${AR.TIME}</b><canvas id="topCv" width="400" height="400" aria-label="陀螺競技場：${A.name}"></canvas>`,pan(1));
+  duoX();
+  const cv=$('#topCv'),c=cv.getContext('2d');
+  const st=TOPRUN={dead:false,raf:0,last:0,phase:'count',pt:0,cnt:-1,W,T,paused:false};
+  const resize=()=>{const d=fitCanvas(cv),s=cv.width/400;c.setTransform(s,0,0,s,0,0)};resize();
+  st.rs=()=>{if(!st.dead)resize()};addEventListener('resize',st.rs);
+  const act=(k,a)=>{if(W.act(a,F[k]))hud()};
+  const bt=[...document.querySelectorAll('.duo .bctl button')];
+  bt.forEach(b=>{b.onclick=()=>act(+b.dataset.k,b.dataset.a)});
+  st.key=e=>{if(e.repeat)return;const m={a:[0,'dash'],s:[0,'sp'],k:[1,'dash'],l:[1,'sp']}[e.key.toLowerCase()];
+    if(m){e.preventDefault();act(m[0],m[1])}};
+  document.addEventListener('keydown',st.key);
+  st.vis=()=>{st.paused=document.hidden;st.last=0};document.addEventListener('visibilitychange',st.vis);
+  st.off=()=>{removeEventListener('resize',st.rs);document.removeEventListener('keydown',st.key);document.removeEventListener('visibilitychange',st.vis)};
+  const tags=[{n:DUOC[0].n,c:DUOC[0].c},{n:DUOC[1].n,c:DUOC[1].c}];
+  function hud(){const Wd=s=>Math.max(0,Math.min(100,s/1.6))+'%';
+    F.forEach((f,i)=>{const e=$('#hp'+ks[i]);if(e)e.style.width=Wd(f.spin)});
+    const ck=$('#dClk');if(ck){ck.textContent=Math.ceil(W.time);ck.classList.toggle('warn',W.phase==='fight'&&W.time<=10)}
+    bt.forEach(b=>{const f=F[b.dataset.k];
+      if(b.dataset.a==='dash'){b.disabled=f.cd>0||W.phase!=='fight';const i=b.querySelector('i');if(i)i.style.width=(f.cd>0?(1-f.cd/2.2)*100:0)+'%'}
+      else{b.disabled=f.sp<=0||W.phase!=='fight';b.querySelector('.sn').textContent=f.sp}})}
+  function loop(ts){if(st.dead)return;st.raf=requestAnimationFrame(loop);
+    if(!document.body.contains(cv))return topStop();
+    const dt=st.last?Math.min(.033,(ts-st.last)/1000):0;st.last=ts;
+    if(!st.paused){
+      if(st.phase==='count'){st.pt+=dt;const n=Math.floor(st.pt/.8);
+        if(n!==st.cnt&&n<3){st.cnt=n;topSnd('tick')}
+        if(st.pt>=2.4){st.phase=W.phase='fight';
+          F.forEach(f=>W.launch(f,Math.atan2(AR.cy-f.y,AR.cx-f.x)+(Math.random()-.5)*.5,.88,null,false));topSnd('dash')}}
+      W.tick(dt);
+      if(W.end&&st.phase==='fight'){st.phase='end';W.say(DUOC[W.end.win?0:1].n+'勝利！','#FFB703',200,200);
+        setTimeout(()=>{if(!st.dead)duoEnd(st)},1700)}
+      hud()}
+    paintBattle(c,W,{rm,phase:st.phase,cnt:st.cnt,pt:st.pt,paused:st.paused,tags})}
+  hud();st.raf=requestAnimationFrame(loop)}
+function duoEnd(st){const e=st.W.end,w=e.win?0:1;topStop();DUO.sc[w]++;
+  const HOW={out:'把對手撞出場外！',time:'時間到，陀螺轉得比較久！',stop:'對手的陀螺停下來了！'};
+  const pan=k=>{const x=DUO.p[k],t=st.T[k];
+    return`<div class="dw"><canvas class="dcv" data-i="${k}" width="96" height="96" aria-hidden="true"${k===w?'':' style="filter:grayscale(.7)"'}></canvas>
+    <b class="dv">${k===w?'🏆 勝利！':'再接再厲'}</b>
+    <span>答對 ${t.right} 題・${k===w?HOW[e.how]||'贏了！':(t.right>=8?'差一點點就贏了，再比一場！':'下次多答對幾題，陀螺會更強！')}</span></div>`};
+  $('#view').innerHTML=duoBox('e',pan(0),
+    `<b class="dsc" aria-label="比數">🔵 ${DUO.sc[0]} : ${DUO.sc[1]} 🔴</b>
+     <div class="btns" style="margin:0"><button class="btn primary" id="dAgain">⚡ 再比一場</button>${st.T.some(t=>t.bad.length)?`<button class="btn" id="dBad">看錯題（${st.T.reduce((n,t)=>n+t.bad.length,0)}）</button>`:''}<button class="btn" id="dSet">換陀螺</button></div>`,pan(1));
+  document.querySelectorAll('.dcv').forEach(cv=>{const x=DUO.p[cv.dataset.i];paintThumb(cv,topById(x.t),.3,x.w==='none'?null:x.w)});
+  confetti();
+  $('#dAgain').onclick=duoCharge;$('#dSet').onclick=duoQuit;
+  if($('#dBad'))$('#dBad').onclick=()=>duoBad(st.T)}
+/* 打完一起看錯題。不收進個人錯題本——分不出是誰答錯的 */
+function duoBad(T){
+  const bg=document.createElement('div');bg.className='repbg';
+  bg.innerHTML=`<div class="repsheet dbadsheet" role="dialog" aria-modal="true" aria-label="一起看錯題">
+    <h3 style="margin:0">📖 一起看錯題</h3>
+    ${T.map((t,k)=>t.bad.length?`<div class="dbad"><b style="color:${DUOC[k].c}">${DUOC[k].ic} ${DUOC[k].n}</b>
+      ${t.bad.map(it=>`<div class="dbi"><div>${it.q}</div><div class="dba">✅ ${it.opts[it.ans]}</div>${it.ex?`<div class="dbe">${it.ex}</div>`:''}</div>`).join('')}</div>`:'').join('')}
+    <div class="repbtns"><button class="btn repmain" id="dbClose">看完了</button></div></div>`;
+  document.body.appendChild(bg);
+  typeset(bg);
+  const close=()=>{bg.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};
+  document.addEventListener('keydown',esc);
+  bg.onclick=e=>{if(e.target===bg)close()};
+  bg.querySelector('#dbClose').onclick=close}
 function topBattle(ctx){
   topStop();const R=topRec(),me=topById(R.sel),mw=wById(R.wsel),ok=R.opp,O=oppOf(),et=topById(O.top),ew=wById(O.w),
     A=arById(O.arena||R.arena),L=lchById(R.lsel),easy=easyMode(),rm=RM();   // 挑戰塔的擂台由層數決定，不吃玩家在大廳選的
@@ -1932,39 +2209,7 @@ function topBattle(ctx){
   st.off=()=>{document.removeEventListener('keydown',st.key);document.removeEventListener('keyup',st.keyup);document.removeEventListener('visibilitychange',st.vis);if(st.resizeObs)st.resizeObs.disconnect()};
   function act(k){if(W.act(k,P))updCtl()}
   function updCtl(){const d=$('#bDash'),s=$('#bSp');if(!d)return;d.disabled=P.cd>0;$('#cdDash').style.width=(P.cd>0?(1-P.cd/2.2)*100:0)+'%';s.disabled=P.sp<=0;$('#spN').textContent=P.sp}
-  function draw(){const c=st.c;c.save();
-    if(W.shake>0&&!rm)c.translate((Math.random()-.5)*10*W.shake/.35,(Math.random()-.5)*10*W.shake/.35);
-    c.clearRect(-20,-20,440,440);drawArena(c,A,W.t,W.phase==='fight'||W.phase==='end');
-    // 虛線預覽軌跡
-    if(st.phase==='aim'||st.phase==='count'){const pts=simPath(A,P.x,P.y,st.aim,(150+.88*280)*L.pmax);c.save();c.setLineDash([8,8]);c.lineWidth=4;c.lineCap='round';c.strokeStyle='rgba(242,92,75,.9)';
-      c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([]);const n=pts.length;if(n>1){const [x1,y1]=pts[n-2],[x2,y2]=pts[n-1],a=Math.atan2(y2-y1,x2-x1);c.translate(x2,y2);c.rotate(a);c.fillStyle='#F25C4B';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-8);c.lineTo(-6,8);c.fill()}c.restore()}
-    // 拖尾：記住最近走過的位置，畫成越後面越細越淡，陀螺才看得出在跑
-    if(!rm)DR().forEach(f=>{const tr=f.tr||(f.tr=[]);tr.push({x:f.x,y:f.y});if(tr.length>15)tr.shift();
-      const sp=Math.hypot(f.vx,f.vy);if(f.out||tr.length<4||sp<70)return;
-      c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=f.t.col[1];
-      for(let i=1;i<tr.length;i++){const k=i/tr.length;c.globalAlpha=k*k*.4*Math.min(1,sp/280);c.lineWidth=f.r*1.5*k;
-        c.beginPath();c.moveTo(tr[i-1].x,tr[i-1].y);c.lineTo(tr[i].x,tr[i].y);c.stroke()}
-      c.restore()});
-    DR().forEach(f=>{const sc=f.out?Math.max(.2,1-f.outT*1.2):1,fr=Math.max(0,f.spin/f.s0),wob=fr<.3&&f.spin>0?Math.sin(W.t*25)*(.3-fr)*14:0;
-      const rr=f.r*sc*(f.wid?.86:1);
-      // 衝刺殘影：往前衝的時候留兩個淡分身
-      if(!rm&&f.dashT>0&&f.tr&&f.tr.length>7)for(let k=1;k<=2;k++){const q=f.tr[f.tr.length-1-k*3];if(!q)continue;
-        c.save();c.globalAlpha=.28-k*.09;drawTop(c,q.x,q.y,rr*(1-k*.07),f.t,f.ang-k*.6,{w:f.wid});c.restore()}
-      drawTop(c,f.x+wob,f.y,rr,f.t,f.ang,{w:f.wid,glow:f.spT>0?'#FFB703':W.grab&&W.grab.by===f?'#8FE3FF':null,blur:rm?0:fr,alpha:f.out?Math.max(0,1-f.outT):1});
-      // 必殺技光環：發動中圍一圈轉動的金色弧
-      if(f.spT>0&&!rm&&!f.out){c.save();c.globalCompositeOperation='lighter';c.translate(f.x,f.y);c.rotate(W.t*7);c.lineCap='round';
-        [[1.34,'#FFB703',3.4,.55,0],[1.62,'#FFF3BF',2,.34,.45]].forEach(([kk,col,lw,al,off])=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=lw;
-          for(let i=0;i<6;i++){const a=i/6*Math.PI*2+off;c.beginPath();c.arc(0,0,rr*kk,a,a+.4);c.stroke()}});c.restore()}
-      if(f===P&&!f.out){c.font='900 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText('我',f.x,f.y-f.r-8);c.fillStyle='#16324A';c.fillText('我',f.x,f.y-f.r-8)}});
-    drawParts(c,W.parts);c.textAlign='center';
-    W.texts.forEach(x=>{const pr=x.t/1.1,k=rm?1:x.t<.16?.55+x.t/.16*.6:1.15-Math.min(1,(x.t-.16)/.24)*.15;
-      c.save();c.globalAlpha=Math.max(0,1-pr*pr);c.translate(x.x,x.y-x.t*34);c.scale(k,k);c.textAlign='center';
-      c.font='900 26px "Noto Sans TC",sans-serif';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#16324A';c.strokeText(x.s,0,0);
-      if(!rm){c.shadowColor=x.col;c.shadowBlur=14}c.fillStyle=x.col;c.fillText(x.s,0,0);c.restore()});c.globalAlpha=1;
-    if(st.phase==='count'&&st.cnt>=0){const s=['3','2','1'][st.cnt];if(s){const k=rm?1:1+.4*(1-(st.pt%.7)/.7);c.save();c.translate(200,190);c.scale(k,k);c.font='900 96px "Noto Sans TC",sans-serif';c.lineWidth=10;c.strokeStyle='#16324A';c.strokeText(s,0,32);c.fillStyle='#FFD166';c.fillText(s,0,32);c.restore()}}
-    if(st.phase==='pull'&&st.pt<.8&&!st.autoPull){c.font='900 64px "Noto Sans TC",sans-serif';c.lineWidth=9;c.strokeStyle='#16324A';c.strokeText('發射！',200,215);c.fillStyle='#F25C4B';c.fillText('發射！',200,215)}
-    if(st.paused){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,400,400);c.fillStyle='#fff';c.font='900 28px "Noto Sans TC",sans-serif';c.fillText('暫停中',200,210)}
-    c.restore()}
+  function draw(){paintBattle(st.c,W,{rm,phase:st.phase,aim:st.aim,cnt:st.cnt,pt:st.pt,autoPull:st.autoPull,paused:st.paused,L})}
   function drawL(){if(lc.style.display==='none')return;const now=performance.now();let meter=st.meter,pull=0,label='① 選方向',big=null,bigCol;
     if(st.phase==='count'){label='② 預備';big=['3','2','1'][st.cnt]||''}
     if(st.phase==='pull'){label=st.autoPull?'③ 自動拉繩':'③ 拉繩！';
@@ -2097,6 +2342,7 @@ function route(){
   if(p[0]==='game')return viewGame();
   if(p[0]==='adv'){if(p[2]!=null&&startAdv(+p[1],+p[2]))return;return viewAdv(p[1]!=null?+p[1]:null)}
   if(p[0]==='top')return viewTop();
+  if(p[0]==='duo')return viewDuo();
   if(p[0]==='hk')return viewHK();
   if(p[0]==='tc')return viewTC(p[1]||(isTK(S.grade)?S.grade:'C'));
   if(p[0]==='q'){const u=unitById(p.slice(1).join('/'));if(u){const items=makeSet(u);if(items.length)return startQuiz(items,{unit:u.id,back:u.back})}}
