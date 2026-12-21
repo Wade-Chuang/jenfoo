@@ -383,7 +383,10 @@ def fix(path):
     relp = rel.replace(os.sep, "/")
     if ("assets/season.js" not in html
             and os.path.basename(rel) not in ("count.html", "404.html")
-            and not relp.startswith("practice/")):
+            # 練習站和聖誕頁各自已經有整套的節慶畫面（練習站有自己的活動系統、
+            # 聖誕頁是整頁夜景加自己的雪），再蓋一層全站裝飾只會打架
+            and not relp.startswith("practice/")
+            and not relp.startswith("xmas/")):
         up = "../" * (len(relp.split("/")) - 1)
         tag = '<script src="%sassets/season.js" defer></script>' % up
         html = put_last(html, tag, (r"</body>",))
