@@ -327,6 +327,20 @@ body.inquiz .xsnow{display:none}
   border:1px solid var(--brass);background:linear-gradient(135deg,#1b2a44,#16223a);color:#fff;cursor:pointer}
 .twcard[aria-pressed="true"]{outline:2px solid var(--brass);outline-offset:2px}
 .twcard.lock{background:var(--surface);color:var(--ink-2);border-color:var(--line);cursor:default}
+.twcard.mel{flex-wrap:wrap;cursor:default}
+.twcard.mel.on{outline:2px solid var(--brass);outline-offset:2px}
+.mlvs{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+button.mlv{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 9px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+button.mlv[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#16223a}
+button.mlv[aria-disabled="true"]{opacity:.5;cursor:default}
+button.mlv small{font-weight:400;font-size:11px;opacity:.85}
+.melbtns{display:flex;gap:8px;align-items:center;margin-left:auto;flex:0 0 auto}
+button.melb{min-height:38px;padding:7px 14px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;
+  background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;white-space:nowrap}
+button.melb.go{background:var(--brass);border-color:var(--brass);color:#16223a}
+button.mlv small{white-space:nowrap}
+@media(max-width:520px){.melbtns{width:100%;justify-content:flex-end;margin-left:0}}
 .twi{font-size:30px;line-height:1;flex:0 0 auto}
 .twb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .twb b{font-size:16px}
@@ -1088,6 +1102,8 @@ const TOPP={
   titan:{name:'巨神',who:'鐵臂',ic:'🤖',top:'whale',w:'gyro',mul:1.30,dash:1.0,noise:.05,sp:3,smart:true,avoid:1.5,perf:.74,need:'legend',d:3},
   cosmos:{name:'宇宙王',who:'星皇',ic:'🌠',top:'qilin',w:'drill',mul:1.33,dash:1.08,noise:.04,sp:3,smart:true,avoid:1.6,perf:.78,need:'titan',d:3}};
 const DTXT={1:'基礎題',2:'中等題',3:'進階題'};
+/* 把大亂鬥的對手資料轉成 topWorld 要的格式 */
+const mkFoe=f=>({t:topById(f.top),w:wById(f.w),mul:f.mul,B:f.B||{spin:0,pow:0,sp:f.sp},ai:f,nm:f.who});
 /* 題目會跟著學生的表現調整（啟賦 2026-12-21 的做法搬過來，改成套在對手難度上）：
    原本難度只看對手是誰，打同一個對手永遠同一種題目——會的人嫌太簡單、卡住的人一直撞牆。
    R.cl 是 -1～+1 的偏移，十題答對九成以上就加一級，答對不到一半就降一級。
@@ -1140,7 +1156,42 @@ function towerOpp(n,loss,m){
     w:e>=6?TW_W[(q*3+1)%TW_W.length]:null,
     mul:k,dash:.35+.65*l,noise:.75-.68*l,sp:e<8?1:e<20?2:3,avoid:.6+.95*l,perf:.15+.6*l,smart:e>=15}}
 /* 選對手：挑戰塔的對手是「下一層」，其餘照 TOPP */
-const oppOf=()=>{const R=topRec();return R.opp==='tower'?towerOpp((R.tw||0)+1,R.twl):(TOPP[R.opp]||TOPP.easy)};
+
+/* ---------- 大亂鬥：四顆陀螺同場，留到最後的是第一名 ----------
+   為什麼要做：一對一打久了，剩下的變化只有「換對手、換擂台」。
+   四顆同場的亂度完全不一樣——會被夾擊、會有人幫你擋、名次還分四級，
+   同一場可以輸得很不甘心也可以撿到第二名。
+   三個對手由固定種子產生，所以重整畫面名單不會跳掉，學生才有「這場是誰」的感覺。 */
+/* k＝對手的整體強度倍率。三個場次的 k 看起來沒有往上加，是因為
+   高階場的對手本來就換成更強的陀螺和武器（王者場是無界星、鬥魂牛那一批），
+   倍率再往上加會變成完全打不贏。各跑 50 場校準過：
+   好充能時第一名約 新手場 50%、高手場 35%、王者場 20%。 */
+const MEL={
+  a:{name:'新手場',ic:'🌱',star:2,k:.86,lv:0,need:null},
+  b:{name:'高手場',ic:'🔥',star:4,k:.95,lv:1,need:'pro'},
+  c:{name:'王者場',ic:'👑',star:6,k:.92,lv:2,need:'champ'}};
+const melOpen=k=>!MEL[k].need||topRec().wins[MEL[k].need]>0;
+const MEL_TOP=[['hawk','turtle','cat','koi'],
+  ['hawk','turtle','cat','koi','tiger','dragon'],
+  ['tiger','dragon','wolf','phoenix','void','rev','bull']];
+const MEL_W=[[null,null,'saw'],
+  ['saw','shield','rotor','magnet'],
+  ['spike','drill','gyro','balance','magnet','saw']];
+function melFoes(seed,lv){
+  let x=(seed||1)>>>0;
+  const rnd=()=>{x=(x+0x6D2B79F5)>>>0;let y=x;y=Math.imul(y^y>>>15,y|1);y^=y+Math.imul(y^y>>>7,y|61);return((y^y>>>14)>>>0)/4294967296};
+  const take=a=>a.length?a.splice(rnd()*a.length|0,1)[0]:null;
+  const M=Object.values(MEL)[lv],who=TW_WHO.slice(),tops=MEL_TOP[lv].slice(),ws=MEL_W[lv].slice();
+  return[0,1,2].map(i=>{const w0=take(who)||['對手','🌀'],t0=take(tops)||'hawk';
+    return{who:w0[0],ic:w0[1],top:t0,w:take(ws),mul:M.k,sp:lv+1,
+      dash:.45+lv*.2,noise:.6-lv*.2,avoid:.6+lv*.4,perf:.2+lv*.2,smart:lv>0,d:Math.min(3,lv+1)}})}
+/* 回傳的物件直接當「對手」用：第一個是 E，另外兩個放進 foes */
+function melOpp(){const R=topRec(),k=MEL[R.ml]&&melOpen(R.ml)?R.ml:'a',M=MEL[k];
+  if(!R.ms)R.ms=1+(Math.random()*1e9|0);
+  const all=melFoes(R.ms,M.lv);
+  return Object.assign({},all[0],{melee:k,all,foes:all.slice(1),
+    name:'大亂鬥・'+M.name,who:'3 個對手',ic:'👑',d:Math.min(3,M.lv+1)})}
+const oppOf=()=>{const R=topRec();return R.opp==='tower'?towerOpp((R.tw||0)+1,R.twl):R.opp==='melee'?melOpp():(TOPP[R.opp]||TOPP.easy)};
 /* 武器（陀螺外圈配件）：mod＝數值增減，tr＝小特性 */
 const WPN=[
   {id:'saw',name:'鋸齒刃',ic:'⚙️',mod:{atk:2,def:-2},k:1.25,short:'攻擊+2 防禦-2',tr:'衝刺撞到對手時，傷害再加三成',price:12,get:'draw'},
@@ -1184,7 +1235,8 @@ function topRec(){const d={sel:'hawk',opp:'easy',src:null,wins:ZWINS(),plays:0,l
     wpn:[],wsel:'none',arena:'bowl',lch:[],lsel:'basic',spent:0,easy:null,aw:{},ach:{perfect:0,hazard:0},
     streak:0,best:0,   // streak＝目前連勝（輸了歸零），best＝最高連勝紀錄
     tw:0,twl:0,       // tw＝挑戰塔已過的最高層，twl＝這一層連輸幾次
-    cl:0};             // cl＝題目難度偏移 -1～+1，跟著最近一次充能的答對率走
+    cl:0,              // cl＝題目難度偏移 -1～+1，跟著最近一次充能的答對率走
+    ml:'a',ms:0,mw:{a:0,b:0,c:0}};   // ml＝大亂鬥選的場次、ms＝對手的亂數種子、mw＝各場次拿過幾次第一
   if(!S.top||!S.top.__ok){S.top=Object.assign(d,S.top||{});S.top.wins=Object.assign(ZWINS(),S.top.wins);S.top.ach=Object.assign({perfect:0,hazard:0},S.top.ach);
     Object.defineProperty(S.top,'__ok',{value:1,enumerable:false})}
   return S.top}
@@ -1209,7 +1261,7 @@ const needOk=n=>!n||(n.beat&&topRec().wins[n.beat]>0)||(n.wins&&winsAll()>=n.win
 const needTxt=x=>{const n=x.need;if(n.ev){const E=evById(n.ev),on=evNow()&&evNow().id===n.ev;
     return on?`${E.name}限定・活動期間答對 ${n.n} 題解鎖（目前 ${evVal(E,'r')} 題）`:`${E.name}限定・要等活動期間才拿得到`}
   return n.tw?`無盡挑戰塔第 ${n.tw} 層塔主的寶物`:n.stars?`累積 ${n.stars} 顆星解鎖`:n.beat?`打倒${TOPP[n.beat].name}解鎖`:n.wins?`勝場 ${n.wins} 場解鎖`:n.price?`用 ⭐${n.price} 兌換`:''};
-const oppOpen=k=>{if(k==='tower')return twOpen();if(!TOPP[k])return false;const n=TOPP[k].need;return !n||topRec().wins[n]>0};
+const oppOpen=k=>{if(k==='tower')return twOpen();if(k==='melee')return true;if(!TOPP[k])return false;const n=TOPP[k].need;return !n||topRec().wins[n]>0};
 const arenaOpen=a=>needOk(a.need);
 const lchOpen=l=>!l.need||(l.need.price?topRec().lch.includes(l.id):needOk(l.need));
 const wOwned=id=>id==='none'||topRec().wpn.includes(id);
@@ -1309,7 +1361,7 @@ function fitCanvas(cv){const d=Math.min(2,window.devicePixelRatio||1),w=cv.clien
 function paintThumb(cv,t,ang=0,w=null){if(!cv)return;const d=fitCanvas(cv),c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,cv.width,cv.height);const s=cv.width/d;drawTop(c,s/2,s/2,s*(w?.33:.4),t,ang,{w})}
 
 /* ---------- 擂台機關與畫面 ---------- */
-const AR={cx:200,cy:200,R:180,OUTV:345,DASH:220,SP:420,TIME:60,VMAX:460};
+const AR={cx:200,cy:200,R:180,OUTV:345,DASH:220,SP:420,TIME:60,VMAX:460,LAZY:5,LAZYK:2};   // LAZY＝大亂鬥裡幾秒沒出招就被盯上、LAZYK＝每秒掉多少轉速
 const ROCKS=[{x:112,y:176,r:19,j:[1,.82,1.05,.9,1.1,.86,1,.92]},{x:290,y:186,r:17,j:[.9,1.08,.84,1,1.12,.9,.95,1.04]},{x:250,y:284,r:15,j:[1.06,.9,1,1.1,.85,1,.94,.88]}];
 const VENT={R:150,r:30,per:4.5};
 function ventsAt(t){return[0,1,2].map(i=>{const a=i*Math.PI*2/3+t*.15,p=(t+i*1.5)%VENT.per;return{x:AR.cx+Math.cos(a)*VENT.R,y:AR.cy+Math.sin(a)*VENT.R,st:p>=3.3?2:p>=2.3?1:0,p}})}
@@ -1462,9 +1514,18 @@ function wStats(t,w){const m=(w&&w.mod)||{};return{atk:clamp(t.atk+(m.atk||0),1,
 function mkF(t,w,mul,B,x,y,ai){const s=wStats(t,w),s0=100*(.85+s.sta*.03)*mul*(1+B.spin);
   return{t,w,wid:w?w.id:null,x,y,vx:0,vy:0,ang:Math.random()*6,spin:s0,s0,sta:s.sta*mul,atk:s.atk*mul*(1+B.pow),def:s.def*mul,r:19+t.def*.7,m:1+s.def*.09,cd:0,sp:B.sp,spT:0,dashT:0,out:false,outT:0,ai,think:0,hz:-9,spHit:-9,mgHit:-9,mgCD:0,perfect:false}}
 function topWorld(cfg){
-  const A=arById(cfg.arena),sim=!!cfg.sim,W={A,t:0,time:AR.TIME,phase:'aim',parts:[],texts:[],shake:0,hitCD:0,grab:null,vents:ventsAt(0),end:null};
+  /* hc＝每「一對」陀螺各自的撞擊冷卻。本來是整場共用一個 W.hitCD，
+     大亂鬥四顆同場時，A 撞 B 會把 C 撞 D 的傷害一起吃掉，所以改成以配對當 key。 */
+  const A=arById(cfg.arena),sim=!!cfg.sim,W={A,t:0,time:AR.TIME,phase:'aim',parts:[],texts:[],shake:0,hc:{},grab:null,vents:ventsAt(0),end:null};
   const P=W.P=mkF(cfg.P.t,cfg.P.w,cfg.P.mul||1,cfg.P.B,AR.cx,AR.cy+120,cfg.P.ai||null);
   const E=W.E=mkF(cfg.E.t,cfg.E.w,cfg.E.mul||1,cfg.E.B,AR.cx,AR.cy-120,cfg.E.ai||null);
+  /* cfg.foes＝再加幾顆（大亂鬥）。F＝場上全部的陀螺，順序固定：我、對手、其他。
+     一對一時 F 就是 [P,E]，物理和原本完全一樣，不會動到已經校準好的勝率。 */
+  const F=W.F=[P,E].concat((cfg.foes||[]).map(o=>mkF(o.t,o.w,o.mul||1,o.B,0,0,o.ai||null))),many=F.length>2;
+  F.forEach((f,i)=>{f.ix=i;f.nm=([cfg.P,cfg.E].concat(cfg.foes||[])[i].nm)||(i?'對手':'');
+    if(many){const a=Math.PI/2+i*Math.PI*2/F.length;f.x=AR.cx+Math.cos(a)*120;f.y=AR.cy+Math.sin(a)*120}});
+  W.ko=0;
+  const hk=(a,b)=>Math.min(a.ix,b.ix)*8+Math.max(a.ix,b.ix);
   const rm=!!cfg.rm,snd=k=>cfg.snd&&!sim&&cfg.snd(k);
   const say=W.say=(s,col,x,y)=>{if(!sim)W.texts.push({s,col,x:x??200,y:y??200,t:0})};
   /* 火花拉成線比方塊有速度感；大動作再補一圈衝擊波，轉速見底就冒白煙 */
@@ -1477,9 +1538,17 @@ function topWorld(cfg){
   const shake=v=>{if(!rm&&!sim)W.shake=Math.max(W.shake,v)};
   W.launch=(f,aim,pow,L,perfect)=>{const pm=L?L.pmax:1,v=(150+pow*280)*pm*(perfect?1.12:1);f.vx=Math.cos(aim)*v;f.vy=Math.sin(aim)*v;
     const sm=(.88+.14*pow*pm)+(perfect?(L?L.pb:.08):0);f.spin*=sm;f.s0*=sm;f.perfect=!!perfect};
-  W.aiLaunch=f=>{const ai=f.ai||{noise:.6,perf:.2},up=f===P?-Math.PI/2:Math.PI/2,perfect=Math.random()<(ai.perf||0),pow=perfect?.88:.5+Math.random()*.38;
-    W.launch(f,up+(Math.random()-.5)*ai.noise*1.6,pow,null,perfect);if(perfect&&f===E)say('對手完美發射！','#FF8A80',200,120)};
-  const other=f=>f===P?E:P;
+  W.aiLaunch=f=>{const ai=f.ai||{noise:.6,perf:.2},
+    up=f===P?-Math.PI/2:(f===E&&!many)?Math.PI/2:Math.atan2(AR.cy-f.y,AR.cx-f.x),   // 大亂鬥站四周，一律朝場中心發
+    perfect=Math.random()<(ai.perf||0),pow=perfect?.88:.5+Math.random()*.38;
+    W.launch(f,up+(Math.random()-.5)*ai.noise*1.6,pow,null,perfect);if(perfect&&f===E&&!many)say('對手完美發射！','#FF8A80',200,120)};
+  /* 太久沒出招就被全場盯上。不加這個的話，大亂鬥裡「什麼都不做」反而最容易活到最後。 */
+  const lazy=()=>many&&!P.out&&W.t-(P.last||0)>AR.LAZY;
+  /* 一對一＝另外那顆；大亂鬥＝最近、還在場上的那顆（我在偷懶的話大家一起打我） */
+  const other=f=>{if(!many)return f===P?E:P;
+    if(f!==P&&lazy())return P;
+    let b=null,bd=1e9;F.forEach(o=>{if(o===f||o.out)return;const d=Math.hypot(o.x-f.x,o.y-f.y);if(d<bd){bd=d;b=o}});
+    return b||(f===P?E:P)};
   function dirTo(a,b,lead){const tx=b.x+(lead?b.vx*lead:0),ty=b.y+(lead?b.vy*lead:0),dx=tx-a.x,dy=ty-a.y,L=Math.hypot(dx,dy)||1;return[dx/L,dy/L]}
   function obstacles(){if(A.id==='thunder'){const b=boltAt(W.t);return b.st?[{x:b.x,y:b.y,r:BOLT.r}]:[]}return A.id==='rock'?ROCKS:A.id==='volcano'?W.vents.filter(v=>v.st>0).map(v=>({x:v.x,y:v.y,r:VENT.r})):[]}
   function dodge(f,dx,dy){if(!f.ai||Math.random()>Math.min(1,f.ai.avoid||0))return[dx,dy];
@@ -1487,11 +1556,12 @@ function topWorld(cfg){
       if(Math.abs(perp)<o.r+f.r+6){const a=.65*(perp>0?1:-1),c=Math.cos(a),s=Math.sin(a);return[dx*c-dy*s,dx*s+dy*c]}}
     return[dx,dy]}
   W.act=(k,f)=>{if(W.phase!=='fight'||f.out||f.spin<=0)return false;const o=other(f);
-    if(k==='dash'){if(f.cd>0)return false;let [dx,dy]=dirTo(f,o,f.ai&&f.ai.smart?.25:0);
+    if(k==='dash'){if(f.cd>0)return false;f.last=W.t;let [dx,dy]=dirTo(f,o,f.ai&&f.ai.smart?.25:0);
       if(f.ai){const n=(Math.random()-.5)*f.ai.noise;[dx,dy]=[dx*Math.cos(n)-dy*Math.sin(n),dx*Math.sin(n)+dy*Math.cos(n)];[dx,dy]=dodge(f,dx,dy)}
       f.vx+=dx*AR.DASH;f.vy+=dy*AR.DASH;f.cd=2.2;f.dashT=.7;f.spin-=1;burst(f.x,f.y,6,f.t.col[0],.6);if(f===P)snd('dash');return true}
-    if(f.sp<=0)return false;f.sp--;let [dx,dy]=dirTo(f,o,.2);if(f.ai)[dx,dy]=dodge(f,dx,dy);f.vx=dx*AR.SP;f.vy=dy*AR.SP;f.spT=1.3;f.cd=Math.max(f.cd,1);
-    say((f===P?'':'對手・')+f.t.sp+'！',f===P?'#FFB703':'#FF6F61',200,f===P?250:150);burst(f.x,f.y,24,f.t.col[0],1.3);ring(f.x,f.y,6,62,f.t.col[0],6);shake(.35);snd('sp');return true};
+    if(f.sp<=0)return false;f.last=W.t;f.sp--;let [dx,dy]=dirTo(f,o,.2);if(f.ai)[dx,dy]=dodge(f,dx,dy);f.vx=dx*AR.SP;f.vy=dy*AR.SP;f.spT=1.3;f.cd=Math.max(f.cd,1);
+    say((f===P?'':(many?(f.nm||'對手'):'對手')+'・')+f.t.sp+'！',f===P?'#FFB703':'#FF6F61',
+      many&&f!==P?clamp(f.x,90,310):200,many&&f!==P?f.y-28:(f===P?250:150));burst(f.x,f.y,24,f.t.col[0],1.3);ring(f.x,f.y,6,62,f.t.col[0],6);shake(.35);snd('sp');return true};
   function think(f,dt){const o=other(f),ai=f.ai;if(!ai||f.out||f.spin<=0)return;f.think-=dt;if(f.think>0)return;f.think=.25;
     const d=Math.hypot(o.x-f.x,o.y-f.y),pr=Math.hypot(o.x-AR.cx,o.y-AR.cy)/AR.R,mr=Math.hypot(f.x-AR.cx,f.y-AR.cy)/AR.R;
     if(f.sp>0&&W.t>8&&d<170&&((ai.smart&&(pr>.65||o.spin<o.s0*.3))||(!ai.smart&&Math.random()<.1)))return W.act('sp',f);
@@ -1514,9 +1584,9 @@ function topWorld(cfg){
     return[ax,ay]}
   function phys(dt){
     if(W.grab){const g=W.grab,f=g.by,o=g.o;g.t-=dt;g.a+=dt*9;const D=f.r+o.r;o.x=f.x+Math.cos(g.a)*D;o.y=f.y+Math.sin(g.a)*D;o.vx=f.vx;o.vy=f.vy;o.ang+=dt*10;
-      if(g.t<=0||f.out||f.spin<=0){const v=f.w.k+f.atk*6,ca=Math.cos(g.a),sa=Math.sin(g.a);o.vx=f.vx+(ca*.6-sa*.8)*v;o.vy=f.vy+(sa*.6+ca*.8)*v;o.mgHit=W.t;W.grab=null;W.hitCD=.35;
+      if(g.t<=0||f.out||f.spin<=0||o.out){const v=f.w.k+f.atk*6,ca=Math.cos(g.a),sa=Math.sin(g.a);o.vx=f.vx+(ca*.6-sa*.8)*v;o.vy=f.vy+(sa*.6+ca*.8)*v;o.mgHit=W.t;W.grab=null;W.hc[hk(f,o)]=.35;
         say('甩出去！','#FF6F61',o.x,o.y-24);burst(o.x,o.y,12,'#E63946');shake(.2);snd('hit')}}
-    [P,E].forEach(f=>{
+    F.forEach(f=>{
       if(f.out){f.outT+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.ang+=dt*6;return}
       const held=W.grab&&W.grab.o===f;
       const dx=f.x-AR.cx,dy=f.y-AR.cy,dist=Math.hypot(dx,dy)||1,frac=Math.max(0,f.spin/f.s0);
@@ -1537,21 +1607,29 @@ function topWorld(cfg){
       const d2=Math.hypot(f.x-AR.cx,f.y-AR.cy);if(d2+f.r>AR.R){const nx=(f.x-AR.cx)/d2,ny=(f.y-AR.cy)/d2,vr=f.vx*nx+f.vy*ny,bal=f.wid==='balance',bk=bal?f.w.k:1;
         if(vr>(AR.OUTV+f.def*8)*(.75+.5*frac)*A.out*bk&&W.phase==='fight'&&W.t>5){f.out=true;if(W.grab)W.grab=null;f.vx=nx*Math.max(vr,200);f.vy=ny*Math.max(vr,200);burst(f.x,f.y,18,'#fff',1.2);ring(f.x,f.y,8,70,'#FFFFFF',6);smoke(f.x,f.y,4);shake(.3)}
         else{if(vr>0){const e=bal?1.4:1.55;f.vx-=e*vr*nx;f.vy-=e*vr*ny;if(vr>60&&W.phase==='fight'){f.spin-=bal?.15:.4;burst(f.x,f.y,3,'#ddd',.5)}}f.x=AR.cx+nx*(AR.R-f.r);f.y=AR.cy+ny*(AR.R-f.r)}}});
-    // 碰撞
-    W.hitCD=Math.max(0,W.hitCD-dt);if(P.out||E.out||W.grab)return;
-    const dx=E.x-P.x,dy=E.y-P.y,d=Math.hypot(dx,dy)||1,min=P.r+E.r;
-    if(d<min){const nx=dx/d,ny=dy/d,ov=min-d;P.x-=nx*ov*E.m/(P.m+E.m);P.y-=ny*ov*E.m/(P.m+E.m);E.x+=nx*ov*P.m/(P.m+E.m);E.y+=ny*ov*P.m/(P.m+E.m);
+    // 碰撞：場上所有陀螺兩兩檢查（一對一時就只有一組，行為和原本一樣）
+    for(const k in W.hc)W.hc[k]=Math.max(0,W.hc[k]-dt);
+    for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++)collide(F[i],F[j])}
+  /* 兩顆相撞。注意：這裡的 P、E 是「這一對」，不是玩家和對手——
+     大亂鬥會拿場上每一組配對來呼叫，所以不能直接用外面的 P、E。
+     沒有我在裡面的那一組不出字幕、不出音效，不然畫面會被洗版。 */
+  function collide(P,E){const ME=W.P,mine=P===ME||E===ME;
+    const say=mine?W.say:()=>{},sfx=k=>{if(mine)snd(k)},other=f=>f===P?E:P,key=hk(P,E);
+    const g0=W.grab;
+    if(P.out||E.out||(g0&&(g0.by===P||g0.by===E||g0.o===P||g0.o===E)))return;
+      const dx=E.x-P.x,dy=E.y-P.y,d=Math.hypot(dx,dy)||1,min=P.r+E.r;
+      if(d<min){const nx=dx/d,ny=dy/d,ov=min-d;P.x-=nx*ov*E.m/(P.m+E.m);P.y-=ny*ov*E.m/(P.m+E.m);E.x+=nx*ov*P.m/(P.m+E.m);E.y+=ny*ov*P.m/(P.m+E.m);
       const vrel=(P.vx-E.vx)*nx+(P.vy-E.vy)*ny;
-      if(vrel>0||W.hitCD<=0){
+      if(vrel>0||!(W.hc[key]>0)){
         const aP=Math.max(0,P.vx*nx+P.vy*ny),aE=Math.max(0,-(E.vx*nx+E.vy*ny));
         const kP=P.wid==='shield'?P.w.k:1,kE=E.wid==='shield'?E.w.k:1;   // 圓盾環：被撞退少
         const j=(1+.55)*Math.max(vrel,0)/(1/P.m+1/E.m);P.vx-=j/P.m*nx*kP;P.vy-=j/P.m*ny*kP;E.vx+=j/E.m*nx*kE;E.vy+=j/E.m*ny*kE;
         const rep=60+(P.spin>0&&E.spin>0?40:0);P.vx-=nx*rep/P.m*kP;P.vy-=ny*rep/P.m*kP;E.vx+=nx*rep/E.m*kE;E.vy+=ny*rep/E.m*kE;
-        if(W.hitCD<=0&&W.phase==='fight'){
+        if(!(W.hc[key]>0)&&W.phase==='fight'){P.by=E;E.by=P;
           const spm=f=>f.spT>0?(f.wid==='spike'?f.w.k:2.4):1,wm=f=>f.wid==='saw'&&f.dashT>0?f.w.k:1;
           // rage＝背水一戰：自己的轉速剩不到三成時，撞擊傷害接近兩倍
           const rg=f=>{if(!f.t.rage||f.spin<=0||f.spin>=f.s0*.35)return 1;
-            if(!f.raged){f.raged=1;say('🔥 背水一戰！','#FF8A3D',f.x,f.y-26);if(f===P)snd('dash')}return 1.9};
+            if(!f.raged){f.raged=1;say('🔥 背水一戰！','#FF8A3D',f.x,f.y-26);if(f===ME)sfx('dash')}return 1.9};
           const mP=spm(P)*wm(P)*rg(P),mE=spm(E)*wm(E)*rg(E);
           const imp=Math.max(0,vrel),sh=(aP+5)/(aP+aE+10);
           const dE=(.5+imp*sh*.55)/100*P.atk/(E.def+3)*mP,dP=(.5+imp*(1-sh)*.55)/100*E.atk/(P.def+3)*mE;
@@ -1565,19 +1643,38 @@ function topWorld(cfg){
           if(P.spT>0){const k=spk(P);E.vx+=nx*k/E.m*kE;E.vy+=ny*k/E.m*kE;P.spT=0;E.spHit=W.t}if(E.spT>0){const k=spk(E);P.vx-=nx*k/P.m*kP;P.vy-=ny*k/P.m*kP;E.spT=0;P.spHit=W.t}
           const hx=P.x+nx*P.r,hy=P.y+ny*P.r,big=dE+dP;burst(hx,hy,Math.min(26,6+big*6),big>2.2?'#FFB703':'#fff');
           if(big>2.2){say(mP>1.5||mE>1.5?'💥 超強撞擊！':'撞擊！','#fff',hx,hy-20);shake(.18);ring(hx,hy,6,44+Math.min(28,big*7),'#FFE9A8',5)}
-          if(big>.6)snd('hit');
+          if(big>.6)sfx('hit');
           // 磁力爪：吸住一下再甩出
           const mg=[P,E].filter(f=>f.wid==='magnet'&&f.mgCD<=0&&f.spin>0);
-          if(mg.length&&imp>60){const f=mg.length>1?(aP>=aE?P:E):mg[0],o=other(f);W.grab={by:f,o,t:.35,a:Math.atan2(o.y-f.y,o.x-f.x)};f.mgCD=5;say('🧲 吸住！','#8FE3FF',o.x,o.y-26)}
-          W.hitCD=.15}}}}
-  W.over=()=>{const pl=P.out||P.spin<=0,el=E.out||E.spin<=0;let win=null;
+          if(mg.length&&imp>60&&!W.grab){const f=mg.length>1?(aP>=aE?P:E):mg[0],o=other(f);W.grab={by:f,o,t:.35,a:Math.atan2(o.y-f.y,o.x-f.x)};f.mgCD=5;say('🧲 吸住！','#8FE3FF',o.x,o.y-26)}
+        W.hc[key]=.15}}}}
+  /* 大亂鬥：轉停或被撞出場就出局，留到最後的是第一名。
+     我出局、對手全部出局、或時間到，都算一場結束。 */
+  function manyOver(){
+    F.forEach(f=>{if(f.gone)return;
+      if(!f.out&&f.spin<=0){f.out=f.stop=true;f.outT=0;f.vx*=.15;f.vy*=.15;if(W.grab&&(W.grab.by===f||W.grab.o===f))W.grab=null;smoke(f.x,f.y,6)}
+      if(f.out){f.gone=true;if(f!==P){if(f.by===P)W.ko++;say((f.nm||'對手')+' 出局！','#FFD166',200,120)}}});
+    const al=F.filter(f=>f!==P&&!f.out);
+    let rank=0;
+    if(P.out)rank=al.length+1;                                   // 我先出局：剩幾個人就排在他們後面
+    else if(!al.length)rank=1;                                   // 全部打完只剩我
+    else if(W.time<=0)rank=1+al.filter(f=>f.spin>P.spin).length;  // 時間到：比誰轉得還久
+    if(!rank)return null;
+    W.phase='end';
+    W.end={win:rank===1,rank,ko:W.ko,how:P.out?(P.stop?'stop':'out'):(W.time<=0?'time':'last'),
+      hz:false,sp:false,mg:false,t:W.t,left:Math.max(0,P.spin/P.s0)};
+    return W.end}
+  W.over=()=>{if(many)return manyOver();const pl=P.out||P.spin<=0,el=E.out||E.spin<=0;let win=null;
     if(pl||el)win=pl&&el?P.spin>=E.spin&&!P.out:!pl;else if(W.time<=0)win=P.spin>=E.spin;
     if(win===null)return null;const Lo=win?E:P,Wi=win?P:E,how=Lo.out?'out':W.time<=0?'time':'stop';
     W.phase='end';W.end={win,how,hz:how!=='time'&&W.t-Lo.hz<1.6,sp:how!=='time'&&W.t-Lo.spHit<2,mg:how!=='time'&&W.t-Lo.mgHit<1.6,t:W.t,left:Math.max(0,Wi.spin/Wi.s0)};return W.end};
   W.tick=dt=>{
-    if(W.phase==='fight'){W.vents=ventsAt(W.t);for(let k=0;k<2;k++)phys(dt/2);W.t+=dt;W.time=Math.max(0,W.time-dt);think(P,dt);think(E,dt);W.over()}
+    if(W.phase==='fight'){W.vents=ventsAt(W.t);for(let k=0;k<2;k++)phys(dt/2);W.t+=dt;W.time=Math.max(0,W.time-dt);
+      F.forEach(f=>think(f,dt));
+      if(lazy()){if(!(W.lz>W.t-3)){W.lz=W.t;say('快動！都盯上你了！','#FF8A80',200,90)}P.spin-=AR.LAZYK*dt}
+      W.over()}
     else if(W.phase==='end'){for(let k=0;k<2;k++)phys(dt/2)}
-    else{P.ang+=dt*30;E.ang+=dt*30}
+    else F.forEach(f=>f.ang+=dt*30)
     if(!sim){W.parts=W.parts.filter(p=>(p.l-=dt)>0);
       W.parts.forEach(p=>{if(p.k==='ring'){p.r+=(p.r1-p.r)*Math.min(1,dt*9);return}
         p.x+=p.vx*dt;p.y+=p.vy*dt;const dg=p.k==='smoke'?.955:.9;p.vx*=dg;p.vy*=dg;
@@ -1586,8 +1683,8 @@ function topWorld(cfg){
   return W}
 /* 測試用：兩邊都交給電腦，快速跑完一場（平衡檢查） */
 window.__topSim=function(o={}){const me=topById(o.me||'hawk'),O=o.floor?towerOpp(o.floor,o.loss,o.m):TOPP[o.opp||'champ'],bot=Object.assign({dash:.55,noise:.4,avoid:.8,perf:0},o.bot||{});
-  const W=topWorld({sim:true,arena:o.arena||'bowl',P:{t:me,w:wById(o.w),B:o.B||{spin:.16,pow:.13,sp:2},ai:bot},E:{t:topById(o.et||O.top),w:wById(o.ew!==undefined?o.ew:O.w),mul:o.emul||O.mul,B:o.eB||{spin:0,pow:0,sp:O.sp},ai:o.eai?Object.assign({},O,o.eai):O}});
-  W.launch(W.P,-Math.PI/2+(Math.random()-.5)*.5,o.pow??.88,lchById(o.lch||'basic'),!!o.perfect);W.aiLaunch(W.E);W.phase='fight';
+  const W=topWorld({sim:true,arena:o.arena||'bowl',P:{t:me,w:wById(o.w),B:o.B||{spin:.16,pow:.13,sp:2},ai:bot},E:{t:topById(o.et||O.top),w:wById(o.ew!==undefined?o.ew:O.w),mul:o.emul||O.mul,B:o.eB||{spin:0,pow:0,sp:O.sp},ai:o.eai?Object.assign({},O,o.eai):O},foes:o.foes});
+  W.launch(W.P,-Math.PI/2+(Math.random()-.5)*.5,o.pow??.88,lchById(o.lch||'basic'),!!o.perfect);W.F.slice(1).forEach(W.aiLaunch);W.phase='fight';
   let n=0;while(!W.end&&n<60*70){W.tick(1/60);n++}return W.end};
 function simPath(A,x,y,aim,v){const pts=[[x,y]];let vx=Math.cos(aim)*v,vy=Math.sin(aim)*v;const dt=1/60;
   for(let i=0;i<75;i++){const dx=x-AR.cx,dy=y-AR.cy,d=Math.hypot(dx,dy)||1;vx+=(-A.K*dx-dy/d*34)*dt;vy+=(-A.K*dy+dx/d*34)*dt;const fr=Math.exp(-A.fr*dt);vx*=fr;vy*=fr;x+=vx*dt;y+=vy*dt;
@@ -1615,6 +1712,17 @@ function evPanel(){const E=evNow();if(!E)return'';const bs=evBadges();
     ${bs.length?`<div class="evgot"><small>已收集的限定徽章（${bs.length}）</small><div>${bs.map(b=>`<span class="evb" title="${b.ev}・${b.name}">${b.ic}</span>`).join('')}</div></div>`:''}
   </section>`}
 /* 無盡挑戰塔的卡片。沒開放也要顯示鎖著的樣子，讓人知道後面還有東西可以追 */
+function melCard(R){
+  const k=MEL[R.ml]&&melOpen(R.ml)?R.ml:'a',M=MEL[k],on=R.opp==='melee',O=melOpp(),won=(R.mw||{})[k]||0;
+  const tiers=Object.entries(MEL).map(([key,m])=>{const o=melOpen(key);
+    return`<button class="mlv" data-ml="${key}" aria-pressed="${key===k}"${o?'':' aria-disabled="true"'}>${o?m.ic:'🔒'} ${m.name}${o?`<small>第一名 ⭐${m.star}</small>`:`<small>先打倒${TOPP[m.need].name}</small>`}</button>`}).join('');
+  return`<div class="twcard mel${on?' on':''}"><span class="twi" aria-hidden="true">👑</span>
+    <span class="twb"><b>大亂鬥<em>${won?`${M.name}拿過 ${won} 次第一`:'4 顆同場'}</em></b>
+    <span class="twd">四顆陀螺一起打，留到最後的是第一名。被夾擊也可能撿到第二名——<b>停太久會被全場盯上</b>，要一直出招。</span>
+    <span class="twd mlvs">${tiers}</span>
+    <span class="twd">這一場的對手：${O.all.map(f=>`${f.ic} ${f.who}（${topById(f.top).name}${f.w?'＋'+wById(f.w).name:''}）`).join('、')}　充能題目${DTXT[O.d]}</span></span>
+    <span class="melbtns"><button class="melb go" id="melGo">${on?'✓ 挑戰中':'挑戰 ▶'}</button>
+    <button class="melb" id="melRe" title="換三個對手">🎲 換對手</button></span></div>`}
 function twCard(R){
   if(!twOpen())return`<div class="twcard lock"><span class="twi" aria-hidden="true">🔒</span><span class="twb"><b>無盡挑戰塔</b><span class="twd">打倒傳說「零」就會開門。裡面一層一層往上爬、沒有上限，還有 5 顆只有塔裡拿得到的陀螺。</span></span></div>`;
   const tf=R.tw||0,tn=tf+1,tk=((tf/10)|0)*10,O=towerOpp(tn,R.twl),on=R.opp==='tower';
@@ -1652,6 +1760,7 @@ function viewTop(){
   <section class="tbox"><h3>③ 選對手</h3>
     <div class="opps">${Object.entries(TOPP).map(([k,o])=>{const on=oppOpen(k);return`<button class="opp${on?'':' lock'}" data-o="${k}" aria-pressed="${k===R.opp}"${on?'':' aria-disabled="true"'}><span class="ic">${on?o.ic:'🔒'}</span>${o.name}<small>${on?o.who+'・'+topById(o.top).name+(o.w?'＋'+wById(o.w).name:''):'先打倒'+TOPP[o.need].name}</small><small>充能：${DTXT[o.d]}</small>${R.wins[k]?`<small>贏過 ${R.wins[k]} 次</small>`:''}</button>`}).join('')}</div></section>
   ${twCard(R)}
+  ${melCard(R)}
   <section class="tbox"><h3>④ 選擂台</h3>
     <div class="alist">${ARENAS.map(a=>{const on=arenaOpen(a);return`<button class="apick${on?'':' lock'}" data-a="${a.id}" aria-pressed="${a.id===R.arena}"${on?'':' aria-disabled="true"'}><canvas width="72" height="72" aria-hidden="true"></canvas><span>${on?a.ic:'🔒'} ${a.name}</span><small>${on?(R.aw[a.id]?`贏過 ${R.aw[a.id]} 次`:'可以挑戰'):needTxt(a)}</small></button>`}).join('')}</div>
     <p class="hint" style="margin:0">${R.opp==='tower'?`🗼 <b>挑戰塔的擂台由層數決定</b>，這一層是「${arById(oppOf().arena).name}」。這裡選的擂台，打一般對手時才會用到。`:`<b>${A.ic} ${A.name}</b>：${A.desc}`}</p></section>
@@ -1678,6 +1787,9 @@ function viewTop(){
     if(k==='w'){if(!R.wpn.includes(id))R.wpn.push(id);R.wsel=id}else{if(!R.lch.includes(id))R.lch.push(id);R.lsel=id}save();viewTop()});
   document.querySelectorAll('.opp').forEach(b=>b.onclick=()=>{if(!oppOpen(b.dataset.o))return;R.opp=b.dataset.o;save();viewTop()});
   if($('#twGo'))$('#twGo').onclick=()=>{R.opp='tower';save();viewTop()};
+  if($('#melGo'))$('#melGo').onclick=()=>{R.opp='melee';save();viewTop()};
+  if($('#melRe'))$('#melRe').onclick=()=>{R.ms=1+(Math.random()*1e9|0);save();viewTop()};
+  document.querySelectorAll('.mlv').forEach(b=>b.onclick=()=>{if(!melOpen(b.dataset.ml))return;R.ml=b.dataset.ml;R.opp='melee';save();viewTop()});
   document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{R.src=b.dataset.s;save();viewTop()});
   document.querySelectorAll('.tlobby .grades button').forEach(b=>b.onclick=()=>{S.grade=b.dataset.g;save();header();viewTop()});
   $('#tGo').onclick=topCharge;
@@ -1751,15 +1863,16 @@ function topBattle(ctx){
   <section class="arena">
     <div class="bhud"><div class="side me"><span>${me.ic} 我的${me.name}</span><div class="hp"><i id="hpMe" style="width:100%"></i></div></div>
       <div class="clock" id="bClock">${AR.TIME}</div>
-      <div class="side r"><span>${O.ic} ${O.who}${O.tower?'':'的'+et.name}</span><div class="hp"><i id="hpEn" style="width:100%"></i></div></div></div>
-    <div class="bstage">${O.tower?`🗼 第 ${O.tower} 層・`:''}${A.ic} ${A.name}・${A.desc}</div>
+      <div class="side r"><span id="enName">${O.melee?`👑 大亂鬥・${MEL[O.melee].name}`:`${O.ic} ${O.who}${O.tower?'':'的'+et.name}`}</span><div class="hp"><i id="hpEn" style="width:100%"></i></div></div></div>
+    <div class="bstage">${O.tower?`🗼 第 ${O.tower} 層・`:''}${O.melee?`👑 ${O.all.map(f=>f.ic+' '+f.who).join('、')}・`:''}${A.ic} ${A.name}・${A.desc}</div>
     <canvas id="topCv" width="400" height="400" aria-label="陀螺競技場：${A.name}"></canvas>
     <div class="bmsg" id="bMsg" aria-live="polite"></div>
     <canvas id="lchCv" width="400" height="180" aria-label="發射器：${L.name}"></canvas>
     <div class="bctl" id="bCtl"></div>
   </section>`;
   const cv=$('#topCv'),c=cv.getContext('2d'),lc=$('#lchCv'),lx=lc.getContext('2d');
-  const W=topWorld({arena:A.id,rm,snd:topSnd,P:{t:me,w:mw,B:ctx.B},E:{t:et,w:ew,mul:O.mul,B:{spin:0,pow:0,sp:O.sp},ai:O}}),P=W.P,E=W.E;
+  const W=topWorld({arena:A.id,rm,snd:topSnd,P:{t:me,w:mw,B:ctx.B},E:{t:et,w:ew,mul:O.mul,B:{spin:0,pow:0,sp:O.sp},ai:O,nm:O.melee?O.all[0].who:''},foes:O.foes?O.foes.map(mkFoe):null}),P=W.P,E=W.E,F=W.F;
+  const DR=()=>F.filter(f=>f!==P).concat([P]);   // 畫畫的順序：別人先畫，我畫最後才會在最上層
   const st=TOPRUN={dead:false,phase:'aim',W,P,E,c,cv,aim:-Math.PI/2,sw:0,touched:false,pt:0,drag:null,ldrag:null,pull:null,hold:null,autoPull:null,meter:null,lres:null,raf:0,last:0,paused:false,ctx,ok,O,A,L,mw,easy};
   const rs=(el,ctx2,w)=>{const d=fitCanvas(el),s=el.width/w;ctx2.setTransform(s,0,0,s,0,0)};
   const resize=()=>{rs(cv,c,400);if(lc.style.display!=='none')rs(lc,lx,400)};resize();
@@ -1826,13 +1939,13 @@ function topBattle(ctx){
     if(st.phase==='aim'||st.phase==='count'){const pts=simPath(A,P.x,P.y,st.aim,(150+.88*280)*L.pmax);c.save();c.setLineDash([8,8]);c.lineWidth=4;c.lineCap='round';c.strokeStyle='rgba(242,92,75,.9)';
       c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.setLineDash([]);const n=pts.length;if(n>1){const [x1,y1]=pts[n-2],[x2,y2]=pts[n-1],a=Math.atan2(y2-y1,x2-x1);c.translate(x2,y2);c.rotate(a);c.fillStyle='#F25C4B';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-8);c.lineTo(-6,8);c.fill()}c.restore()}
     // 拖尾：記住最近走過的位置，畫成越後面越細越淡，陀螺才看得出在跑
-    if(!rm)[E,P].forEach(f=>{const tr=f.tr||(f.tr=[]);tr.push({x:f.x,y:f.y});if(tr.length>15)tr.shift();
+    if(!rm)DR().forEach(f=>{const tr=f.tr||(f.tr=[]);tr.push({x:f.x,y:f.y});if(tr.length>15)tr.shift();
       const sp=Math.hypot(f.vx,f.vy);if(f.out||tr.length<4||sp<70)return;
       c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=f.t.col[1];
       for(let i=1;i<tr.length;i++){const k=i/tr.length;c.globalAlpha=k*k*.4*Math.min(1,sp/280);c.lineWidth=f.r*1.5*k;
         c.beginPath();c.moveTo(tr[i-1].x,tr[i-1].y);c.lineTo(tr[i].x,tr[i].y);c.stroke()}
       c.restore()});
-    [E,P].forEach(f=>{const sc=f.out?Math.max(.2,1-f.outT*1.2):1,fr=Math.max(0,f.spin/f.s0),wob=fr<.3&&f.spin>0?Math.sin(W.t*25)*(.3-fr)*14:0;
+    DR().forEach(f=>{const sc=f.out?Math.max(.2,1-f.outT*1.2):1,fr=Math.max(0,f.spin/f.s0),wob=fr<.3&&f.spin>0?Math.sin(W.t*25)*(.3-fr)*14:0;
       const rr=f.r*sc*(f.wid?.86:1);
       // 衝刺殘影：往前衝的時候留兩個淡分身
       if(!rm&&f.dashT>0&&f.tr&&f.tr.length>7)for(let k=1;k<=2;k++){const q=f.tr[f.tr.length-1-k*3];if(!q)continue;
@@ -1858,7 +1971,14 @@ function topBattle(ctx){
       if(st.pull){meter=pullPow(st.pull,now);pull=Math.min(1,st.pull.max/160)}else if(st.hold){meter=holdPow();pull=meter}else if(st.autoPull){meter=Math.min(.85,st.autoPull.t/.6*.85);pull=meter}else{meter=0;big='往下滑！';bigCol='#FFD166'}}
     lx.save();drawLauncher(lx,L,{rot:st.aim+Math.PI/2,pull,meter,top:me,w:mw?mw.id:null,ang:P.ang,label,big,bigCol,t:st.pt});lx.restore();
     const hb=$('#bHoldBar');if(hb)hb.style.width=(st.hold?holdPow()*100:0)+'%'}
-  function hud(){const Wd=s=>Math.max(0,Math.min(100,s/1.6))+'%';$('#hpMe').style.width=Wd(P.spin);$('#hpEn').style.width=Wd(E.spin);$('#bClock').textContent=Math.ceil(W.time);updCtl()}
+  function hud(){const Wd=s=>Math.max(0,Math.min(100,s/1.6))+'%';$('#hpMe').style.width=Wd(P.spin);
+    /* 大亂鬥：右邊那條顯示「還在場上、轉速最高」的對手，不然 E 被淘汰之後
+       血條會一直是空的，可是場上明明還有人 */
+    let foe=E;
+    if(F.length>2){const al=F.filter(f=>f!==P&&!f.out);
+      foe=al.sort((a,b)=>b.spin-a.spin)[0]||E;
+      const n=$('#enName');if(n)n.textContent=`${foe.nm||'對手'}（還有 ${al.length} 顆）`}
+    $('#hpEn').style.width=Wd(foe.spin);$('#bClock').textContent=Math.ceil(W.time);updCtl()}
   function phaseTick(dt){st.pt+=dt;
     if(st.phase==='aim'&&!st.touched&&!st.drag&&!st.ldrag&&!rm){st.sw+=dt*L.swing*(easy?.6:1);st.aim=-Math.PI/2+Math.sin(st.sw)*.9}
     if(st.phase==='count'){const n=Math.floor(st.pt/.7);if(n!==st.cnt&&n<3){st.cnt=n;topSnd('tick')}if(st.pt>=2.1){st.phase='pull';st.pt=0;setCtl('pull');topSnd('go');
@@ -1874,7 +1994,7 @@ function topBattle(ctx){
     if(!st.paused){if(st.phase!=='fight'&&st.phase!=='end')phaseTick(dt);W.tick(dt);
       // 轉速快沒了會冒白煙，不用看血條也知道要小心
       if(!rm&&st.phase==='fight'){st.smk=(st.smk||0)+dt;if(st.smk>.13){st.smk=0;
-        [P,E].forEach(f=>{if(!f.out&&f.spin>0&&f.spin<f.s0*.25)W.smoke(f.x,f.y+f.r*.4,1)})}}
+        F.forEach(f=>{if(!f.out&&f.spin>0&&f.spin<f.s0*.25)W.smoke(f.x,f.y+f.r*.4,1)})}}
       if(st.phase==='fight')over();hud()}
     draw();drawL()}
   setCtl('aim');msg(easy?'拖曳競技場或用 ◀ ▶ 選方向，再按「🚀 自動發射」':'發射器會左右擺動，看準紅色虛線按「🎯 決定方向」（也可以拖曳競技場）');
@@ -1883,20 +2003,25 @@ function topBattle(ctx){
 }
 function topResult(st){
   const R=topRec(),W=st.W,end=st.end,win=end.win,k=st.ok,O=st.O||TOPP[k],ctx=st.ctx,
-    tw=O.tower||0,first=win&&!tw&&!R.wins[k];   // tw＝這一場打的是挑戰塔第幾層，0＝一般對手
+    tw=O.tower||0,ml=O.melee||'',rank=end.rank||0,   // tw＝挑戰塔第幾層、ml＝大亂鬥場次、rank＝大亂鬥名次
+    first=win&&!tw&&!ml&&!R.wins[k];
   st.dead=true;cancelAnimationFrame(st.raf);if(st.off)st.off();TOPRUN=null;
   const arBefore=ARENAS.filter(arenaOpen).map(a=>a.id),lBefore=LCH.filter(lchOpen).map(l=>l.id);
   R.plays++;
   /* 挑戰塔不記進 R.wins（那是一般對手的勝場表），改記最高層數；
      輸了就把這一層的連輸次數加一，下次對手會弱一點，不會卡死 */
-  if(win){if(tw){R.tw=Math.max(R.tw||0,tw);R.twl=0}else R.wins[k]++;R.aw[st.A.id]=(R.aw[st.A.id]||0)+1;evHit('win')}
+  if(win){if(tw){R.tw=Math.max(R.tw||0,tw);R.twl=0}
+    else if(ml){R.mw=R.mw||{a:0,b:0,c:0};R.mw[ml]=(R.mw[ml]||0)+1}   // 大亂鬥不進一般勝場表，另外記拿過幾次第一
+    else R.wins[k]++;
+    R.aw[st.A.id]=(R.aw[st.A.id]||0)+1;evHit('win')}
   else{R.losses++;if(tw)R.twl=(R.twl||0)+1}
   // 連勝：贏了加一，輸了歸零；破紀錄另外標出來
   const stBefore=R.streak||0,bestBefore=R.best||0;
   R.streak=win?stBefore+1:0;R.best=Math.max(bestBefore,R.streak);
   const newBest=win&&R.streak>bestBefore&&R.streak>=2,streakLost=!win&&stBefore>=2;
   if(st.lres&&st.lres.perfect)R.ach.perfect++;if(win&&end.hz)R.ach.hazard++;
-  const stars=win?(tw?Math.min(6,3+Math.floor(tw/15)):({easy:1,pro:2,champ:3,master:4,legend:5}[k]||1)):0,
+  const stars=ml?(rank===1?MEL[ml].star:rank===2?Math.ceil(MEL[ml].star/2):0)   // 大亂鬥第二名也有一半，不會白打
+    :win?(tw?Math.min(6,3+Math.floor(tw/15)):({easy:1,pro:2,champ:3,master:4,legend:5,titan:6,cosmos:7}[k]||1)):0,
     gain=ctx.right*5+(win?20+stars*20:10);S.stars+=stars;S.xp+=gain;
   if(!S.days.includes(today()))S.days.push(today());S.days=S.days.slice(-60);evHit('day');
   // 打倒高手／冠軍：固定送武器
@@ -1909,8 +2034,9 @@ function topResult(st){
   /* 塔的里程碑：每 10 層有塔主，打贏就換一個稱號；下一層先預告，讓人知道要往哪走 */
   const twMile=win&&tw&&tw%10===0,twTi=twMile?twTitle(tw):'',twNext=tw?towerOpp(tw+(win?1:0),win?0:R.twl):null;
   const rkBefore=rankOf(winsAll()-(win?1:0)),rkNow=rankOf(winsAll()),rankUp=win&&rkNow.name!==rkBefore.name;
-  const how={out:'把對手撞出場外！',time:'時間到，你的陀螺轉得比較久！',stop:'對手的陀螺停下來了！'}[end.how];
-  const howL={out:'被撞出場外了…',time:'時間到，對手轉得比較久…',stop:'陀螺停下來了…'}[end.how];
+  const RANKTXT={1:'🥇 第一名',2:'🥈 第二名',3:'🥉 第三名',4:'第四名'};
+  const how=ml?`${RANKTXT[rank]||''}${end.ko?`・淘汰了 ${end.ko} 顆`:''}`:{out:'把對手撞出場外！',time:'時間到，你的陀螺轉得比較久！',stop:'對手的陀螺停下來了！'}[end.how];
+  const howL=ml?`${RANKTXT[rank]||''}${end.ko?`・淘汰了 ${end.ko} 顆`:''}`:{out:'被撞出場外了…',time:'時間到，對手轉得比較久…',stop:'陀螺停下來了…'}[end.how];
   const TWWIN={10:'第 10 層的海之塔主倒下了。蒼海鯨是你的了——它推不動，專門拖垮急著贏的人。',
     20:'森之塔主被你斬了。翠刃螳的攻擊是全場最高的，但它很脆，別硬碰硬。',
     30:'火之塔主也過了。熔岩犀又硬又猛，缺點是轉不久，要速戰速決。',
@@ -1919,7 +2045,11 @@ function topResult(st){
   const BIGWIN={champ:'你打倒了冠軍龍王！數學題的能量撐起整場比賽，你就是新冠軍！',
     master:'宗師無影敗下陣了！能走到這裡，代表你那些題目是真的算得出來，不是運氣。',
     legend:'傳說「零」被你打倒了。這是這個遊戲最強的對手，到這裡已經沒有人比你更強——接下來比的是勝場段位。'};
-  const msg=win?(tw?(TWWIN[tw]||(tw%10===0?`第 ${tw} 層的塔主也過了。再往上，題目不會變簡單。`:pick(['第 '+tw+' 層過了，繼續往上。','穩穩過關，下一層在等你。','又一層。你的陀螺和你的計算都還撐得住。']))):BIGWIN[k]?BIGWIN[k]:pick(['答題的能量讓陀螺超有力，漂亮的勝利！','勝利！你的陀螺轉得好穩。','贏了！下一位對手在等你。'])):
+  const MELMSG={1:['四顆剩你一顆，第一名！','被三個人夾擊還撐到最後，這場漂亮。','留到最後的是你。這種場面贏一次比打十場一對一還過癮。'],
+    2:['差一點就第一！第二名也有星星，再來一場。','被夾到了，但你撐得比兩個人久。','只差一顆。下次先解決轉得最久的那個。'],
+    3:['第三名。中場被圍住就很難翻身，先閃開再找落單的打。','前面兩顆太猛了。多充一點能，必殺技多一次就不一樣。'],
+    4:['這場被打爆了。記住：停太久會被全場盯上，要一直出招。','四個人裡先出局。下次充能充滿一點再上。']};
+  const msg=ml?pick(MELMSG[rank]||MELMSG[4]):win?(tw?(TWWIN[tw]||(tw%10===0?`第 ${tw} 層的塔主也過了。再往上，題目不會變簡單。`:pick(['第 '+tw+' 層過了，繼續往上。','穩穩過關，下一層在等你。','又一層。你的陀螺和你的計算都還撐得住。']))):BIGWIN[k]?BIGWIN[k]:pick(['答題的能量讓陀螺超有力，漂亮的勝利！','勝利！你的陀螺轉得好穩。','贏了！下一位對手在等你。'])):
     tw?pick(['差一點。這一層的對手不會變，但你每輸一次它就弱一點。','沒過。回去把錯題看懂，充能滿一點再上來。','再來一次，連對越多必殺技越多。']):
     pick(['差一點就贏了！多答對幾題、多連對幾題，陀螺會更有力。','沒關係！再充能一次，連對越多必殺技越多。','對手很強，把錯題看懂再充能一次。']);
   const ach=[];if(st.lres&&st.lres.perfect)ach.push('✨ 完美發射');
@@ -1931,14 +2061,14 @@ function topResult(st){
   const me=topById(R.sel);
   $('#view').innerHTML=`<a class="back" href="#/top">← 回陀螺大廳</a>
   <section class="card result">
-    <canvas id="tBig" width="120" height="120" style="width:120px;height:120px${win?'':';filter:grayscale(.7)'}" aria-hidden="true"></canvas>
-    <div class="score" style="font-family:var(--serif);font-size:clamp(34px,9vw,48px)">${win?'勝利！':'挑戰失敗'}</div>
-    <span class="hint" style="margin:0">${win?how:howL}（${Math.round(end.t)} 秒）</span>
+    <canvas id="tBig" width="120" height="120" style="width:120px;height:120px${(ml?rank>2:!win)?';filter:grayscale(.7)':''}" aria-hidden="true"></canvas>
+    <div class="score" style="font-family:var(--serif);font-size:clamp(34px,9vw,48px)">${ml?(RANKTXT[rank]||'第四名'):win?'勝利！':'挑戰失敗'}</div>
+    <span class="hint" style="margin:0">${ml?`${end.ko?`淘汰了 ${end.ko} 顆・`:''}四顆同場`:(win?how:howL)}（${Math.round(end.t)} 秒）</span>
     <div class="loadout">${loadoutChips(me,st.mw,st.A,st.L)}</div>
     ${ach.length?`<div class="ach">${ach.map(a=>`<span>${a}</span>`).join('')}</div>`:''}
     <b>${msg}</b>
     ${stars?`<div class="bigstars">${Array.from({length:Math.max(3,stars)},(_,i)=>`<span style="color:${i<stars?'var(--brass)':'var(--line)'}">★</span>`).join('')}</div>`:''}
-    <span class="hint">充能答對 ${ctx.right} 題・獲得 ${gain} XP${stars?'・'+stars+' 顆星':''}・${tw?`挑戰塔最高 ${R.tw} 層`:`目前打倒${O.name} ${R.wins[k]} 次`}</span>
+    <span class="hint">充能答對 ${ctx.right} 題・獲得 ${gain} XP${stars?'・'+stars+' 顆星':''}・${tw?`挑戰塔最高 ${R.tw} 層`:ml?`${MEL[ml].name}拿過 ${(R.mw||{})[ml]||0} 次第一名`:`目前打倒${O.name} ${R.wins[k]} 次`}</span>
     ${tw?`<div class="reward"><b>🗼 挑戰塔第 ${tw} 層${win?'通過！':'沒過…'}</b><span>${win?`下一關是第 ${tw+1} 層：${twNext.ic} ${twNext.who}・${arById(twNext.arena).name}`:`這一層已經連輸 ${R.twl} 次，下次對手會弱 ${Math.min(30,R.twl*3)}%。把剛才的錯題看懂再上。`}</span></div>`:''}
     ${twMile?`<div class="reward"><b>🏆 打倒第 ${tw} 層塔主！稱號「${twTi}」</b><span>${TOPS.find(x=>x.need&&x.need.tw===tw)?'塔主的寶物已經送到下面了':'再往上 10 層還有新的稱號'}</span></div>`:''}
     ${fresh.map(t=>`<div class="reward"><b>🌀 解鎖新陀螺！</b><canvas class="tnew" data-t="${t.id}" width="90" height="90" style="width:90px;height:90px"></canvas><span>${t.ic} ${t.name}・${t.desc}</span></div>`).join('')}
