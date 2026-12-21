@@ -9,14 +9,13 @@
 <link rel="icon" href="../img/logo.png">
 <meta name="theme-color" content="#0a1230">
 <meta property="og:type" content="website">
-<meta property="og:title" content="有人為你準備了一份聖誕驚喜">
-<meta property="og:description" content="宜蘭的冬天不下雪，所以為你下一場光。點一下星星。">
+<meta property="og:title" content="有人為你準備了一份聖誕驚喜 🎄">
+<meta property="og:description" content="宜蘭的冬天不下雪，所以為你下一場光。點一下星星 ✨">
 <meta property="og:image" content="https://wade-chuang.github.io/jenfoo/xmas/og.jpg">
 <meta property="og:url" content="https://wade-chuang.github.io/jenfoo/xmas/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
 <script>
 /* 流量統計：只在正式網站算，而且網址去掉 # 後面，名字和祝福不會送出去 */
 if(location.hostname==='wade-chuang.github.io'){window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-NSNBQNLSDN',{page_location:location.origin+location.pathname});const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-NSNBQNLSDN';document.head.append(g);const c=document.createElement('script');c.src='../total.js';document.head.append(c)}
@@ -41,7 +40,11 @@ button,input{font:inherit;color:inherit}
 #tap{position:fixed;left:0;right:0;text-align:center;font-size:20px;pointer-events:none;animation:br 2.2s ease-in-out infinite}
 @keyframes br{50%{opacity:.45}}
 #snd{position:fixed;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,18,48,.55);cursor:pointer;z-index:3}
-#snd svg{width:20px;height:20px;display:block;margin:auto}
+#snd svg,#re svg{width:20px;height:20px;display:block;margin:auto}
+#re{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 12px);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,18,48,.55);cursor:pointer;z-index:3}
+#tap small{display:block;font-size:14px;color:var(--dim);margin-top:6px}
+#hint{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:15px;color:var(--ink);background:rgba(8,14,40,.66);padding:6px 16px;border-radius:99px;pointer-events:none;transition:opacity 1s}
+.ss{position:fixed;left:0;top:0;width:150px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,246,226,0),rgba(255,246,226,.7) 75%,#fff);box-shadow:0 0 6px rgba(255,236,190,.8);transform-origin:right center;pointer-events:none;opacity:0}
 #dock{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;align-items:center;gap:12px}
 .gifts{display:flex;gap:14px;align-items:flex-end}
 .gift{width:96px;border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:5px;font-size:16px;text-shadow:0 1px 8px #050a20;transition:transform .25s}
@@ -75,10 +78,6 @@ label{display:block;font-size:17px;margin-bottom:6px}
 @media (max-height:640px){.top{top:14px}#wish h1{font-size:46px}#wish p{font-size:16px;margin-top:2px}.gift svg{width:54px;height:52px}.gift{width:80px;font-size:15px}.by{display:none}}
 @media (prefers-reduced-motion:reduce){#tap{animation:none}dialog[open]{animation:none}}
 </style>
-<meta name="referrer" content="no-referrer-when-downgrade">
-<meta property="og:site_name" content="正賦文理短期補習班">
-<meta property="og:locale" content="zh_TW">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "有人為你準備了一份聖誕驚喜", "item": "https://wade-chuang.github.io/jenfoo/xmas/"}]}</script>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -89,8 +88,10 @@ label{display:block;font-size:17px;margin-bottom:6px}
   <div id="wish" class="lay hide" aria-live="polite"><h1>聖誕快樂</h1><p>宜蘭的冬天不下雪，<br>所以為你下一場光。</p></div>
 </div>
 <button id="star" aria-label="點一下星星，打開聖誕驚喜"></button>
-<div id="tap">點一下星星</div>
+<div id="tap">點一下星星<small>打開聲音，效果更好 🔊</small></div>
 <button id="snd" aria-label="關掉音樂" aria-pressed="true" hidden></button>
+<button id="re" aria-label="再看一次" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+<div id="hint" hidden>點夜空放煙火　左右滑動轉樹</div>
 
 <div id="dock" class="lay hide">
   <div class="gifts" id="gifts">
@@ -105,7 +106,7 @@ label{display:block;font-size:17px;margin-bottom:6px}
 <dialog id="d1" aria-label="一句祝福"><p id="quote"></p><p class="sig" id="sig"></p><div class="row"><button class="b" id="again">再抽一句</button><button class="b pri" data-x>收下</button></div></dialog>
 <dialog id="d2" aria-label="樹的祕密"><h2>這棵樹，是一條線繞出來的</h2><p>星星一邊轉圈、一邊往上飛，而且越高、圈越小，就成了一棵樹。</p><label for="turn">拉拉看，讓它繞 <b id="tn">7</b> 圈</label><input id="turn" type="range" min="1" max="20" step="1" value="7"><div class="row"><button class="b pri" data-x>好了</button></div></dialog>
 <dialog id="d3" aria-label="猜一猜"><h2>樹上有幾顆球？</h2><p>最上層掛 1 顆，第二層 2 顆，第三層 3 顆……一直到第十層 10 顆。全部幾顆？</p><div class="row" id="opts"><button class="b" data-n="45">45</button><button class="b" data-n="55">55</button><button class="b" data-n="100">100</button></div><p id="ans" aria-live="polite" style="margin-top:14px"></p><div class="row"><button class="b" data-x>關上</button></div></dialog>
-<dialog id="d4" aria-label="換我送給別人"><h2>換你送出這場光</h2><div class="two"><div><label for="nm">你的名字</label><input id="nm" type="text" maxlength="12" autocomplete="off" placeholder="小明"></div><div><label for="tw">送給誰（可不填）</label><input id="tw" type="text" maxlength="8" autocomplete="off" placeholder="小美"></div></div><label for="sy">想說的話（可不填，藏在紅色禮物裡）</label><input id="sy" type="text" maxlength="40" autocomplete="off" placeholder="謝謝你這一年的照顧"><div class="row"><button class="b line" id="ln">用 LINE 傳送</button><button class="b" id="cp">複製連結</button></div><p id="msg" aria-live="polite"></p><div class="row"><button class="b" id="pv">先看看效果</button><button class="b" data-x>關上</button></div></dialog>
+<dialog id="d4" aria-label="換我送給別人"><h2>換你送出這場光</h2><div class="two"><div><label for="nm">你的名字</label><input id="nm" type="text" maxlength="12" autocomplete="off" placeholder="小明"></div><div><label for="tw">送給誰（可不填）</label><input id="tw" type="text" maxlength="8" autocomplete="off" placeholder="小美"></div></div><label for="sy">想說的話（可不填，藏在紅色禮物裡）</label><input id="sy" type="text" maxlength="40" autocomplete="off" placeholder="謝謝你這一年的照顧"><div class="row"><button class="b line" id="ln">用 LINE 傳送</button><button class="b" id="cp">複製連結</button><button class="b" id="sh" hidden>其他 App</button></div><p id="msg" aria-live="polite"></p><div class="row"><button class="b" id="pv">先看看效果</button><button class="b" data-x>關上</button></div></dialog>
 
 <script>
 'use strict';
@@ -124,15 +125,16 @@ addEventListener('hashchange',()=>location.reload());
 let sd=20261225;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
 
 /* ── 版面：樹的位置 ── */
-let W=0,H=0,DPR=1,G={};
+let W=0,H=0,DPR=1,DCAP=2,G={};
 function layout(){
-  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,DCAP);
   const top=Math.max(H*.2,$('.top').offsetTop+$('#wish').offsetHeight+46),base=H-Math.max(H<=640?200:235,H*.27);      // 樹尖上方留給字、樹腳下方留給禮物
   const th=Math.min(base-top,W*1.12,620);
   G={base:base,th:th,cx:W/2,hor:base-th*.16,star0:base-th*.30};
   for(const c of [$('#bg'),$('#gl')]){c.width=W*DPR;c.height=H*DPR}
   const s=$('#star');s.style.left=G.cx+'px';s.style.top=G.star0+'px';$('#tap').style.top=(G.star0+66)+'px';
   drawBg();bgNew=true;letters();
+  const hn=$('#hint');if(!hn.hidden)hn.style.bottom=($('#dock').offsetHeight+10)+'px';
 }
 
 /* ── 背景：宜蘭冬夜，海平面上的龜山島，近處是放了水的田 ── */
@@ -258,8 +260,11 @@ function letters(){
   gl.bindBuffer(gl.ARRAY_BUFFER,LB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);
 }
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;let last=0,born=0;
+let fN=0,fS=0;
 function frame(now){
-  requestAnimationFrame(frame);if(!document.hidden)render(now/1000);
+  requestAnimationFrame(frame);if(document.hidden){fN=0;return}
+  const t=now/1000;if(DCAP>1&&last&&t-born>1.5){fS+=t-last;if(++fN===90){if(fS/fN>1/38&&DPR>1){DCAP=1;layout()}fN=0;fS=0}}
+  render(t);
 }
 function render(t){
   if(!born)born=t;const dt=Math.min(.05,t-last);last=t;
@@ -299,8 +304,23 @@ document.addEventListener('visibilitychange',()=>{if(AC&&on)document.hidden?AC.s
 /* ── 流程 ── */
 const ev=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
 $('#star').onclick=()=>{if(state!=='wait')return;state='fly';t0=performance.now()/1000;$('#star').hidden=true;$('#tap').hidden=true;$('#intro').classList.add('hide');music();ev('xmas_open',{own:from===DEFAULT?0:1});if(!gl){state='done';reveal()}};
-function reveal(){const d=RM?0:1;$('#wish').classList.remove('hide');$('#wish p').style.cssText='opacity:0;transition:opacity 1.4s';setTimeout(()=>$('#wish p').style.opacity=1,d*(to?6600:2600));setTimeout(()=>$('#dock').classList.remove('hide'),d*(to?7800:3800))}
-const QS=['願你這一年走過的路，都有人記得你的努力。','願你想念的人，今晚也剛好想起你。','累了就休息一下，光會等你。','願你明年的煩惱像除法，越分越小；快樂像乘法，越乘越大。','謝謝你，讓這一年有了很多好日子。','願你有想去的地方，也有隨時能回的家。','不必每天都很亮，偶爾閃一下就很美。','願新的一年，你在意的事都有好答案。'];
+let RT=[],hinted=false,shoot=null;
+function reveal(){const d=RM?0:1;$('#wish').classList.remove('hide');$('#wish p').style.cssText='opacity:0;transition:opacity 1.4s';
+  RT=[setTimeout(()=>$('#wish p').style.opacity=1,d*(to?6600:2600)),
+      setTimeout(()=>{$('#dock').classList.remove('hide');$('#re').hidden=false;if(!hinted){const h=$('#hint');h.style.bottom=($('#dock').offsetHeight+10)+'px';h.style.opacity=1;h.hidden=false;RT.push(setTimeout(hideHint,9000))}},d*(to?7800:3800)),
+      setTimeout(meteor,d*(to?9000:5000))]}
+function hideHint(){hinted=true;$('#hint').style.opacity=0}
+/* 流星：偶爾從天空劃過 */
+function meteor(){if(RM||state!=='done')return;clearTimeout(shoot);
+  if(!document.hidden){const e=document.createElement('div');e.className='ss';document.body.insertBefore(e,$('.top'));
+    const sx=W*(.15+Math.random()*.85),sy=G.hor*(.08+Math.random()*.35),L=Math.min(W,H)*(.35+Math.random()*.25),an=Math.PI*(.72+Math.random()*.1),dx=Math.cos(an)*L,dy=Math.sin(an)*L,a=an*180/Math.PI;
+    const at=(x,y)=>'translate('+(x-150)+'px,'+(y-1)+'px) rotate('+a+'deg)';
+    e.animate([{transform:at(sx,sy),opacity:0},{opacity:1,offset:.25},{transform:at(sx+dx,sy+dy),opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.3,.1,.6,1)'}).onfinish=()=>e.remove()}
+  shoot=setTimeout(meteor,5000+Math.random()*7000)}
+/* 再看一次：從星星開始重畫 */
+$('#re').onclick=()=>{if(state!=='done')return;RT.forEach(clearTimeout);clearTimeout(shoot);hideHint();state='fly';t0=performance.now()/1000;lit=0;tX=-1;tBurst=-1;rain=0;born=0;
+  $('#wish').classList.add('hide');$('#dock').classList.add('hide');$('#re').hidden=true;document.querySelectorAll('.gift').forEach(b=>b.classList.remove('op'));ev('xmas_replay')};
+const QS=['願你這一年走過的路，都有人記得你的努力。','願你想念的人，今晚也剛好想起你。','累了就休息一下，光會等你。','願你明年的煩惱像除法，越分越小；快樂像乘法，越乘越大。','謝謝你，讓這一年有了很多好日子。','願你有想去的地方，也有隨時能回的家。','不必每天都很亮，偶爾閃一下就很美。','願新的一年，你在意的事都有好答案。','願你遇到的難題，都剛好有人陪你一起解。','你比自己以為的，還要好很多。','願你明年的每一個「不會」，都變成「原來如此」。','今晚的光，是特地為你點的。'];
 let qi=Math.floor(Math.random()*QS.length);
 const draw=()=>{qi=(qi+1+Math.floor(Math.random()*(QS.length-1)))%QS.length;$('#quote').textContent=QS[qi]};
 $('#again').onclick=draw;
@@ -312,19 +332,20 @@ $('#opts').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;documen
 /* 送給別人 */
 const hash=()=>{const n=clean($('#nm').value),t=clean($('#tw').value,8),m=clean($('#sy').value,40);return n?pack([n,t,m]):''},link=()=>hash()?HOME+'#'+hash():'';
 const need=()=>{if(link())return true;$('#msg').textContent='先填上你的名字，對方才知道是誰送的。';$('#nm').focus();return false};
-const txt=()=>(clean($('#tw').value,8)?clean($('#tw').value,8)+'，':'')+'我為你準備了一份聖誕驚喜 🎄\n點一下星星 ✨\n'+link();
+const txt=()=>(clean($('#tw').value,8)?clean($('#tw').value,8)+'，':'')+'我為你準備了一份聖誕驚喜 🎄\n打開聲音，點一下星星 ✨\n'+link();
 $('#send').onclick=()=>{$('#msg').textContent='';$('#d4').showModal()};
 $('#ln').onclick=()=>{if(!need())return;ev('xmas_share',{by:'line'});location.href='https://line.me/R/share?text='+encodeURIComponent(txt())};
 $('#cp').onclick=async()=>{if(!need())return;ev('xmas_share',{by:'copy'});try{await navigator.clipboard.writeText(txt())}catch(e){const a=document.createElement('textarea');a.value=txt();$('#d4').append(a);a.select();document.execCommand('copy');a.remove()}$('#msg').textContent='複製好了，貼給想祝福的人吧。'};
+if(navigator.share)$('#sh').hidden=false;
+$('#sh').onclick=async()=>{if(!need())return;ev('xmas_share',{by:'share'});try{await navigator.share({text:txt()})}catch(e){}};
 $('#pv').onclick=()=>{if(need())location.hash=hash()};
 /* 拖曳轉樹 */
 let px=null,dn=null,pn=0;const PEN=[72,74,76,79,81,84,86,88];cv.addEventListener('pointerdown',e=>{px=e.clientX;dn=[e.clientX,e.clientY]});
-cv.addEventListener('pointerup',e=>{if(state!=='done'||!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;if(!RM){BU=[(e.clientX-G.cx)/G.th,(G.base-e.clientY)/G.th,.34];tBurst=performance.now()/1000}if(AC&&on){note(PEN[pn=(pn+1+(Math.random()*3|0))%PEN.length],AC.currentTime+.01,.16,1.8)}});addEventListener('pointermove',e=>{if(px==null)return;spin=(e.clientX-px)*.0035;px=e.clientX});addEventListener('pointerup',()=>{px=null});addEventListener('pointercancel',()=>{px=null});
+cv.addEventListener('pointerup',e=>{if(state!=='done'||!dn)return;if(!hinted)hideHint();if(Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>10)return;if(!RM){BU=[(e.clientX-G.cx)/G.th,(G.base-e.clientY)/G.th,.34];tBurst=performance.now()/1000}if(AC&&on){note(PEN[pn=(pn+1+(Math.random()*3|0))%PEN.length],AC.currentTime+.01,.16,1.8)}});addEventListener('pointermove',e=>{if(px==null)return;spin=(e.clientX-px)*.0035;px=e.clientX});addEventListener('pointerup',()=>{px=null});addEventListener('pointercancel',()=>{px=null});
 
 if(!gl)document.documentElement.classList.add('nogl');
 layout();addEventListener('resize',layout);if(document.fonts)document.fonts.load('40px Iansui','聖誕快樂'+to+from).then(layout,()=>{});
 if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});mk();letters();requestAnimationFrame(frame)}
 </script>
-<script src="../assets/season.js?v=f7d13a92" defer></script>
 </body>
 </html>
