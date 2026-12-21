@@ -249,8 +249,12 @@ def fix(path):
             html = html[:m.start()] + m.group(1) + img + m.group(3) + html[m.end():]
             added.append("og:image（換成專屬圖）")
 
-    # 改過標題或說明之後，分享預覽的 og 也要跟著換，否則 LINE 上還是舊的
-    for prop, want in (("og:title", title), ("og:description", desc)):
+    # 改過標題或說明之後，分享預覽的 og 也要跟著換，否則 LINE 上還是舊的。
+    # 例外：頁面自己寫了 <!--og-keep-->（分享文字故意和標題不一樣，
+    # 像 xmas/ 轉傳頁的預覽要帶表情符號、要比 SEO 標題熱鬧）就不要動它。
+    # 2026-12-21：這支工具原本會無條件覆寫，把別人寫好的預覽文字吃掉。
+    for prop, want in (() if "<!--og-keep-->" in html else
+                       (("og:title", title), ("og:description", desc))):
         if not want:
             continue
         pat = r'(<meta\s+property="%s"\s+content=")(.*?)(")' % prop

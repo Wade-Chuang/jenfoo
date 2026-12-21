@@ -9,13 +9,14 @@
 <link rel="icon" href="../img/logo.png">
 <meta name="theme-color" content="#0a1230">
 <meta property="og:type" content="website">
-<meta property="og:title" content="有人為你準備了一份聖誕驚喜 🎄">
+<!--og-keep--><meta property="og:title" content="有人為你準備了一份聖誕驚喜 🎄">
 <meta property="og:description" content="宜蘭的冬天不下雪，所以為你下一場光。點一下星星 ✨">
 <meta property="og:image" content="https://wade-chuang.github.io/jenfoo/xmas/og.jpg">
 <meta property="og:url" content="https://wade-chuang.github.io/jenfoo/xmas/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap"></noscript>
 <script>
 /* 流量統計：只在正式網站算，而且網址去掉 # 後面，名字和祝福不會送出去 */
 if(location.hostname==='wade-chuang.github.io'){window.dataLayer=[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-NSNBQNLSDN',{page_location:location.origin+location.pathname});const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-NSNBQNLSDN';document.head.append(g);const c=document.createElement('script');c.src='../total.js';document.head.append(c)}
@@ -78,6 +79,10 @@ label{display:block;font-size:17px;margin-bottom:6px}
 @media (max-height:640px){.top{top:14px}#wish h1{font-size:46px}#wish p{font-size:16px;margin-top:2px}.gift svg{width:54px;height:52px}.gift{width:80px;font-size:15px}.by{display:none}}
 @media (prefers-reduced-motion:reduce){#tap{animation:none}dialog[open]{animation:none}}
 </style>
+<meta name="referrer" content="no-referrer-when-downgrade">
+<meta property="og:site_name" content="正賦文理短期補習班">
+<meta property="og:locale" content="zh_TW">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首頁", "item": "https://wade-chuang.github.io/jenfoo/"}, {"@type": "ListItem", "position": 2, "name": "有人為你準備了一份聖誕驚喜", "item": "https://wade-chuang.github.io/jenfoo/xmas/"}]}</script>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
@@ -347,5 +352,6 @@ if(!gl)document.documentElement.classList.add('nogl');
 layout();addEventListener('resize',layout);if(document.fonts)document.fonts.load('40px Iansui','聖誕快樂'+to+from).then(layout,()=>{});
 if(gl){cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});mk();letters();requestAnimationFrame(frame)}
 </script>
+<script src="../assets/season.js?v=f7d13a92" defer></script>
 </body>
 </html>
