@@ -25,6 +25,7 @@ ITEMS = [
     ("cards", "段考重點圖卡", "cards/", "考前只看這 12 格"),
     ("videos", "影片專區", "videos/", "段考複習、一分鐘觀念"),
     ("jhplanet", "國中探險星球", "jh-planet/", "轉星球登島：數學・自然・社會 192 個地點"),   # 地點數要跟 國中探險星球/build.py 算出來的一致（12/02 加自然下學期四冊後是 192，這裡一直停在 170）
+    ("games", "放鬆專區", "games/", "三款免費網頁遊戲，功課寫完再來"),
     ("science", "國中自然", "science/", "影片＋講義 PDF"),
     ("social", "國中社會", "social/", "18 冊重點漫畫＋講義"),
     ("apcs", "APCS 程式設計", "apcs/", "12 單元 36 支影片＋講義"),
@@ -52,6 +53,7 @@ NEXT = {
     "jhplanet": ("practice", "想一次刷整冊數學？"),
     "science": ("social", "國中社會也整理好了"),
     "social": ("science", "國中自然也整理好了"),
+    "games": ("practice", "玩夠了？回來練一題"),
     "learn": (None, None),
 }
 
@@ -59,6 +61,7 @@ NEXT = {
 # 首頁（磚牆）和學習中心（完整清單）本來就把所有資源列完了，不放這一塊，
 # 不然同一頁會講兩次——莊老師最不喜歡這個。
 PAGES = {
+    "games/index.html": ("games", "../"),
     "classes/index.html": ("classes", "../"),
     "teacher/index.html": ("teacher", "../"),
     "news/index.html": ("news", "../"),

@@ -1,0 +1,85 @@
+'use strict';
+// 弱點題：打怪途中 3～6 秒能心算完的短題。怪物是什麼單元，就出什麼單元。每個函式回傳 [題目, 答案, 常見錯誤, 訂正]
+const QUICK=(()=>{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[R(0,a.length-1)],sg=n=>n<0?`−${-n}`:`${n}`,pm=n=>n<0?`−${-n}`:`+${n}`;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a),fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d==1?sg(n):`${sg(n)}/${d}`},SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',up=n=>[...String(n)].map(c=>c=='-'?'⁻':SUP[c]).join('');
+const T3=[[3,4,5],[6,8,10],[5,12,13]];
+const B={
+el:{
+ calc:[()=>{const a=R(3,9),b=R(3,9);return[`${a}×${b}`,a*b,[a*b+a,a*b-b,a*b+10]]},
+  ()=>{const a=R(15,69),b=R(6,29);return[`${a}+${b}`,a+b,[a+b+10,a+b-10,a+b+1]]},
+  ()=>{const b=R(6,29),a=b+R(8,50);return[`${a}−${b}`,a-b,[a-b+10,a-b-2,a-b+2]]},
+  ()=>{const a=R(3,9),b=R(3,9);return[`${a*b}÷${a}`,b,[b+1,b-1,b+2]]},
+  ()=>{const a=R(2,9);return[`25×${a*4}`,a*100,[a*100+25,a*100-25,a*100+50]]},
+  ()=>{const a=R(2,9),b=R(2,9);return[`0.${a}×${b*10}`,a*b,[a*b*10,a*b+1,a*b-1]]}],
+ geo:[()=>{const a=R(3,12);return[`正方形邊長 ${a}，周長`,4*a,[a*a==4*a?4*a+2:a*a,2*a,4*a+4]]},
+  ()=>{const a=R(3,9),b=R(3,9);return[`長 ${a+2}、寬 ${b}，面積`,(a+2)*b,[2*(a+2+b),(a+2)*b+b,(a+2)*b-2]]},
+  ()=>{const a=R(4,8)*10,b=R(3,8)*10;return[`三角形 ${a}°、${b}°，第三角`,180-a-b,[190-a-b,170-a-b,a+b]]},
+  ()=>{const r=R(3,15);return[`半徑 ${r}，直徑`,2*r,[r,2*r+2,3*r]]}],
+ alg:[()=>{const a=R(3,19),b=R(3,19);return[`□+${a}=${a+b}`,b,[2*a+b,b+1,b-1]]},
+  ()=>{const a=R(3,9),b=R(3,9);return[`□×${a}=${a*b}`,b,[b+1,b-1,b+2]]},
+  ()=>{const a=R(3,15),b=R(3,15);return[`${a+b}−□=${a}`,b,[2*a+b,b+1,b+2]]}],
+ prob:[()=>{const n=R(2,9)*10,p=P([10,20,50]);return[`${n} 的 ${p}%`,n*p/100,[n*p/100+2,n*p/100*2,n-p==n*p/100?n:Math.abs(n-p)]]},
+  ()=>{const a=R(2,5),b=a+R(1,3),k=R(2,5);return[`${a}：${b}＝${a*k}：□`,b*k,[b+a*k-a,b*k+1,b*k-1]]},
+  ()=>{const b=P([3,4,5,6]),k=R(2,9);return[`${b*k} 的 1/${b}`,k,[k+1,b*k-b,k+2]]}],
+ func:[()=>{const a=R(1,9),d=R(2,9);return[`${a}、${a+d}、${a+2*d}、？`,a+3*d,[a+3*d+1,a+4*d,a+3*d-1]]},
+  ()=>{const a=R(1,5);return[`${a}、${2*a}、${4*a}、？`,8*a,[6*a,8*a+1,8*a-1]]},
+  ()=>{const a=R(30,60),d=R(2,8);return[`${a}、${a-d}、${a-2*d}、？`,a-3*d,[a-3*d+1,a-4*d,a-2*d-1]]}],
+ stat:[()=>{const m=R(5,20),d=R(1,4);return[`${m-d}、${m}、${m+d} 平均`,m,[m+1,m-1,3*m]]},
+  ()=>{const m=R(6,20),d=R(1,5);return[`${m-d} 和 ${m+d} 平均`,m,[2*m,m+1,m-1]]}]},
+jh:{
+ calc:[()=>{const a=R(3,15),b=R(3,15)+(0);return[`−${a}+${b}`,b-a,[-(a+b),a+b,b==a?1:a-b]]},
+  ()=>{const a=R(2,9),b=R(2,9);return[`(−${a})×${b}`,-a*b,[a*b,-a*b-a,b-a]]},
+  ()=>{const a=R(2,9),b=R(2,9);return[`(−${a})×(−${b})`,a*b,[-a*b,-a-b,a*b+a]]},
+  ()=>{const a=R(2,12);return[`(−${a})²`,a*a,[-a*a,-2*a,a*a+a]]},
+  ()=>{const a=R(3,15);return[`√${a*a}`,a,[a+1,a-1,a*a]]},
+  ()=>{const a=R(2,7);return[`2${up(a)}`,2**a,[2*a==2**a?2**a+2:2*a,2**(a+1),2**a-1]]},
+  ()=>{const a=R(3,12),b=R(3,12);return[`${a}−(−${b})`,a+b,[a-b,-a-b,a+b+1]]},
+  ()=>{const a=R(5,15),b=R(1,a-1);return[`|−${a}|−${b}`,a-b,[-a-b,a+b,a-b+1]]},
+  ()=>{const b=P([2,3,5]),m=R(3,8),n=R(1,m-1);return[`${b}${up(m)}÷${b}${up(n)}＝${b}ˣ，x=？`,m-n,[m+n,m-n+1,m*n==m-n?m*n+1:m*n]]}],
+ geo:[()=>{const[a,b,c]=P(T3);return[`直角三角形兩股 ${a}、${b}，斜邊`,c,[a+b,c+1,c-1]]},
+  ()=>{const a=R(3,14)*5;return[`${a}° 的餘角`,90-a,[180-a,100-a,90-a+5]]},
+  ()=>{const a=R(6,30)*5;return[`${a}° 的補角`,180-a,[Math.abs(90-a),190-a,180-a+5]]},
+  ()=>{const a=R(5,15)*5;return[`等腰頂角 ${2*a}°，底角`,90-a,[180-2*a,90-a+5,a==45?50:a]]},
+  ()=>{const a=R(2,5);return[`邊長比 1：${a}，面積比 1：？`,a*a,[a*a==2*a?a*a+1:2*a,a,a*a*a]]}],
+ alg:[()=>{const x=R(-9,9)||4,a=R(2,9);return[`x+${a}=${sg(x+a)}`,x,[x+2*a,-x,x+1]]},
+  ()=>{const x=R(-9,9)||4,a=R(2,6);return[`${a}x=${sg(a*x)}`,x,[-x,x+1,a*x-a==x?x-1:a*x-a]]},
+  ()=>{const x=R(2,9),a=R(2,5),b=R(1,9);return[`${a}x+${b}=${a*x+b}`,x,[x+1,x-1,x+b]]},
+  ()=>{const x=R(2,9),a=R(2,5);return[`x÷${a}=${x}`,a*x,[x,a*x+a,x+a==a*x?a*x+1:x+a]]}],
+ prob:[()=>{const r=R(1,5),w=R(1,5);return[`${r} 紅 ${w} 白，抽到紅球機率`,fr(r,r+w),[fr(r,w),fr(w,r+w),fr(1,r+w),fr(r+1,r+w)]]},
+  ()=>{const k=R(2,5);return[`擲骰子，點數小於 ${k} 的機率`,fr(k-1,6),[fr(k,6),fr(7-k,6),fr(6-k,6),'1/6']]},
+  ()=>[`擲硬幣，出現正面的機率`,'1/2',['1','1/4','1/3']]],
+ func:[()=>{const a=R(2,5),b=R(-6,6)||3,x=R(1,5);return[`y=${a}x${pm(b)}，x=${x}，y=？`,a*x+b,[a*x-b,a*x,a+x+b]]},
+  ()=>{const a=R(2,6),x=R(2,6);return[`y=−${a}x，x=${x}，y=？`,-a*x,[a*x,-a-x,-a*x-a]]},
+  ()=>{const a=R(1,4),x=-R(1,4);return[`y=${a==1?'':a}x²，x=${sg(x)}，y=？`,a*x*x,[-a*x*x,2*a*x,a*x*x+a]]}],
+ stat:[()=>{const m=R(5,20),a=R(1,4),b=R(1,6),v=[m,m+b,m-a].sort(()=>Math.random()-.5);return[`${v.join('、')} 的中位數`,m,[m+b,m-a,m+1]]},
+  ()=>{const m=R(4,20),d=R(1,5);return[`${m+d}、${m-d}、${m} 的平均`,m,[m+1,m-1,3*m]]},
+  ()=>{const m=R(3,9),a=m+R(1,5),b=m-R(1,2);return[`${m}、${a}、${m}、${b} 的眾數`,m,[a,b,m+1]]}]},
+sh:{
+ calc:[()=>{const b=P([2,3,5]),k=R(1,b==2?6:3);return[`log${{2:'₂',3:'₃',5:'₅'}[b]}${b**k}`,k,[k+1,b,b**k,k+2]]},
+  ()=>{const k=R(2,6);return[`log ${10**k}`,k,[k+1,k-1,10*k]]},
+  ()=>{const a=P([4,9,16,25,36,49,64]);return[`${a} 的 1/2 次方`,Math.sqrt(a),[a/2,-Math.sqrt(a),Math.sqrt(a)+1]]},
+  ()=>{const a=R(2,9);return[`${a}⁻¹`,`1/${a}`,[`−${a}`,`−1/${a}`,'1']]},
+  ()=>{const n=R(2,9);return[`i${up(n)}`,['1','i','−1','−i'][n%4],['1','i','−1','−i'].sort(()=>Math.random()-.5)]}],
+ geo:[()=>{const[f,a,v]=P([['sin',30,'1/2'],['cos',60,'1/2'],['sin',45,'√2/2'],['cos',30,'√3/2'],['tan',45,'1'],['sin',90,'1'],['cos',180,'−1'],['sin',150,'1/2'],['cos',120,'−1/2']]);return[`${f} ${a}°`,v,['1/2','√3/2','√2/2','1','−1','0'].sort(()=>Math.random()-.5)]},
+  ()=>{const[a,b,c]=P(T3);return[`向量 (${a}, ${b}) 的長度`,c,[a+b,c+1,c-1]]},
+  ()=>{const a=R(1,4),b=R(1,4),c=R(1,4),d=-R(1,4);return[`(${a}, ${b})·(${c}, ${sg(d)})`,a*c+b*d,[a*c-b*d,a*d+b*c,a*c+b*d+1]]},
+  ()=>{const m=R(-4,4)||2,x=R(1,3),y=R(0,5);return[`過 (0, ${y})、(${x}, ${sg(y+m*x)}) 的斜率`,m,[-m,m+1,m*x==m?m-1:m*x]]}],
+ alg:[()=>{const b=P([2,3,5]),k=R(2,b==2?6:3);return[`${b}ˣ=${b**k}，x=？`,k,[k+1,k-1,b**(k-1)]]},
+  ()=>{const a=R(1,4),c=R(-5,5)||1;return[`x²${pm(c)} 除以 x−${a} 的餘式`,a*a+c,[a*a-c,a+c,c]]},
+  ()=>{const a=R(3,9),r=R(1,4);return[`|x−${a}|≦${r}，x 最大是`,a+r,[a-r,a,a+r+1]]}],
+ prob:[()=>{const n=R(4,8);return[`C(${n}, 2)`,n*(n-1)/2,[n*(n-1),2*n==n*(n-1)/2?2*n+1:2*n,n*(n+1)/2]]},
+  ()=>{const n=R(3,5);return[`${n}!`,[6,24,120][n-3],[n*n,[6,24,120][n-3]/2,[6,24,120][n-3]*2]]},
+  ()=>{const n=R(4,7);return[`${n} 人選 2 人排成一列`,n*(n-1),[n*(n-1)/2,2*n,n*n]]},
+  ()=>{const n=R(2,4);return[`擲 ${n} 枚硬幣，全是正面的機率`,`1/${2**n}`,[`1/${2*n==2**n?2*n+2:2*n}`,'1/2',`1/${2**n+1}`]]}],
+ func:[()=>{const a=R(1,6),x=R(-3,4)||2;return[`f(x)=x²−${a}，f(${sg(x)})=？`,x*x-a,[x*x+a,-x*x-a,2*x-a==x*x-a?x*x-a+1:2*x-a]]},
+  ()=>{const h=R(1,6),k=R(-6,6)||2;return[`y=(x−${h})²${pm(k)} 的最小值`,k,[-k,h,h+k]]},
+  ()=>{const a=R(2,9);return[`y=${a} sin x 的最大值`,a,['1',-a,2*a]]}],
+ stat:[()=>{const s=R(2,9),a=R(2,20);return[`標準差 ${s}，每個數都加 ${a}，標準差變`,s,[s+a,s*a,s+1]]},
+  ()=>{const s=R(2,9),a=R(2,4);return[`標準差 ${s}，每個數都乘 ${a}，標準差變`,s*a,[s,s+a==s*a?s*a+1:s+a,s*a*a]]},
+  ()=>{const m=R(5,8)*10,s=R(3,8),k=P([1,2,-1]);return[`平均 ${m}、標準差 ${s}，${m+k*s} 分標準化`,k,[-k,k*s,k+1||3]]}]}};
+const seen=[];
+const build=(lv,cat,i)=>{let r;for(let k=0;k<10;k++){const L=B[lv][cat];r=L[i==null?R(0,L.length-1):i]();if(!seen.includes(r[0]))break}seen.push(r[0]);if(seen.length>14)seen.shift();
+ const f=v=>typeof v=='number'?sg(v):v,a=f(r[1]),o=[a];for(const v of r[2]){const t=f(v);if(o.length<3&&!o.includes(t))o.push(t)}for(let k=1;o.length<3;k++){const t=typeof r[1]=='number'?f(r[1]+k):fr(k,k+3);if(!o.includes(t))o.push(t)}
+ for(let i=2;i>0;i--){const j=R(0,i);[o[i],o[j]]=[o[j],o[i]]}return{q:r[0],a,o}};
+return{B,build,make:(lv,cat='calc')=>build(lv,cat)}})();
