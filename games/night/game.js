@@ -296,10 +296,11 @@ const cv = $('cv');
 const ctx = cv.getContext('2d', { alpha: false });
 let Wd = 0, Hd = 0, DPR = 1, SCALE = 1, VW = 0, VH = 0, SAFE_T = 0, SAFE_B = 0;
 let quality = 2; // 2 高, 1 中, 0 低（自動）
+let lowRes = false; // 最低畫質還是慢：再降解析度
 let scaleKey = '';
 function resize() {
   Wd = innerWidth; Hd = innerHeight;
-  const maxDpr = [1, 1.5, 2][quality];
+  const maxDpr = lowRes ? .75 : [1, 1.5, 2][quality];
   DPR = Math.min(window.devicePixelRatio || 1, maxDpr);
   cv.width = Math.round(Wd * DPR); cv.height = Math.round(Hd * DPR);
   cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
@@ -577,8 +578,19 @@ function buildBackground() {
     g.strokeStyle = `rgba(${randi(60, 110)},${randi(120, 170)},${randi(70, 100)},.7)`; g.lineWidth = 1;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + rand(-2, 2), y - rand(3, 6)); g.stroke();
   }
-  bgPattern = ctx.createPattern(c, 'repeat');
-  if (bgPattern.setTransform) bgPattern.setTransform(new DOMMatrix([1 / S, 0, 0, 1 / S, 0, 0]));
+  bgPattern = { im: c, T: TILE };
+}
+/* 地板：先照目前縮放烤成一塊磚，之後每格只要貼 2~6 次（每格重算整片圖樣在省電模式的筆電上非常慢） */
+let gTile = null, gKey = null, gK = 0;
+function drawGround(g, k, ox, oy) {
+  const st = bgPattern.T * k, n = Math.ceil(st) + 1;
+  if (gKey !== bgPattern || gK !== k) {
+    gKey = bgPattern; gK = k; gTile = mk(n, n); const c = gTile.getContext('2d'); c.imageSmoothingQuality = 'high';
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) c.drawImage(bgPattern.im, i * st, j * st, st, st);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = Math.floor(-ox / st); ox + i * st < cv.width; i++) for (let j = Math.floor(-oy / st); oy + j * st < cv.height; j++) g.drawImage(gTile, Math.round(ox + i * st), Math.round(oy + j * st));
+  g.setTransform(k, 0, 0, k, ox, oy);
 }
 
 /* ---------- 場景裝飾：石燈籠、土地公小廟、竹叢 ---------- */
@@ -769,7 +781,7 @@ function ensureStage(id) {
 }
 function buildStageArt(S) {
   const im = IMG[S.ground] || IMG.ground;
-  if (im && !GROUND_PAT[S.id]) { const T = 640, pat = ctx.createPattern(im, 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix([T / im.width, 0, 0, T / im.height, 0, 0])); GROUND_PAT[S.id] = pat; }
+  if (im && !GROUND_PAT[S.id]) GROUND_PAT[S.id] = { im, T: 640 };
   const bi = IMG[S.boss.img]; if (bi && !BOSS_SPR[S.id]) BOSS_SPR[S.id] = spriteFromImg(bi, ENEMY_H.boss);
   S.props.forEach(p => { if (IMG['prop_' + p] && !PROP_SPR[p]) PROP_SPR[p] = Object.assign(spriteFromImg(IMG['prop_' + p], PROP_H[p]), { id: p }); });
 }
@@ -1666,7 +1678,7 @@ function render(dt) {
   g.setTransform(k, 0, 0, k, ox, oy);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   const l = cx - VW / 2 - 60, r = cx + VW / 2 + 60, tp = cy - VH / 2 - 60, bt = cy + VH / 2 + 60;
-  g.fillStyle = bgPattern; g.fillRect(l, tp, r - l, bt - tp);
+  drawGround(g, k, ox, oy);
   // 裝飾
   const CH = 420;
   for (let gx = Math.floor(l / CH); gx <= Math.floor(r / CH); gx++) for (let gy = Math.floor(tp / CH); gy <= Math.floor(bt / CH); gy++) {
@@ -1688,8 +1700,7 @@ function render(dt) {
   }
   // ---- 螢幕空間 ----
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  drawFog(g, t);
-  drawVignette(g);
+  drawOverlay(g, t);
   if (G) {
     if (G.hurtFlash > 0) { g.fillStyle = `rgba(200,20,20,${G.hurtFlash * .28})`; g.fillRect(0, 0, Wd, Hd); }
     drawHUD(g); drawTutorial(g); drawBanner(g); drawCard(g); drawClear(g); drawUltFx(g);
@@ -1837,6 +1848,17 @@ let fogSpr = null, vigC = null, vigKey = '';
 function buildFog() {
   fogSpr = mk(256, 256); const g = fogSpr.getContext('2d');
   g.fillStyle = radial(g, 128, 128, 0, 128, [[0, 'rgba(190,220,215,.16)'], [.6, 'rgba(170,205,200,.07)'], [1, 'rgba(160,200,200,0)']]); g.fillRect(0, 0, 256, 256);
+}
+/* 霧＋暗角：兩者都很模糊，先在小圖上合成（每 4 格更新一次），再放大貼一次，外觀相同 */
+let ovC = null, ovKey = '', ovN = 0;
+function drawOverlay(g, t) {
+  const key = Wd + 'x' + Hd + 'q' + (quality > 0);
+  if (ovKey !== key) { ovKey = key; ovC = mk(Math.ceil(Wd / 5), Math.ceil(Hd / 5)); ovN = 0; }
+  if (ovN === 0 || (quality > 0 && ovN % 4 === 0)) {
+    const o = ovC.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, ovC.width, ovC.height);
+    o.setTransform(ovC.width / Wd, 0, 0, ovC.height / Hd, 0, 0); drawFog(o, t); drawVignette(o);
+  }
+  ovN++; g.drawImage(ovC, 0, 0, Wd, Hd);
 }
 function drawFog(g, t) {
   if (quality === 0) return;
@@ -2344,8 +2366,8 @@ function perfMon(dt) {
   if (fpsAcc >= .5) {
     fpsShow = Math.round(fpsN / fpsAcc);
     if (G && G.state === 'play') {
-      if (fpsShow < 45) slowTime += fpsAcc; else slowTime = Math.max(0, slowTime - fpsAcc);
-      if (slowTime > 2.5 && quality > 0) { quality--; slowTime = 0; resize(); console.info('[效能] 自動降畫質 →', quality); }
+      if (fpsShow < 45) slowTime += fpsAcc * (fpsShow < 25 ? 2 : 1); else slowTime = Math.max(0, slowTime - fpsAcc);
+      if (slowTime > 2 && (quality > 0 || (!lowRes && fpsShow < 35))) { if (quality > 0) quality--; else lowRes = true; slowTime = 0; resize(); console.info('[效能] 自動降畫質 →', quality); }
     }
     fpsAcc = 0; fpsN = 0;
   }
@@ -2358,11 +2380,11 @@ let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000; last = now;
   syncUltBtn();
-  if (dt > .05) dt = .05; if (dt < 0) dt = 0;
-  perfMon(dt);
+  if (dt < 0) dt = 0; if (dt < .5) perfMon(dt); // 用真實時間算，慢的機器才會馬上降畫質
+  if (dt > .15) dt = .15; const sub = Math.ceil(dt / .05) || 1; // 掉格時拆成小步補算，遊戲時間不會變慢
   if (G && G.state === 'play') {
     if (G.hitstop > 0) G.hitstop -= dt;
-    else { const n = G.timeScale || 1; for (let i = 0; i < n && G.state === 'play'; i++) update(dt); }
+    else { const n = G.timeScale || 1; for (let i = 0; i < n * sub && G.state === 'play'; i++) update(dt / sub); }
   }
   render(dt);
   requestAnimationFrame(frame);
