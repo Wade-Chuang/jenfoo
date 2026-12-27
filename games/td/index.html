@@ -284,6 +284,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  #ctl{gap:5px 4px!important}#next{order:5;flex:1;width:auto!important;min-width:0;height:44px!important}#next small{display:block!important;margin:0!important}#skills{gap:4px}#skills button{width:42px!important;height:42px!important}#game #thr{width:100%;order:-1}#game #thr button{flex-direction:row;height:34px}#game #thr img{height:24px;width:24px}
  #cb b{font-size:34px}#mg{height:44px}#homeBtns{gap:6px;padding:2px 12px 4px}#homeBtns .big{min-height:46px;padding:4px;font-size:18px}#homeBtns nav .sub{min-height:36px;font-size:14px}#pw{font-size:12px;padding:0 14px}.foot{display:none}.sc{max-height:58vh}}
 @media(min-width:1100px) and (min-height:481px){#game.mq #qz{order:0}#ctl{padding-bottom:2px}}
+#bPa{width:auto;min-width:52px;padding:0 9px;font-size:16px;white-space:nowrap;background:linear-gradient(#ff8a7a,#d32f3b 55%,#97142a);color:#fff}
+.pz{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:16px}.pz .out{background:linear-gradient(#ff8a7a,#d32f3b 55%,#97142a);border-color:#ffd0c4;color:#fff;font-weight:900}.pz .out:nth-child(3){grid-column:1/-1}#mPz~#mC{width:100%}.box .kp{margin:14px 0 0;font-size:15px}
+@media(max-width:375px){#hud{gap:5px}#hud .w{font-size:13px}#hud span:not(.w){font-size:15px}}
+#tX{position:absolute;left:14px;top:14px;z-index:1}
 </style>
 </head>
 <body>
@@ -300,7 +304,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  <div id="lv"></div><div id="stages"></div>
 </section>
 <section id="game" class="view" hidden>
- <div id="hud"><span><svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="正賦血量"><path d="M12 21C3 14 2 10 2 7.5A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10 2.500C22 10 21 14 12 21z" fill="#ff4d5e" stroke="#fff6e6" stroke-width="1.500"/></svg><i id="hL" style="font-style:normal"></i></span><span><img src="assets/coin.webp" alt="金幣"><i id="hG" style="font-style:normal"></i></span><span class="w" id="hW"></span><button class="ic" id="bSp" aria-label="遊戲速度">1×</button><button class="ic" id="bPa" aria-label="暫停">Ⅱ</button></div>
+ <div id="hud"><span><svg viewBox="0 0 24 24" width="26" height="26" role="img" aria-label="正賦血量"><path d="M12 21C3 14 2 10 2 7.5A5.3 5.3 0 0 1 12 5a5.3 5.3 0 0 1 10 2.500C22 10 21 14 12 21z" fill="#ff4d5e" stroke="#fff6e6" stroke-width="1.500"/></svg><i id="hL" style="font-style:normal"></i></span><span><img src="assets/coin.webp" alt="金幣"><i id="hG" style="font-style:normal"></i></span><span class="w" id="hW"></span><button class="ic" id="bSp" aria-label="遊戲速度">1×</button><button class="ic" id="bPa" aria-label="暫停或離開遊戲">離開</button></div>
  <div id="board"><canvas id="c"></canvas>
   <div id="pv" hidden></div><div id="say" hidden></div>
   <div id="intro" hidden></div>
@@ -315,6 +319,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <script src="quiz.js?v=3"></script>
 <script src="quick.js?v=2"></script>
 <script src="story.js?v=5"></script>
-<script src="game.js?v=9c185ccb"></script>
+<script src="game.js?v=eb0f7c94"></script>
 </body>
 </html>

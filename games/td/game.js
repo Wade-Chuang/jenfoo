@@ -300,7 +300,7 @@ const cdK=g=>Math.max(.4,1-.08*g.tr.cd-.15*g.pk.cd),bag=g=>120+g.wave*15;
 function perk(g,k){g.pk[k]++;if(k=='gold')g.gold+=bag(g);if(k=='life')g.life=Math.min(g.max,g.life+25)}
 function draw3(g){const has=k=>g.tw.some(t=>t.k==k),pool=Object.keys(PERK).filter(k=>k=='life'?g.life<g.max:k=='f'?has('fox'):k=='w'?has('drop'):k=='bolt'?has('bunny'):k=='cd'?g.pk.cd<3:true);return pool.map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(q=>q[1])}
 function offer(g,list=draw3(g),again=true){if(g.sim)return perk(g,list[0]);g.pause=true;
- modal(`<h3>選一個強化</h3><p>這一局都有效</p><div class="perks">${list.map(k=>`<button data-k="${k}"><img src="assets/${PERK[k][2]}.webp" alt=""><span><b>${PERK[k][0]}${g.pk[k]?`　已有 ${g.pk[k]}`:''}</b>${k=='gold'?`馬上拿 ${bag(g)} 金幣`:PERK[k][1]}</span></button>`).join('')}</div>${again&&sv.lv!='off'?'<button class="sub" id="mA">答對一題，重抽一次</button>':''}`);
+ modal(`<h3>選一個強化</h3><p>這一局都有效</p><div class="perks">${list.map(k=>`<button data-k="${k}"><img src="assets/${PERK[k][2]}.webp" alt=""><span><b>${PERK[k][0]}${g.pk[k]?`　已有 ${g.pk[k]}`:''}</b>${k=='gold'?`馬上拿 ${bag(g)} 金幣`:PERK[k][1]}</span></button>`).join('')}</div>${again&&sv.lv!='off'?'<button class="sub" id="mA">答對一題，重抽一次</button>':''}<div class="row"><button class="sub lv0" id="mQ">離開遊戲</button></div>`);btn('mQ',quit);
  $('modal').querySelectorAll('.perks button').forEach(b=>b.onclick=()=>{perk(g,b.dataset.k);snap(g,0);close();g.pause=false;sfx('sfx_lv',.6);say(g,PERK[b.dataset.k][0]+'！',1.5);bar()});
  if($('mA'))btn('mA',()=>ask(g,{h:'重抽挑戰',sub:'答對就換一組新的強化',done(r){if(r)good(g);offer(g,r?undefined:list,false)}}))}
 
@@ -528,7 +528,15 @@ function range(x,y,r,col,now=0){const q=cx.createRadialGradient(x,y,r*.3,x,y,r);
 function label(s,x,y,z,col){cx.font=`900 ${z}px "Noto Sans TC","Microsoft JhengHei"`;cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=z*.22;cx.lineJoin='round';cx.strokeStyle='#26123c';cx.strokeText(s,x,y);if(col.length==7){const q=cx.createLinearGradient(0,y-z*.5,0,y+z*.45);q.addColorStop(0,'#fff');q.addColorStop(.75,col);cx.fillStyle=q}else cx.fillStyle=col;cx.fillText(s,x,y)}
 
 /* ---------- 介面 ---------- */
-const show=id=>['home','map','game'].forEach(v=>$(v).hidden=v!=id);
+const show=id=>{['home','map','game'].forEach(v=>$(v).hidden=v!=id);trap(id!='home')};
+/* 手機的返回鍵：在遊戲裡先回上一層，不會整個網頁關掉 */
+let popMe=false;function trap(on){try{const h=history.state&&history.state.td;if(on&&!h)history.pushState({td:1},'');else if(!on&&h){popMe=true;history.back()}}catch(e){}}
+addEventListener('popstate',()=>{if(popMe){popMe=false;if($('home').hidden)trap(true);return}
+ const g=G,T=$('tale'),M=!$('modal').hidden,hit=id=>{const b=$(id);if(b)b.click();return!!b};
+ if(!T.hidden)hit('tX')||hit('tK');else if(g&&!g.over){if(!g.pause)pauseMenu();else if(M)$('mPz')?hit('mC'):hit('mQ')}else if(g)hit('mM');else if(M)close();else home();
+ if($('home').hidden||!T.hidden)trap(true)});
+/* 離開這一關：打過的波數先存好 */
+function quit(){if(G)snap(G);close();home()}
 function modal(h){$('modal').innerHTML=`<div class="box">${h}</div>`;$('modal').hidden=false;return $('modal')}
 const close=()=>{$('modal').hidden=true;$('modal').innerHTML=''};
 const btn=(id,f)=>$(id).onclick=()=>{sfx('sfx_tap',.5);f()};
@@ -564,9 +572,9 @@ const ART=new Set('p_boy_sad p_boy_wow p_boy_go p_boy_joy p_girl_sad p_girl_wow 
 /* 手機直式：鏡頭從哪裡移到哪裡（左 0～右 100） */
 const PAN={cg_open1:[8,66],cg_open2:[5,80],cg_zhuang:[10,54],cg_yilan:[95,34],cg_gold:[15,50],cg_end:[100,52]};
 const faceOf=(w,S)=>{if(w=='boss')return[S.boss.n,S.boss.k];const[k,m]=w.split(':'),[nm,im]=WHO[k]||['',''],p=`p_${k}_${m||'go'}`;return[nm,ART.has(p)?p:im]};
-function tale(si,lines,done){let n=0,ty=0,busy=false,cur='',cg='';const T=$('tale'),S=STAGES[si],bg0=`url(assets/bg_${S.img||S.bg}.webp)`,end=()=>{clearInterval(ty);T.hidden=true;T.innerHTML='';done()};
+function tale(si,lines,done,out){let n=0,ty=0,busy=false,cur='',cg='';const T=$('tale'),S=STAGES[si],bg0=`url(assets/bg_${S.img||S.bg}.webp)`,end=()=>{clearInterval(ty);T.hidden=true;T.innerHTML='';done()};
  for(const[w]of lines){const k=w.startsWith('cg:')?'cg_'+w.slice(3):faceOf(w,S)[1];if(k&&(!k.startsWith('cg_')||ART.has(k)))new Image().src=`assets/${k}.webp`}
- T.hidden=false;T.innerHTML=`<div class="tc"></div><button class="sub" id="tK">跳過</button><div class="tf"></div><div class="tb"><b></b><p></p><button class="big" id="tN"></button></div>`;
+ trap(true);T.hidden=false;T.innerHTML=`<div class="tc"></div>${out?'<button class="sub" id="tX">離開</button>':''}<button class="sub" id="tK">跳過</button><div class="tf"></div><div class="tb"><b></b><p></p><button class="big" id="tN"></button></div>`;
  const C=T.querySelector('.tc'),Fc=T.querySelector('.tf'),B=T.querySelector('.tb'),nm=B.children[0],tx=B.children[1];
  const fin=()=>{clearInterval(ty);busy=false;tx.textContent=lines[n][1]};
  const go=()=>{const[w,t,cut]=lines[n],isC=w.startsWith('cg:'),k=isC?'cg_'+w.slice(3):'';let[name,im]=isC?['','']:faceOf(w,S);
@@ -576,8 +584,8 @@ function tale(si,lines,done){let n=0,ty=0,busy=false,cur='',cg='';const T=$('tal
   else if(im){const e=Fc.firstChild;e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}
   B.classList.toggle('nar',!name);nm.hidden=!name;nm.textContent=name;$('tN').textContent=n<lines.length-1?'繼續':si==19&&done.e?'全劇終':done.e||done.v?'好！':'出發';
   let i=0;busy=true;clearInterval(ty);tx.textContent='';ty=setInterval(()=>{i+=1;tx.textContent=t.slice(0,i);if(i>=t.length)fin()},28)};
- T.onclick=()=>{if(busy)return fin();sfx('sfx_tap',.4);if(++n<lines.length)go();else end()};$('tK').onclick=e=>{e.stopPropagation();end()};$('tN').focus({preventScroll:true});go()}
-function play(i){const q=STORY[i];if(!q||told('a'+i))return start(i);close();music('bgm_home');tale(i,[...(i==0?STORY.open:[]),...q.a],()=>{(sv.tl=sv.tl||{})['a'+i]=1;save();start(i)})}
+ T.onclick=()=>{if(busy)return fin();sfx('sfx_tap',.4);if(++n<lines.length)go();else end()};$('tK').onclick=e=>{e.stopPropagation();end()};if(out)$('tX').onclick=e=>{e.stopPropagation();sfx('sfx_tap',.5);done=out;end()};$('tN').focus({preventScroll:true});go()}
+function play(i){const q=STORY[i];if(!q||told('a'+i))return start(i);close();music('bgm_home');tale(i,[...(i==0?STORY.open:[]),...q.a],()=>{(sv.tl=sv.tl||{})['a'+i]=1;save();start(i)},home)}
 /* 故事書：看過的劇情可以重看 */
 function storyBook(){const row=i=>{const S=STAGES[i],w=sv.stars[i]>0,s=told('a'+i)||w;return`<button data-i="${i}" ${s?'':'disabled'} class="${w?'ok':''}"><img src="assets/${S.boss.k}.webp" alt=""><span><b>${s?S.n:'還沒翻到這一頁'}</b>${w?(i==5?`第六頁：「${STORY[5].n}」`:i==6?`「${STORY[6].n}」`:S.town||i==HS?`「${STORY[i].n}」`:`第${'一二三四五'[i]}頁：「${STORY[i].n}」`):s?'還在尋找中':'？？？'}</span></button>`};
  modal(`<h3>解題之書</h3><p>點一頁，重看那一關的故事</p><h4>第一章　找回六頁</h4><div class="bk">${[0,1,2,3,4,5,6].filter(i=>i<6||open(6)).map(row).join('')}</div><h4>第二章　宜蘭十二頁</h4><div class="bk">${STAGES.map((_,i)=>i).slice(Y0,Y0+YN).map(row).join('')}</div>${open(HS)?`<h4>夾在書裡的一頁</h4><div class="bk">${row(HS)}</div>`:''}<div class="row"><button class="big" id="mC">闔上</button></div>`);$('modal').firstChild.classList.add('wide');btn('mC',close);$('modal').scrollTop=0;
@@ -590,7 +598,7 @@ const unsave=()=>{try{localStorage.removeItem(RUN)}catch(e){}};
 function resume(d){start(d.si);const g=newGame(d.si,d.tr);Object.assign(g,{wave:d.wave,gold:d.gold,life:Math.min(g.max,d.life),kills:d.kills||0,right:d.right||0,helped:d.helped,leak:d.leak,go:1,cool:20,speed:G.speed,po:d.po||0,tut:0});Object.assign(g.pk,d.pk);Object.assign(g.cd,d.cd);
  [g.tot,g.streak,g.top,g.gauge,g.sup]=d.m||[0,0,0,0,0];g.miss=d.ms||[];g.mq=mathOn();
  for(const[k,x,y,l,paid,aim,dealt,au]of d.tw)if(!g.tw.some(t=>t.x==x&&t.y==y))g.tw.push({k,x,y,l,paid,aim,dealt,au,cd:0,G:g});G=g;bgKey='';bar();say(g,`接著玩：${g.S.n}，準備第 ${g.wave+1} 波`,3);if(g.po)offer(g)}
-function askRun(d,no){modal(`<h3>上次還沒打完</h3><p>${STAGES[d.si].n}　守住 ${d.wave} 波了<br>正賦血量 ${d.life}，夥伴 ${d.tw.length} 隻</p><div class="row"><button class="big" id="mC">接著玩</button><button class="sub" id="mN2">選別關</button></div>`);btn('mC',()=>resume(d));btn('mN2',()=>{close();no()})}
+function askRun(d,no){modal(`<h3>上次還沒打完</h3><p>${STAGES[d.si].n}　守住 ${d.wave} 波了<br>正賦血量 ${d.life}，夥伴 ${d.tw.length} 隻</p><div class="row"><button class="big" id="mC">接著玩</button><button class="sub" id="mN2">選別關</button><button class="sub" id="mQ">回首頁</button></div>`);btn('mQ',quit);btn('mC',()=>resume(d));btn('mN2',()=>{close();no()})}
 addEventListener('pagehide',()=>{if(G)snap(G)});
 const back=(g,t)=>Math.round(t.paid*(g.go?.7:1));// 開戰前收回不扣錢
 function bar(){const g=G;if(!g)return;const t=g.pick;
@@ -693,11 +701,12 @@ function finish(g,win){g.over=true;g.win=win;if(g.sim)return;save();unsave();bgm
   <div class="row">${win&&(g.si<6||g.si>=Y0&&g.si<Y0+YN-1)&&open(g.si+1)?`<button class="big" id="mN">${g.si==5?'挑戰熱雪':g.S.town?'前進'+STAGES[g.si+1].town:'下一關'}</button>`:''}${win&&(g.si==5||g.si==6)?`<button class="big" id="mY">第二章：前進宜蘭</button>`:''}<button class="${win&&!DL?'sub':'big'}" id="mR">再玩一次</button><button class="sub pic" id="mP">成績圖</button>${g.newH&&win?'<button class="sub" id="mH">去藍白拖之夜</button>':''}<button class="sub" id="mM">${DL?'回首頁':'選關'}</button></div>`);btn('mP',()=>shareCard(g,st,sc,mvp,res));
   if($('mH'))btn('mH',()=>play(HS));if($('mN'))btn('mN',()=>play(g.si+1));if($('mY'))btn('mY',()=>play(Y0));btn('mR',()=>start(g.si));btn('mM',()=>{close();DL?home():map()})};
   if(win&&q&&!g.guest&&!told('b'+g.si)){const f=()=>{(sv.tl=sv.tl||{})['b'+g.si]=1;save();res()};f.e=1;tale(g.si,q.b,f)}else res()},win?1300:500)}
-function pauseMenu(){const g=G;if(!g||g.over||g.pause)return;g.pause=true;modal(`<h3>暫停</h3><p>${g.S.n}　第 ${Math.max(1,g.wave)}${g.S.end?'':'/'+g.S.waves} 波</p><div class="row"><button class="big" id="mC">繼續</button><button class="sub" id="mS">聲音：${sv.mute?'關':'開'}</button><button class="sub" id="mR">重玩</button><button class="sub" id="mM">選關</button></div>`);
- btn('mC',()=>{close();g.pause=false});btn('mS',()=>{mute();$('mS').textContent='聲音：'+(sv.mute?'關':'開')});btn('mR',()=>{unsave();start(g.si)});btn('mM',()=>{snap(g);close();g.S.daily?home():map()})}
+function pauseMenu(){const g=G;if(!g||g.over||g.pause)return;g.pause=true;snap(g);const d=saved(),k=d&&d.si==g.si;
+ modal(`<h3 id="mPz">暫停</h3><p>${g.S.n}　第 ${Math.max(1,g.wave)}${g.S.end?'':'/'+g.S.waves} 波</p><button class="big" id="mC">繼續守城</button><div class="pz"><button class="sub" id="mR">重玩這關</button><button class="sub" id="mS">聲音：${sv.mute?'關':'開'}</button>${g.S.daily?'':'<button class="sub" id="mM">選別關</button>'}<button class="sub out" id="mQ">離開遊戲</button></div><p class="kp">${k?`已經守住的 ${d.wave} 波存好了，下次可以接著玩`:'還沒守住一波，離開後這關要從頭開始'}</p>`);
+ btn('mC',()=>{close();g.pause=false});btn('mS',()=>{mute();$('mS').textContent='聲音：'+(sv.mute?'關':'開')});btn('mR',()=>{unsave();start(g.si)});btn('mQ',quit);if($('mM'))btn('mM',()=>{snap(g);close();map()})}
 function mute(){sv.mute=!sv.mute;save();if(bgm)sv.mute?bgm.pause():bgm.play().catch(()=>{});$('bSnd').textContent=sv.mute?'聲音關':'聲音開'}
 /* 第一次玩：先選題目程度，之後在選關畫面可以改 */
-function pickLv(go){if(sv.lvp||sv.stars.length){go();return}modal(`<img class="qf" src="assets/npc_owl.webp" alt=""><h3>你要打哪一種題目？</h3><p>打怪時會出短短的數學題，答對就劈閃電。<br>選關畫面隨時可以改。</p><div class="perks lvs">${[['el','國小','四則、分數、周長面積、找規律'],['jh','國中','正負數、方程式、根號、機率'],['sh','高中','對數、三角、向量、排列組合']].map(([k,n,d])=>`<button data-k="${k}"><span><b>${n}</b>${d}</span></button>`).join('')}</div>`);$('modal').querySelectorAll('.lvs button').forEach(b=>b.onclick=()=>{sv.lv=b.dataset.k;sv.lvp=1;save();sfx('sfx_ok',.5);close();go()})}
+function pickLv(go){if(sv.lvp||sv.stars.length){go();return}modal(`<img class="qf" src="assets/npc_owl.webp" alt=""><h3>你要打哪一種題目？</h3><p>打怪時會出短短的數學題，答對就劈閃電。<br>選關畫面隨時可以改。</p><div class="perks lvs">${[['el','國小','四則、分數、周長面積、找規律'],['jh','國中','正負數、方程式、根號、機率'],['sh','高中','對數、三角、向量、排列組合']].map(([k,n,d])=>`<button data-k="${k}"><span><b>${n}</b>${d}</span></button>`).join('')}</div><div class="row"><button class="sub lv0" id="mQ">先不玩，回首頁</button></div>`);btn('mQ',quit);$('modal').querySelectorAll('.lvs button').forEach(b=>b.onclick=()=>{sv.lv=b.dataset.k;sv.lvp=1;save();sfx('sfx_ok',.5);close();go()})}
 btn('bStart',()=>pickLv(()=>{const d=saved();d?askRun(d,map):sv.stars.length||sv.tu?map():play(0)}));btn('bTr',training);btn('bBack',home);btn('bSnd',mute);btn('bPa',pauseMenu);btn('bSp',()=>{if(G){sv.sp=G.speed=G.speed==1?2:G.speed==2?3:1;save();hud(true)}});
 $('next').onclick=()=>{if(G&&!G.pause)callWave(G,true)};
 btn('bHow',()=>{modal(`<h3>怎麼玩</h3><ul class="how">${TK().map(k=>[k,TOWERS[k]]).map(([k,T])=>`<li><img src="assets/${k}1.webp" alt=""><span><b>${T.n}</b>：${T.d}</span></li>`).join('')}<li><img src="assets/tr_girl_go.webp" alt=""><span>點夥伴再點格子（或直接拖過去）。<b>兩隻一樣的拖在一起就會合成</b>，合到第四階會變成莊老！夥伴也可以拖到別的空格。</span></li><li><img src="assets/th_slipper.webp" alt=""><span><b>粉筆、板擦、藍白拖可以親手丟</b>：點道具再點怪物，或直接拖過去。粉筆打暈一隻、板擦讓一群變慢、藍白拖整群打退。</span></li><li><img src="assets/zhuang.webp" alt=""><span><b>怪物頭上會有題目</b>：在下面按對答案，閃電就劈牠。連對越多越痛，集滿 8 格放大招「全部訂正」！電腦可以按 Q、W、E 作答，R 放大招。</span></li><li><img src="assets/hat_crown.webp" alt=""><span>有些關卡和夥伴<b>藏起來了</b>，選關畫面的「？？？」有提示。</span></li><li><img src="assets/npc_owl.webp" alt=""><span>每幾波可以三選一拿強化。過關的星星，到選關畫面換永久強化。怪物衝進正賦會扣血，血量歸零就輸。</span></li></ul><div class="row"><button class="big" id="mT">帶我玩一次</button><button class="sub" id="mC">知道了</button></div>`);btn('mC',close);btn('mT',()=>start(0,true))});btn('bBk',storyBook);btn('bDy',()=>pickLv(dailyGo));btn('bMs',()=>drill());
