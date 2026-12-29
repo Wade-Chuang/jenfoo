@@ -196,6 +196,13 @@ dialog{background:radial-gradient(130% 60% at 50% 0,#fffdf4,#fdf0d2 70%,#f6e2b6)
 .pe{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}.pe img{height:190px}.pe h1{margin:0;font-size:46px;color:#ffe25e;font-weight:900}.pe .dots{gap:9px;margin:8px 0}.pe .dots i{width:26px;height:26px}.pe .go{max-width:420px}.pe p{margin:4px 0;font-size:17px;font-weight:700}
 .un:has(button){grid-template-columns:8.6em 1fr 2.8em auto}.un button{min-height:36px;padding:0 11px;border-radius:11px;border:2px solid #650f04;background:linear-gradient(#ff9d78,#d63a20);color:#fff;font:inherit;font-weight:900}
 @media(max-height:430px){.drill .qr{margin:2px 0 8px}.drill .qr .figb{flex-basis:150px}#pH{margin-top:4px;min-height:36px}.drill{padding-top:8px}.pe{flex-flow:row wrap}.pe img{height:90px}.pe h1{font-size:34px}.pe p,.pe .dots{flex:0 0 100%;justify-content:center;margin:2px 0}.pe .go{flex:1;margin:4px}}
+html,body,#panel,dialog{overscroll-behavior:none}
+.go.sure{background:linear-gradient(#ff9d78,#c92c15)!important;color:#fff!important;border-color:#650f04!important}
+.set[open]>summary em{font-size:0}.set[open]>summary em::after{content:'收起';font-size:15px}
+#tName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover) and (pointer:fine){#qbox .opts{counter-reset:k}#qbox .opts button{position:relative;counter-increment:k}#qbox .opts button::before{content:counter(k);position:absolute;left:9px;top:50%;translate:0 -50%;width:22px;height:22px;line-height:22px;border-radius:7px;background:#6a431522;font-size:13px;font-weight:900}#fire{position:relative}#fire>small::after{content:'　空白鍵'}}
+.menu summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;text-decoration:underline;list-style:none}.menu summary::-webkit-details-marker{display:none}
+@media(max-width:720px) and (min-height:560px){.menu{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:4px;box-sizing:border-box}.menu .ttl{text-align:center;font-size:40px}.menu .go{min-height:62px;flex:none}}
 </style>
 </head>
 <body>
@@ -1186,7 +1193,7 @@ function draw(now){
   terrain(z);
   for(const [i,sx,sy,up] of vis)if(up&&T[i].o>=0){const c=COL[T[i].o],q=r*1.02/.49;hexP(X,sx,sy+r*.34,r*1.01);X.fillStyle=c.d;X.fill();X.drawImage(tileArt(c),sx-q/2,sy-q/2,q,q)}
   for(const [i,sx,sy] of vis){const q=(now-(hitT[i]||-1e9))/160;if(q<1){hexP(X,sx,sy,r);X.fillStyle=`rgba(255,255,255,${.7*(1-q)})`;X.fill()}}
-  if(!G.boss){const p=.45+.4*Math.sin(now/240);X.beginPath();for(const [i,sx,sy] of vis)if(G.canHit(ME,i)&&T[i].sh<=G.t){for(let k=0;k<6;k++)X[k?'lineTo':'moveTo'](sx+r*.76*CORN[k][0],sy+r*.76*CORN[k][1]);X.closePath()}X.lineWidth=Math.max(1.6,r*.09);X.strokeStyle=`rgba(255,255,255,${p})`;X.setLineDash([r*.28,r*.22]);X.stroke();X.setLineDash([])}
+  if(!G.boss){const p=.45+.4*Math.sin(now/240);X.beginPath();for(const [i,sx,sy] of vis)if(G.canHit(ME,i)&&T[i].sh<=G.t){for(let k=0;k<6;k++)X[k?'lineTo':'moveTo'](sx+r*.76*CORN[k][0],sy+r*.76*CORN[k][1]);X.closePath()}if(tut&&tut.k===2){X.fillStyle=`rgba(255,214,50,${.42+p*.45})`;X.fill()}X.lineWidth=Math.max(1.6,r*(tut&&tut.k===2?.16:.09));X.strokeStyle=`rgba(255,255,255,${p})`;X.setLineDash([r*.28,r*.22]);X.stroke();X.setLineDash([])}
   // 晚上：整片染成藍紫色，學校亮燈
   if(nightA>.01){X.globalCompositeOperation='multiply';X.fillStyle=`rgba(128,128,236,${nightA*.62})`;X.fillRect(-20,-20,W+40,H+40);X.globalCompositeOperation='lighter';X.fillStyle=`rgba(255,96,40,${nightA*(.3+.08*Math.sin(now/400))})`;for(const [i,sx,sy] of vis)if(T[i].o===ME){hexP(X,sx,sy,r);X.fill()}for(const [i,sx,sy] of vis)if(T[i].h>=0){const g=X.createRadialGradient(sx,sy,0,sx,sy,r*2);g.addColorStop(0,`rgba(255,190,80,${nightA*.42})`);g.addColorStop(1,'rgba(255,190,80,0)');X.fillStyle=g;X.fillRect(sx-r*2,sy-r*2,r*4,r*4)}X.globalCompositeOperation='source-over'}
   if(target>=0&&!G.boss){const [sx,sy]=toS(...CX[target]),k=1.02+.06*Math.sin(now/140),mine=T[target].o===ME,c=mine?'#5fdd57':'#ff4a2e';hexP(X,sx,sy,r*k);X.lineWidth=Math.max(6,r*.3);X.strokeStyle=INK;X.stroke();X.lineWidth=Math.max(3.4,r*.18);X.strokeStyle='#fff';X.stroke();hexP(X,sx,sy,r*k*.9);X.lineWidth=Math.max(2,r*.09);X.strokeStyle=c;X.stroke();}
@@ -1206,6 +1213,8 @@ function draw(now){
   for(const [i,sx,sy] of vis){const t=T[i];if(t.h<0)continue;if(t.h!==ME)label(z>40?SC[t.h]:short(SC[t.h]),sx,sy+r*1,fs,'#fff',{out:COL[t.h].k});if(t.o!==t.h&&z>19)label(t.o===ME?'我們佔領':short(SC[t.o])+'佔領',sx+r*.5,sy-r*1.75,fs*.86,t.o===ME?INK:'#fff',{bg:t.o===ME?'#ffe14a':COL[t.o].k})}
   if(z>25)for(const [i,sx,sy] of vis)if(T[i].s>=0)label(MAP.spots[T[i].s].n,sx,sy+r*.74,fs*.82,'#fff7dc');
   if(P.rg&&!G.boss)for(const [i,sx,sy] of vis)if(P.rg[i]){const q=.06*Math.sin(now/200);hexP(X,sx,sy,r*(.9+q));X.lineWidth=Math.max(3,r*.16);X.strokeStyle='#fff';X.stroke();label(`圍地 +${P.rg[i]}`,sx,sy+r*.05,Math.max(12,fs*.9),INK,{bg:'#fff',force:1})}
+  if(goal>=0&&goal!==target&&!G.boss){const [sx,sy]=toS(...CX[goal]),w=Math.max(13,r*.62),y=sy-r*(T[goal].h>=0||T[goal].s>=0?1.5:.3);hexP(X,sx,sy,r*.95);X.lineWidth=Math.max(4,r*.2);X.strokeStyle=INK;X.stroke();X.lineWidth=Math.max(2,r*.1);X.strokeStyle='#ffd23f';X.stroke();
+    X.beginPath();X.moveTo(sx,y);X.lineTo(sx,y-w*1.9);X.lineWidth=w*.34;X.strokeStyle=INK;X.stroke();X.beginPath();X.moveTo(sx,y-w*1.9);X.lineTo(sx+w*1.35,y-w*1.35+Math.sin(now/200)*w*.12);X.lineTo(sx,y-w*.8);X.closePath();X.lineWidth=w*.26;X.stroke();X.fillStyle='#ffd23f';X.fill()}
   if(target>=0&&!G.boss){const [sx,sy]=toS(...CX[target]),c=T[target].o===ME?'#5fdd57':'#ff4a2e';const y=sy-r*(T[target].h>=0||T[target].s>=0?2.1:1.35)-Math.abs(Math.sin(now/210))*r*.4,q=Math.max(11,r*.52);X.beginPath();X.moveTo(sx,y+q);X.lineTo(sx-q*.85,y);X.lineTo(sx-q*.35,y);X.lineTo(sx-q*.35,y-q*.8);X.lineTo(sx+q*.35,y-q*.8);X.lineTo(sx+q*.35,y);X.lineTo(sx+q*.85,y);X.closePath();X.lineWidth=q*.4;X.strokeStyle=INK;X.stroke();X.fillStyle=c;X.fill()}
   if(G.boss){const [sx,sy]=toS(...ISLE),s=Math.max(128,z*7),y=sy-s*.58+Math.sin(now/280)*8;X.fillStyle='#1c164255';X.beginPath();X.ellipse(sx,sy+4,s*.42,s*.1,0,0,7);X.fill();const hk=Math.max(0,1-(now-bossT)/420),wb=Math.sin((now-bossT)/28)*hk*s*.05,sc=1+Math.sin(now/420)*.018-hk*.07;X.save();X.translate(sx+wb,y+s/2);X.rotate(wb/s*.8);X.scale(2-sc,sc);X.drawImage(boss,-s/2,-s,s,s);if(hk>.25){X.globalCompositeOperation='lighter';X.globalAlpha=hk*.7;X.drawImage(boss,-s/2,-s,s,s)}X.restore()}
   else{const [sx,sy]=toS(...ISLE);if(z>13)label('龜山島',sx,sy+z*1.3,fs*.9,'#fff')}
@@ -1238,10 +1247,14 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=cam.tz=Math.max(fit()*.9,Math.min(80,cam.z*Math.exp(-e.deltaY*.0015)));cam.free=performance.now()+7000},{passive:false});
 function tap(x,y){if(!G||G.over)return;if(P.siege||dOn()){needAns();return}let b=-1,d=HR*1.15;CX.forEach((p,i)=>{const k=Math.hypot(p[0]-x,(p[1]-y)/TY);if(k<d){d=k;b=i}});if(b<0)return;
   if(G.boss){toast('先一起打魔王！');return}
-  if(G.T[b].o===ME||G.canHit(ME,b)){target=b;manual=true;if(tut)tut.tap=1;if(G.T[b].o===ME){beep(660,.06);hud()}else shoot()}else toast('太遠了，要先打相鄰的格子')}
-let manual=false;
+  if(G.T[b].o===ME||G.canHit(ME,b)){goal=-1;target=b;manual=true;if(tut)tut.tap=1;if(G.T[b].o===ME){beep(660,.06);hud()}else shoot()}else if(goal===b){goal=-1;toast('取消目標');autoTarget();hud()}else{goal=b;if(tut)tut.tap=1;autoTarget();beep(880,.08);toast(`目標：${gName(b)}，會一路打過去`);hud()}}
+let manual=false,goal=-1;
+const gName=i=>{const t=G.T[i];return t.h>=0?SC[t.h]:t.s>=0?MAP.spots[t.s].n:'這一格'};
+/* 從目標往回算最好走的路：避開校門、景點和有保護罩的格子 */
+function toGoal(){const T=G.T,n=T.length,D=Array(n).fill(1e9),U=Array(n).fill(0),c=i=>1+T[i].hp*.5+(i!==goal&&G.gate(i)?8:0)+(T[i].sh>G.t?6:0);D[goal]=c(goal);if(G.canHit(ME,goal)&&T[goal].sh>G.t)return -1;
+  for(;;){let b=-1;for(let i=0;i<n;i++)if(!U[i]&&D[i]<1e9&&(b<0||D[i]<D[b]))b=i;if(b<0)return -1;if(G.canHit(ME,b)&&T[b].sh<=G.t)return b;U[b]=1;for(const j of T[b].nb)if(!U[j]&&T[j].o!==ME)D[j]=Math.min(D[j],D[b]+c(j))}}
 const easyT=()=>{const l=G.T.map((t,i)=>i).filter(i=>G.canHit(ME,i)&&!G.gate(i)&&G.T[i].o<0);return l.length?l[0]:G.pickTarget(ME,true)};
-function autoTarget(){manual=false;const hm=G.S[ME].home;target=G.T[hm].o!==ME&&G.T[hm].sh<=G.t?hm:tut?easyT():G.pickTarget(ME,true);const p=CX[target];if(p&&performance.now()>cam.free)look((p[0]*2+CX[G.S[ME].home][0])/3,(p[1]*2+CX[G.S[ME].home][1])/3)}
+function autoTarget(){manual=false;const hm=G.S[ME].home;if(goal>=0&&G.T[goal].o===ME)goal=-1;const go=goal>=0?toGoal():-1;target=G.T[hm].o!==ME&&G.T[hm].sh<=G.t?hm:go>=0?go:tut?easyT():G.pickTarget(ME,true);const p=CX[target];if(p&&performance.now()>cam.free)look((p[0]*2+CX[G.S[ME].home][0])/3,(p[1]*2+CX[G.S[ME].home][1])/3)}
 
 /* ================== 答題 ================== */
 const GR=['七上','七下','八上','八下','九上','九下'];let P,Q=null,units=[],lock=false,tut=null;
@@ -1267,7 +1280,7 @@ function pickU(){const g=units[units.length-1].g,w=units.map(u=>{if(Q&&Q.unit.id
   let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++)if((x-=w[i])<0)return units[i];return units[0]}
 const DN=['','基礎','進階','挑戰'],star=d=>'★'.repeat(d);
 const qBody=q=>{const fg=q.local?'':BANK.fig(q.q,q.a,false),long=q.opts.some(o=>o.length>9),q1=q.opts.some(o=>o.length>18);
-  return`<div class="qr"><div class="q ${q.q.length>22?'long':''} ${q.q.length>52?'xl':''}">${BANK.qhtml(q.q)}</div>${fg?`<div class="figb">${fg}</div>`:''}</div><div class="opts" ${q1?'style="grid-template-columns:1fr"':''}>${q.opts.map((o,i)=>`<button data-i="${i}" ${long?'style="font-size:15.5px"':''}>${BANK.mt(o.replace(/, /g,',\u00a0'))}</button>`).join('')}</div>`};
+  return`<div class="qr"><div class="q ${q.q.length>22?'long':''} ${q.q.length>52?'xl':''}">${BANK.qhtml(q.q).replace(/ = ([?？])/g,'\u00a0=\u00a0$1')}</div>${fg?`<div class="figb">${fg}</div>`:''}</div><div class="opts" ${q1?'style="grid-template-columns:1fr"':''}>${q.opts.map((o,i)=>`<button data-i="${i}" ${long?'style="font-size:15.5px"':''}>${BANK.mt(o.replace(/, /g,',\u00a0'))}</button>`).join('')}</div>`};
 /* 基礎題數字不要太大：連解析裡的計算過程都要好算 */
 const bigN=q=>Math.max(0,...(q.q+' '+q.e).replace(/[0-9]+°/g,'').match(/\d+/g)?.map(Number)||[0]);
 function mkQ(u,d){let b=null,bn=1e18;const cap=/mulf|pow/.test(u.id)?1e9:d===1?700:d===2?4000:1e9;for(let i=0;i<14;i++){const q=BANK.makeQ(u,d,i>6),n=bigN(q);if(n<=cap)return q;if(n<bn){b=q;bn=n}}return b}
@@ -1311,7 +1324,7 @@ const gain=n=>{const f=$('fire');f.classList.remove('gain');void f.offsetWidth;f
 /* 夥伴跳出來講一句話 */
 let palT=0;function pal(k,s,force){const n=performance.now();if(!force&&n-palT<4500)return;palT=n;const e=$('pal');e.innerHTML=`<img src="${IMG[k]}" alt=""><p></p>`;e.lastChild.textContent=s;e.className='';void e.offsetWidth;e.className='on'}
 /* ---- 第一次玩：三步驟，時間先暫停 ---- */
-const TUT=[['go','點黃色大按鈕，丟粉筆搶旗！','#fire'],['wow','答對數學題，就能拿到粉筆。','#qbox'],['joy','點地圖上白色虛線的格子，自己選要搶哪裡。','#cv']];
+const TUT=[['go','點黃色大按鈕，丟粉筆搶旗！','#fire'],['wow','答對數學題，就能拿到粉筆。','#qbox'],['joy','點發亮的格子，馬上去搶。點遠一點的，會一路打過去。','#cv']];
 function coach(){const c=$('coach');document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));c.hidden=!tut;$('stage').classList.toggle('tut',!!tut);if(!tut)return;const [k,s,q]=TUT[tut.k];c.innerHTML=`<img src="${IMG[k]}" alt=""><div><small>${tut.k+1}／3</small><p>${s}</p><button id="skip">跳過教學</button></div>`;if(q!=='#cv')document.querySelector(q).classList.add('glow');$('skip').onclick=()=>endTut()}
 function endTut(){tut=null;store.set('yq_seen',1);coach();big('開戰！','全宜蘭的國中都來了');SFX.big()}
 function tutor(){if(tut.shown!==tut.k){tut.shown=tut.k;tut.tap=0;coach()}if(tut.k===0&&P.cap>0||tut.k===1&&P.ok>0){tut.k++;SFX.lv()}else if(tut.k===2&&tut.tap)endTut()}
@@ -1360,7 +1373,7 @@ function hud(){const s=G.S[ME],rk=G.rank().indexOf(s)+1;$('myName').textContent=
   const lf=Math.max(0,Math.ceil((G.end-G.t)/1000));$('dayT').textContent='星期'+WD[G.day+7-G.days]+(G.night?'晚上':'');$('dayBar').style.width=(G.t%G.dayMs)/G.dayMs*100+'%';$('dayS').textContent=`${Math.floor(lf/60)}:${String(lf%60).padStart(2,'0')}`;$('clock').className=(G.night?'n':'')+(G.sprint?' sp':'');if(G.sprint&&!G.over&&lf<=10&&lf>0&&lf!==P.cd){P.cd=lf;beep(lf<=3?1040:780,.09,'square',.06)}$('tgt').hidden=!!G.boss;
   const c=P.combo;$('combo').textContent=c>1?`連對 ${c}`:'';
   if(G.boss){$('tgt').className='';$('tName').textContent='攻擊：段考魔王（龜山島）';$('tHp').style.width=G.boss.hp/G.boss.mx*100+'%'}
-  else if(target>=0){const t=G.T[target],m=t.o===ME;$('tgt').className=m?'own':'';$('tName').textContent=(m?'防守：':G.canBack(ME,target)?'反攻 2 倍：':'攻擊：')+tName(target)+(t.v>1?`　市區 ${t.v} 分`:'');$('tHp').style.width=Math.max(0,t.hp/t.mx*100)+'%'}
+  else if(target>=0){const t=G.T[target],m=t.o===ME;$('tgt').className=m?'own':'';$('tName').textContent=(goal>=0&&!m?`${G.canHit(ME,goal)&&G.T[goal].sh>G.t?`等${gName(goal)}保護罩 ${Math.ceil((G.T[goal].sh-G.t)/1000)} 秒`:`往${gName(goal)}`}｜`:'')+(m?'防守：':G.canBack(ME,target)?'反攻 2 倍：':goal>=0?'':'攻擊：')+tName(target)+(t.v>1&&(goal<0||m)?`　市區 ${t.v} 分`:'');$('tHp').style.width=Math.max(0,t.hp/t.mx*100)+'%'}
   if(!$('skills').children.length)$('skills').innerHTML=SK.map(([n,d],k)=>`<button data-k="${k}" title="${d}"><img src="${ARTU[['i_rain','i_dome','i_horn'][k]]}" alt=""><span>${n}</span></button>`).join('');for(const b of $('skills').children){b.classList.toggle('on',P.en>=need()&&!G.boss);b.style.setProperty('--e',P.en/need())}
   {const a=P.pk?PK[P.pk-1]:0,b=PK[P.pk];$('upb').style.width=b?Math.min(100,(P.ok-a)/(b-a)*100)+'%':'0';P.rg={};if(!G.boss&&!tut)G.T.forEach((t,i)=>{if(G.canHit(ME,i)&&t.sh<=G.t){const n=G.ringOf(ME,i).length;if(n)P.rg[i]=n}})}
   {const f=$('fire'),sg=!!P.siege,bo=!!G.boss,du=dOn();f.classList.toggle('on',P.am>0&&!sg&&!bo&&!du);f.classList.toggle('key',sg||bo||du);f.firstChild.textContent=du?'單挑中！':bo?'答對重擊魔王':sg?'答對就拿下！':P.am>0?(target>=0&&G.T[target].o===ME?'連點補血':'連點搶旗'):'答對拿粉筆';f.lastChild.textContent=du?`先答對 3 題就贏`:bo?'粉筆打不動牠':sg?'靠你這一題':`粉筆 ${P.am} 支${G.night?'・2 倍':''}`}
@@ -1393,6 +1406,7 @@ let hitSet=new Set(),hudT=0,run=false,paused=false;
 function frame(now){requestAnimationFrame(frame);if(!G)return;const dt=Math.min(100,now-lastT||16);lastT=now;
   if(run&&!paused){if(tut)tutor();else{G.step(dt);duelTick()}events();if(P.siege&&(G.T[P.siege.i].o===ME||!G.canHit(ME,P.siege.i))){P.siege=null;toast('這一格的狀況變了，先繼續答題');if(!lock)nextQ()}}
   if(run&&!G.over&&!manual&&!P.siege&&!G.boss&&target>=0&&!G.canHit(ME,target))autoTarget();
+  if(run&&!G.over&&goal>=0&&!manual&&!P.siege&&!G.boss&&target!==goal&&G.T[goal].sh<=G.t&&G.canHit(ME,goal))autoTarget();
   if(run&&manual&&!P.siege&&target>=0&&!G.canHit(ME,target)&&G.T[target].o!==ME)autoTarget();
   const e=1-Math.pow(.004,dt/1000);if(now>cam.free||!run){cam.x+=(cam.tx-cam.x)*e;cam.y+=(cam.ty-cam.y)*e;cam.z+=(cam.tz-cam.z)*e;if(Math.abs(cam.tz-cam.z)<.03)cam.z=cam.tz}
   nightA+=((G.night?1:0)-nightA)*Math.min(1,dt/500);
@@ -1424,14 +1438,14 @@ function duelEnd(w){const d=P.duel;duelOff();if(w===1){P.dw++;const n=G.raid(ME,
 const dlg=$('dlg'),open=(h,close)=>{dlg.innerHTML=h;dlg.dataset.c=close?1:'';dlg.className=h.startsWith('<div class="in pick')?'sheet':'';if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 dlg.addEventListener('cancel',e=>{if(!dlg.dataset.c)e.preventDefault()});dlg.addEventListener('close',()=>{paused=false});
 const pref=Object.assign({town:'羅東鎮',sc:4,g:2,days:3},store.get('yq_pref')||{});
-const LV=[['國一上','七上'],['國一全','七下'],['國二上','八上'],['國二全','八下'],['國三上','九上'],['會考全範圍','九下']];
-const HOW=`<ol class="how"><li><b>答對拿粉筆，連點搶旗</b>：連點大按鈕或地圖上的格子，血打到 0 就插旗。按住也可以。</li><li><b>自己選難度</b>：基礎 8 支、進階 13 支、挑戰 21 支粉筆。連對還會更多。</li><li><b>學校專長</b>：29 校各有一項專長，整場有效。電腦學校也有。</li><li><b>強化</b>：答對 5、12、20、30 題……可以三選一，整場有效。</li><li><b>圍地</b>：把一小塊格子（最多 4 格）整圈圍起來，一次全拿，海邊和山邊也算圍住。校門和景點不能圍。地圖上寫「圍地」的格子，打下來就成功。</li><li><b>最後 30 秒</b>，地盤得分 2 倍。</li><li><b>壓軸題</b>：時間到還有最後一題，不限時間，答對加分，答錯不扣分。</li><li><b>關鍵題</b>：校門要答對「破門題」才能佔領；景點要答對宜蘭生活題才能攻下，全校攻擊永久 +5%。</li><li><b>不要亂猜</b>：連續答錯，看解析的時間會變長，連錯 2 題要先回基礎題；答錯也會斷粉筆，基礎 2 支、進階 4 支、挑戰 8 支。</li><li><b>答錯先訂正</b>：看完解析，馬上再做一題同類型的。訂正成功，保留一半連對。</li><li><b>熟練度</b>：同一單元最近 5 題對 4 題就是「熟練」，之後答對粉筆更多。</li><li><b>段考魔王</b>有護甲，粉筆打不動，只有答對才能重擊。</li><li><b>寶箱</b>：搶到後，下一題粉筆 2 倍。</li><li><b>提示</b>：不會的題目可以看解題方法，再自己算完。這一題粉筆減半。</li><li><b>單挑賽</b>：有學校來單挑時可以不接。先答對 3 題的贏，贏了拿走對方 3 格，輸了被拿走 1 格。</li><li><b>戰功</b>：答對越難的題目越多，升級會解鎖新的旗徽。</li><li><b>答對 4 題</b>：可以用一次粉筆雨、保護罩或喊支援。</li><li><b>晚上</b>攻擊 2 倍。<b>被搶走的格子</b>，20 秒內打回來也是 2 倍。</li><li><b>學校被佔領不會出局</b>，隨時能搶回來。守住別人的學校會一直加分，結束時一間再加 120 分。</li><li><b>名次看總分</b>：守得越久、地盤越多，分數越高。市區一格算 2～3 分。</li></ol>`;
+const LV=[['國一上','七上'],['國一下','七下'],['國二上','八上'],['國二下','八下'],['國三上','九上'],['會考全範圍','九下']];
+const HOW=`<ol class="how"><li><b>答對拿粉筆，連點搶旗</b>：連點大按鈕或地圖上的格子，血打到 0 就插旗。按住也可以。</li><li><b>插目標旗</b>：點地圖上遠一點的學校或景點，粉筆會自動一格一格打過去。再點一次就取消。</li><li><b>自己選難度</b>：基礎 8 支、進階 13 支、挑戰 21 支粉筆。連對還會更多。</li><li><b>學校專長</b>：29 校各有一項專長，整場有效。電腦學校也有。</li><li><b>強化</b>：答對 5、12、20、30 題……可以三選一，整場有效。</li><li><b>圍地</b>：把一小塊格子（最多 4 格）整圈圍起來，一次全拿，海邊和山邊也算圍住。校門和景點不能圍。地圖上寫「圍地」的格子，打下來就成功。</li><li><b>最後 30 秒</b>，地盤得分 2 倍。</li><li><b>壓軸題</b>：時間到還有最後一題，不限時間，答對加分，答錯不扣分。</li><li><b>關鍵題</b>：校門要答對「破門題」才能佔領；景點要答對宜蘭生活題才能攻下，全校攻擊永久 +5%。</li><li><b>不要亂猜</b>：連續答錯，看解析的時間會變長，連錯 2 題要先回基礎題；答錯也會斷粉筆，基礎 2 支、進階 4 支、挑戰 8 支。</li><li><b>答錯先訂正</b>：看完解析，馬上再做一題同類型的。訂正成功，保留一半連對。</li><li><b>熟練度</b>：同一單元最近 5 題對 4 題就是「熟練」，之後答對粉筆更多。</li><li><b>段考魔王</b>有護甲，粉筆打不動，只有答對才能重擊。</li><li><b>寶箱</b>：搶到後，下一題粉筆 2 倍。</li><li><b>提示</b>：不會的題目可以看解題方法，再自己算完。這一題粉筆減半。</li><li><b>單挑賽</b>：有學校來單挑時可以不接。先答對 3 題的贏，贏了拿走對方 3 格，輸了被拿走 1 格。</li><li><b>戰功</b>：答對越難的題目越多，升級會解鎖新的旗徽。</li><li><b>答對 4 題</b>：可以用一次粉筆雨、保護罩或喊支援。</li><li><b>晚上</b>攻擊 2 倍。<b>被搶走的格子</b>，20 秒內打回來也是 2 倍。</li><li><b>學校被佔領不會出局</b>，隨時能搶回來。守住別人的學校會一直加分，結束時一間再加 120 分。</li><li><b>名次看總分</b>：守得越久、地盤越多，分數越高。市區一格算 2～3 分。</li></ol>`;
 const go=h=>{open(h);dlg.querySelector('[data-back]')?.addEventListener('click',()=>run?menu():home())};
 function home(){run=false;tut=null;coach();music('bgm_home');const TW=[...new Set(MAP.schools.map(s=>s.t))],mk=BANK.U.filter(u=>lvOf(u.id)>1).length,lv=rkOf(PR.xp);
   open(`<div class="hero"><canvas id="hc" width="1080" height="520" aria-hidden="true"></canvas><div><h1>宜蘭縣國中<br><b>搶旗戰</b></h1><p>答對數學，幫學校插旗！</p></div><img src="${IMG.lao}" alt=""></div><div class="in">
   <details class="set" ${store.get('yq_pref')?'':'open'}><summary><img id="sumI" alt=""><span id="sum"></span><em>更改</em></summary>
   <h2>你讀哪一間</h2><div class="chips" id="cT">${TW.map(t=>`<button data-v="${t}" aria-pressed="${t===pref.town}">${t}</button>`).join('')}</div><div class="scs" id="cS"></div><div class="scd" id="scd"></div>
-  <h2>數學學到哪裡</h2><div class="chips" id="cG">${LV.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===pref.g}">${l[0]}</button>`).join('')}</div><p class="note">不管選哪個年級，答對一題的力量都一樣。</p>
+  <h2>數學學到哪裡</h2><div class="chips" id="cG">${LV.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===pref.g}">${l[0]}</button>`).join('')}</div><p class="note">以前學過的單元也會出現。不管選哪個，答對一題的力量都一樣。</p>
   <h2>這一場打多久</h2><div class="chips" id="cD">${[[3,'三天（約 4 分鐘）'],[7,'一整週（約 9 分鐘）']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${v===pref.days}">${n}</button>`).join('')}</div></details>
   <div class="me1"><img src="${RKI[lv]}" alt=""><div><b>${RANK[lv][1]}</b><small>${RANK[lv+1]?`戰功 ${PR.xp}／${RANK[lv+1][0]}，下一級「${RANK[lv+1][1]}」`:`戰功 ${PR.xp}，最高等級！`}</small><i><u style="width:${RANK[lv+1]?(PR.xp-RANK[lv][0])/(RANK[lv+1][0]-RANK[lv][0])*100:100}%"></u></i></div></div>
   <p class="note fn">點一個徽章，畫在你的旗子上</p><div class="fl" id="cF" role="group" aria-label="選旗徽">${EN.map((n,i)=>`<button data-v="${i}" ${i>lv?'disabled':''} aria-pressed="${i===PR.flag}" aria-label="${n}${i>lv?`，${RANK[i][1]}解鎖`:''}"><img src="${RKI[i]}" alt="">${i>lv?IC('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'):''}<small>${i>lv?RANK[i][1]:n}</small></button>`).join('')}</div>
@@ -1477,15 +1491,19 @@ function drill(list,back){let i=0,okN=0;const tot=list.length;const show=()=>{if
         else{first=false;SFX.no();MISS=MISS.filter(m=>m.q!==q.q);store.set('yq_miss',MISS);$('dq').querySelectorAll('.opts button').forEach(z=>{if(q.opts[+z.dataset.i]===q.a)z.classList.add('ok')});$('dq').insertAdjacentHTML('beforeend',expQ(q)+'<button class="go b" id="dN">看懂了，再做一題</button>');$('dN').onclick=()=>{q=again(x)||q;draw1()};$('dN').scrollIntoView({block:'nearest'})}})};draw1()};show()}
 /* ---- 暫停選單 ---- */
 function menu(){if(!run||G.over)return;paused=true;stopF();open(`<div class="in menu"><h2 class="ttl">暫停</h2><button class="go" id="mGo">繼續搶旗</button><div class="sw">${[['mus','音樂'],['snd','音效'],['vib','震動']].map(([k,n])=>`<button data-k="${k}" role="switch" aria-checked="${opt[k]}">${n}<i></i></button>`).join('')}</div>${upList()?`<h2>這一場的強化</h2><div class="ups">${upList()}</div>`:''}<button class="go b" id="mRe">這一場重來</button><button class="go b" id="mOut">離開，回首頁</button><details><summary>怎麼玩</summary>${HOW}</details></div>`,1);
-  $('mGo').onclick=()=>dlg.close();$('mRe').onclick=()=>begin();$('mOut').onclick=()=>home();
+  $('mGo').onclick=()=>dlg.close();const sure=(id,t,f)=>{const b=$(id);let k=0;b.onclick=()=>{if(k)return f();k=1;const o=b.textContent;b.textContent=t;b.classList.add('sure');beep(420,.08);setTimeout(()=>{if(b.isConnected){k=0;b.textContent=o;b.classList.remove('sure')}},3500)}};sure('mRe','再點一次，重新開始',()=>begin());sure('mOut','再點一次離開，這場不算',()=>home());
   dlg.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;opt[k]=!opt[k];snd=opt.snd;store.set('yq_opt',opt);b.setAttribute('aria-checked',opt[k]);if(k==='mus')opt.mus?music(bgmN):bgm&&bgm.pause();if(k==='vib')buzz(40);beep(620,.05)}}
 $('bMenu').onclick=menu;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm&&bgm.pause();if(run&&!dlg.open)menu()}else if(bgm&&opt.mus&&AC)bgm.play().catch(()=>{})});
+/* 手機的返回鍵：遊戲中先暫停，其他頁面回上一頁，首頁才真的離開 */
+let held=false;const hold=()=>{if(held)return;try{history.pushState({yq:1},'');held=true}catch(e){}};
+addEventListener('popstate',()=>{held=false;if(!figZ.hidden)figZ.hidden=true;else if(run&&!G.over){if(!dlg.open)menu();else if(dlg.dataset.c)dlg.close()}else{const b=dlg.querySelector('[data-back],#dBk,#pB,#dOk');if(b)b.click();else if(dlg.querySelector('.fd,#fOk,#dq'))0;else if(!dlg.querySelector('#start'))home();else return}if(!dlg.querySelector('#start')||!dlg.open)hold()});
+document.addEventListener('click',()=>{if(!(dlg.open&&dlg.querySelector('#start')))hold()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run&&!dlg.open){e.preventDefault();menu()}});
 /* 戰局代碼：同一個代碼開局相同；個位數單數＝一整週、雙數＝三天 */
 function begin(seed){let code=seed||0;if(!code)code=(100+Math.floor(Math.random()*900))*10+Math.floor(Math.random()*5)*2+(pref.days===3?0:1);else if(code>999)pref.days=code%2?7:3;seed=code;store.set('yq_pref',pref);ME=pref.sc;recolor(ME);units=BANK.U.filter(u=>GR.indexOf(u.g)<=pref.g);
   G=ENGINE.create(MAP,{seed,days:pref.days,dayMs:78000,me:ME,gate:1,tr:TR.map(t=>t[1])});P={am:12,n:0,ok:0,combo:0,best:0,en:0,dmg:0,cap:0,breach:0,keys:0,dbl:0,st:{},siege:null,fix:null,t0:MISS.length?MISS[0].q:''};Object.assign(P,{code,xp:0,tm:0,qT:0,sn:0,snap:[],duel:null,dw:0,calm:0,lvup:0,du:[],up:{},tr:TR[ME][1],pk:0,ring:0,fin:null});{const bd=Math.floor(pref.days/2);for(let d=0;d<pref.days;d+=2)if(d!==bd)P.du.push((d+.32)*78000)}$('duel').hidden=true;P.miss0=new Set(MISS.map(m=>m.q));fx=[];hitSet=new Set();run=true;paused=false;cam.free=0;nightA=0;swN=-1;lock=false;$('big').replaceChildren();$('feed').replaceChildren();$('pal').className='';
-  if(dlg.open)dlg.close();size();allView();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;const g=G;setTimeout(()=>{if(G===g){homeView();if(!P.siege)autoTarget()}},900);target=G.pickTarget(ME,true);nextQ();hud();music('bgm_battle');
+  if(dlg.open)dlg.close();size();allView();cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;const g=G;setTimeout(()=>{if(G===g){homeView();if(!P.siege)autoTarget()}},900);goal=-1;target=G.pickTarget(ME,true);nextQ();hud();music('bgm_battle');
   tut=store.get('yq_seen')?null:{k:0};coach();if(!tut){big(`專長：${TR[ME][0]}`,trU(ME)[2]);if(G.small(ME)>1.05)feed(`人少加成 ×${G.small(ME).toFixed(1)}`,true)}}
 const rows=(l,all)=>l.map((s,i)=>[s,i]).filter(([s,i])=>all||i<5||s.i===ME).map(([s,i])=>`<div class="${s.i===ME?'me':''}"><b>${i+1}</b><span><s style="background:${COL[s.i].f}"></s><img src="${sImg(s.i)}" alt=""><em>${SC[s.i]}${all?`<small>${TR[s.i][0]}</small>`:''}</em></span><span>${G.occ(s.i).length?`佔 ${G.occ(s.i).length} 校　`:''}${s.tiles} 格</span><b>${s.score} 分</b></div>`).join('');
 $('bRank').onclick=()=>{paused=true;open(`<div class="in"><h2 style="margin-top:0">目前排名（模擬戰況）</h2><div class="rk">${rows(G.rank(),true)}</div><button class="go" id="cl">回到戰場</button></div>`,1);dlg.querySelector('.rk .me')?.scrollIntoView({block:'center'});$('cl').onclick=()=>dlg.close()};
