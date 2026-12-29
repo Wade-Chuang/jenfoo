@@ -1299,7 +1299,7 @@ function wrongAt(a,v,pk){if(!v||a===v)return'';const S=x=>x.replace(/[−-]/g,'-
   if(/[≦≧<>]/.test(A)&&fl(A)===fl(V)){const dir=x=>/[≧>]/.test(x);return dir(A)!==dir(V)?'數字對了，不等號的方向反了':'數字對了，差在有沒有包含等於'}
   if(p&&q&&p[1]===q[1]){if(p[0]===-q[0])return'數字對了，差一個正負號';if(pk)return'';const big=Math.min(Math.abs(p[0]),Math.abs(q[0]))>3;if(big&&q[0]===2*p[0])return'剛好是正確答案的 2 倍';if(big&&p[0]===2*q[0])return'剛好是正確答案的一半';if(Math.abs(p[0]-q[0])===1&&Number.isInteger(p[0]))return'很接近，只差 1';return''}
   if(da.length>1&&da.join()===dv.join()&&A.replace(/[+-]/g,'')===V.replace(/[+-]/g,''))return'數字都對，正負號弄錯了';
-  if(da.length>1&&da.join()!==dv.join()&&da.slice().sort().join()===dv.slice().sort().join()&&!/[²³⁴⁵⁶⁷⁸⁹⁰¹]/.test(A+V))return'數字都對，位置放反了';return''}
+  if(da.length>1&&da.join()!==dv.join()&&da.slice().sort().join()===dv.slice().sort().join()&&!/[²³⁴⁵⁶⁷⁸⁹⁰¹]/.test(A+V)){const sg=x=>(x.match(/[+-]?\d+/g)||[]).map(Number).sort((m,n)=>m-n).join();const fr=/^-?\d+\/\d+$/;if(fr.test(A)&&fr.test(V)&&(A[0]==='-')===(V[0]==='-'))return'數字都對，分子和分母放反了';return sg(A)!==sg(V)?(/或|^\(x[+-]\d+\)\(x[+-]\d+\)$/.test(A)?'數字都對，正負號弄錯了':'數字都對，正負號和位置要再看一次'):/或/.test(A)?'':'數字都對，位置放反了'}return''}
 const why=(q,v)=>{const w=wrongAt(q.a,v,/下列|哪一個/.test(q.q));return w?`<p class="why"><b>你選的</b>${w}</p>`:''};
 const bigN=q=>Math.max(0,...(q.q+' '+q.e).replace(/[0-9]+°/g,'').match(/\d+/g)?.map(Number)||[0]);
 function mkQ(u,d){let b=null,bn=1e18;const cap=/mulf|pow/.test(u.id)?1e9:d===1?700:d===2?4000:1e9;for(let i=0;i<14;i++){const q=BANK.makeQ(u,d,i>6),n=bigN(q);if(d>1&&i<13&&/數線上 A/.test(q.q)&&!/[−-]\d/.test(q.q))continue;if(n<=cap)return q;if(n<bn){b=q;bn=n}}return b}
