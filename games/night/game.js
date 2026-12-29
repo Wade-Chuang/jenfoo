@@ -286,6 +286,45 @@ function recordRun(win) { // 結算時把這局的數字加進統計與每日任
   const combo = Math.max(G.bestCombo, G.combo); mx('time', Math.floor(G.t)); mx('combo', combo);
   st.bestCombo = Math.max(st.bestCombo || 0, combo);
 }
+/* ---------- 今晚挑戰：每天一組「關卡＋角色＋規則」，所有人都一樣；永久成長也統一，比的是操作 ---------- */
+const RULES = [
+  { name: '百鬼大遊行', desc: '鬼怪多將近一倍，連斬停不下來', spawn: 1.6, xp: .8 },
+  { name: '快手夜', desc: '所有武器出手快三成', cd: .7, spawn: 1.2 },
+  { name: '必殺夜', desc: '必殺技集氣快三倍', ult: 3, spawn: 1.2 },
+  { name: '疾風夜', desc: '你跑得快，鬼怪也跑得快', speed: 1.3, espd: 1.08, edmg: .85 },
+  { name: '大範圍之夜', desc: '所有攻擊範圍多四成', area: 1.4, spawn: 1.25 },
+  { name: '一碰就倒', desc: '傷害加倍，血量剩一半', dmg: 2, hp: .5 },
+  { name: '頭目集合', desc: '精英怪一直來，福袋撿不完', elite: 18 },
+  { name: '頓悟夜', desc: '升級快一半，武器一下就滿', xp: 1.4, spawn: 1.2, edmg: 1.25 },
+  { name: '全副武裝', desc: '一開場先挑 8 個加持', picks: 8, spawn: 1.4, xp: .75, edmg: 1.25 },
+];
+const FAIR = { might: 1, body: 1, cd: 1, wis: 0, mag: 2, feet: 1, luck: 0, reroll: 2, revive: 0 };
+const NIGHT_LEN = 180;
+const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const dayOf = n => { const d = new Date(n * 864e5); return { m: d.getUTCMonth() + 1, d: d.getUTCDate() }; };
+function nightOf(n) {
+  const S0 = STAGES[(n * 3 + 1) % STAGES.length], char = CHAR_IDS[(n * 2) % CHAR_IDS.length], rule = RULES[(n * 2 + 1) % RULES.length], t = dayOf(n);
+  const S = Object.assign({}, S0, { no: '今晚挑戰', mOff: 1.5, waves: WV.mid, events: S0.events.filter(e => e.t < NIGHT_LEN - 25), boss: Object.assign({}, S0.boss, { hp: 7000, bul: 20, bulSpd: 155, dash: 420, spiral: false }) });
+  return { n, S, char, rule, label: `${t.m}/${t.d}`, target: 0 };
+}
+let SP = null; // 下一局要跑的今晚挑戰；null＝一般關卡
+const todayN = () => dayNum(new Date());
+const nightRec = () => { const n = todayN(); return save.night && save.night.n === n ? save.night : { n, best: 0, plays: 0 }; };
+function scoreNow() {
+  if (!G) return 0;
+  const bossT = Math.max(0, G.t - G.len); // 魔王打得越快分數越高；拖時間不會多拿分
+  const bossPart = G.won ? 3000 + Math.round(Math.max(0, 90 - (G.wonT || bossT))) * 40 + Math.round(clamp(G.p.hp / G.p.maxHp, 0, 1) * 100) * 20 : G.boss ? Math.round(clamp(1 - G.boss.hp / G.boss.maxHp, 0, 1) * 1500) : 0;
+  return G.kills * 10 + Math.floor(Math.min(G.t, G.len)) * 10 + Math.max(G.bestCombo, G.combo) * 5 + bossPart;
+}
+const RANKS = [[0, '見習守夜人'], [4000, '巡夜好手'], [9000, '鬼見愁'], [15000, '夜巡隊長'], [21000, '百鬼剋星'], [26000, '守夜傳說']];
+const rankOf = s => RANKS.filter(r => s >= r[0]).pop()[1];
+const SHOUT = { 50: '好身手！', 100: '百鬼斬！', 200: '勢不可擋！', 300: '鬼見愁！', 500: '夜巡無雙！', 1000: '萬鬼退散！' };
+const TIPS = {
+  wisp: '鬼火很脆但很快，繞圈跑，讓攻擊自己掃過去。', paper: '紙紮人走得慢，別往人堆裡鑽，沿著外圈撿靈光。',
+  imp: '魍仔跑得最快，直線逃不掉，轉彎甩開牠。', lantern: '燈籠妖血厚走得慢，保持距離慢慢磨。',
+  drowned: '水鬼一群一群來，留必殺技開路。', stone: '石敢當精很慢但撞一下很痛，千萬別貼著打。',
+  boss: '魔王畫面出現紅線就是要衝過來，往旁邊閃，不要往後退。', bullet: '魔王的彈幕中間有空隙，慢慢走進空隙比亂跑安全。',
+};
 const stageOf = id => STAGES[clamp((id | 0) - 1, 0, STAGES.length - 1)];
 const dm = () => G.t / 60 * 1.1 + G.S.mOff * Math.min(1, .35 + G.t / 140); // 後段關卡的「起始難度」在開局約 90 秒內慢慢加滿，避免剛進場就被秒 // 難度用的「分鐘」
 
@@ -1068,37 +1107,38 @@ const xpFor = l => Math.floor(4.5 + l * 3.4 + Math.pow(l, 1.8) * .45);
 const pv = id => G.passives[id] || 0;
 
 function recalc() {
-  const c = CHARS[G.char], m = save.meta, p = G.p;
-  p.dmgMul = (1 + .05 * (m.might || 0)) * (1 + .10 * pv('charm')) * (1 + (c.mod.dmg || 0));
-  p.cdMul = (1 - .03 * (m.cd || 0)) * Math.pow(.93, pv('tea')) * (1 - (c.mod.cd || 0));
-  p.areaMul = (1 + .10 * pv('mirror')) * (1 + (c.mod.area || 0));
-  p.speed = BASE_SPEED * (1 + .04 * (m.feet || 0)) * (1 + .08 * pv('shoes')) * (1 + (c.mod.speed || 0));
+  const c = CHARS[G.char], m = G.meta, p = G.p, R = G.rule;
+  p.dmgMul = (1 + .05 * (m.might || 0)) * (1 + .10 * pv('charm')) * (1 + (c.mod.dmg || 0)) * (R.dmg || 1);
+  p.cdMul = (1 - .03 * (m.cd || 0)) * Math.pow(.93, pv('tea')) * (1 - (c.mod.cd || 0)) * (R.cd || 1);
+  p.areaMul = (1 + .10 * pv('mirror')) * (1 + (c.mod.area || 0)) * (R.area || 1);
+  p.speed = BASE_SPEED * (1 + .04 * (m.feet || 0)) * (1 + .08 * pv('shoes')) * (1 + (c.mod.speed || 0)) * (R.speed || 1);
   const oldMax = p.maxHp;
-  p.maxHp = Math.round((c.hp + 10 * (m.body || 0)) * (1 + .15 * pv('bento')));
+  p.maxHp = Math.round((c.hp + 10 * (m.body || 0)) * (1 + .15 * pv('bento')) * (R.hp || 1));
   if (oldMax) p.hp = Math.min(p.maxHp, p.hp + Math.max(0, p.maxHp - oldMax));
   p.pickup = BASE_PICKUP * (1 + .15 * (m.mag || 0)) * (1 + .25 * pv('envelope'));
   p.regen = .4 * pv('cake');
-  p.xpMul = (1 + .08 * (m.wis || 0)) * (1 + (c.mod.xp || 0));
+  p.xpMul = (1 + .08 * (m.wis || 0)) * (1 + (c.mod.xp || 0)) * (R.xp || 1);
 }
 
 function startRun(force) {
   audioInit();
-  const want = stageOf(Math.min(save.stageSel || 1, save.stage || 1));
+  const sp = SP, want = sp ? sp.S : stageOf(Math.min(save.stageSel || 1, save.stage || 1));
   if (force !== true && !stageReady(want.id)) { // 這一關的素材還沒下載完：顯示載入中，好了再開（下載失敗也照開，用備用畫面）
     showLoading(true); ensureStage(want.id).then(() => { showLoading(false); startRun(true); });
     return;
   }
   Music.prefetch(['boss', 'win', 'lose']);
   if ((save.stageSel || 1) > (save.stage || 1)) save.stageSel = save.stage || 1;
-  const S = stageOf(save.stageSel || 1);
+  const S = sp ? sp.S : stageOf(save.stageSel || 1);
   setStageVisual(S.id);
-  const cid = owns(save.sel) ? save.sel : 'azhe';
+  const cid = sp ? sp.char : owns(save.sel) ? save.sel : 'azhe', meta = sp ? FAIR : save.meta;
   G = {
+    sp, meta, rule: sp ? sp.rule : {}, passed: false, shout: null, lastHit: '',
     state: 'play', t: 0, char: cid, skin: save.skinSel[cid] || 'default', kills: 0, coins: 0, level: 1, xp: 0, xpNeed: xpFor(1), pendingLv: 0,
-    p: { x: 0, y: 0, r: 12, hp: 0, maxHp: 0, face: 1, dirx: 1, diry: 0, inv: 0, moving: false, anim: 0, revives: save.meta.revive || 0 },
-    weapons: [], passives: {}, rerolls: (save.meta.reroll || 0) + (isMonthly() ? 1 : 0),
+    p: { x: 0, y: 0, r: 12, hp: 0, maxHp: 0, face: 1, dirx: 1, diry: 0, inv: 0, moving: false, anim: 0, revives: meta.revive || 0 },
+    weapons: [], passives: {}, rerolls: (meta.reroll || 0) + (isMonthly() ? 1 : 0),
     bossSpawned: false, boss: null, mini: null, miniSpawned: false, won: false, shake: 0, hurtFlash: 0, spawnAcc: 0, nextElite: 45, events: S.events.slice(), camX: 0, camY: 0, timeScale: 1,
-    S, len: RUN_LEN, banner: 3.2, startPicks: Math.round((S.id - 1) * 1.6),
+    S, len: sp ? NIGHT_LEN : RUN_LEN, banner: 3.2, startPicks: sp ? sp.rule.picks || 3 : Math.round((S.id - 1) * 1.6),
     bossWarned: false, lastHudKey: '', foods: 0, minis: 0, elites: 0, evos: 0, ult: 0, ultCount: 0, ultFx: 0, flash: 0, uq: [], combo: 0, comboT: 0, bestCombo: 0, hitstop: 0, dustT: 0, tut: save.runs < 3, tutDone: false, moved: 0
   };
   G.look = lookFor(cid, G.skin);
@@ -1122,7 +1162,7 @@ function boltAt(x, y, R, dmg) {
 function castUlt() {
   if (!G || G.state !== 'play' || G.ult < 100 || G.won) return;
   const p = G.p, cid = G.char, d = ultDmg(); buildGrid(); // 按鍵時格子可能是舊的
-  G.ult = 0; G.ultLock = G.t + 4.5; G.ultCount = (G.ultCount || 0) + 1; // 放招期間打倒的怪不集氣 G.ultFx = 1.4; G.flash = .5;
+  G.ult = 0; G.ultLock = G.t + 4.5; G.ultCount = (G.ultCount || 0) + 1; G.ultFx = 1.4; G.flash = .4; // ultLock：放招期間打倒的怪不集氣
   p.inv = Math.max(p.inv, 1.6); G.shake = 12; G.hitstop = .1; sfx('ult');
   const later = (t, fn) => G.uq.push({ t: G.t + t, fn });
   switch (cid) {
@@ -1147,7 +1187,7 @@ function spawnEnemy(type, x, y, elite) {
   const d = E[type], e = enemies.get(), m = dm();
   const hpScale = type === 'boss' ? 1 : 1 + m * .34 + m * m * .03;
   e.uid = UID++; e.type = type; e.x = x; e.y = y; e.sz = elite ? 1.6 : 1; e.r = d.r * e.sz;
-  e.maxHp = e.hp = d.hp * hpScale * (elite ? 12 : 1); e.spd = d.spd * (elite ? .9 : 1) * rand(.92, 1.08); e.dmg = d.dmg * 1.0 * (elite ? 1.4 : 1) * (1 + m * .05);
+  e.maxHp = e.hp = d.hp * hpScale * (elite ? 12 : 1); e.spd = d.spd * (elite ? .9 : 1) * rand(.92, 1.08) * (type === 'boss' ? 1 : G.rule.espd || 1); e.dmg = d.dmg * 1.0 * (elite ? 1.4 : 1) * (1 + m * .05) * (G.sp ? 1.22 * (G.rule.edmg || 1) : 1);
   e.xp = d.xp; e.kx = e.ky = 0; e.flash = 0; e.slowT = 0; e.slow = 0; e.cdWheel = e.cdAura = e.cdBoom = 0; e.dead = false; e.elite = !!elite; e.ph = rnd() * TAU; e.heavy = !!d.heavy || !!elite;
   e.bt = 0; e.bstate = 0; e.dashX = 0; e.dashY = 0; e.mini = false; e.age = 0; e.raged = false;
   return e;
@@ -1167,16 +1207,16 @@ function spawning(dt) {
   if (G.bossSpawned) {
     G.spawnAcc += dt * 2.5;
   } else {
-    G.spawnAcc += dt * (2.1 + 1.0 * m + .08 * m * m);
+    G.spawnAcc += dt * (2.1 + 1.0 * m + .08 * m * m) * (G.rule.spawn || 1);
   }
   const cap = quality === 0 ? 420 : 650;
   while (G.spawnAcc >= 1) {
     G.spawnAcc -= 1;
     if (enemies.list.length >= cap) { G.spawnAcc = 0; break; }
-    const [x, y] = spawnRingPos(); spawnEnemy(G.bossSpawned ? (rnd() < .5 ? 'imp' : G.S.boss.summon) : pickType(G.t / 60), x, y, false);
+    const [x, y] = spawnRingPos(); spawnEnemy(G.bossSpawned ? (rnd() < .5 ? 'imp' : G.S.boss.summon) : pickType(G.t / G.len * 5), x, y, false);
   }
   if (G.t >= G.nextElite && !G.bossSpawned) {
-    G.nextElite += 45;
+    G.nextElite += G.rule.elite || 45;
     const el = G.S.elites, [x, y] = spawnRingPos(); spawnEnemy(el[clamp(Math.floor(G.t / 60), 0, el.length - 1)], x, y, true);
   }
   if (!G.miniSpawned && G.t >= G.len / 2) spawnMini();
@@ -1219,8 +1259,8 @@ function hurtEnemy(e, dmg, nx, ny, knock) {
 }
 function killEnemy(e) {
   e.dead = true; G.kills++;
-  if (G.ult < 100 && G.t > (G.ultLock || 0)) { G.ult = Math.min(100, G.ult + (e.type === 'boss' ? 0 : e.elite ? 10 : .65)); if (G.ult >= 100) { sfx('ready'); toast('必殺技集滿了！按「必殺」（空白鍵）'); } }
-  G.combo++; G.comboT = 2.4; if (G.combo % 100 === 0) { toast(`連斬 ${G.combo}！香油錢 +${G.combo / 10}`); G.coins += G.combo / 10; }
+  if (G.ult < 100 && G.t > (G.ultLock || 0)) { G.ult = Math.min(100, G.ult + (e.type === 'boss' ? 0 : (e.elite ? 10 : .65) * (G.rule.ult || 1))); if (G.ult >= 100) { sfx('ready'); toast('必殺技集滿了！按「必殺」（空白鍵）'); } }
+  G.combo++; G.comboT = 2.4; if (G.combo % 100 === 0 || G.combo === 50) { const c = G.combo >= 100 ? G.combo / 10 : 0; G.coins += c; G.shout = { t: 1.3, txt: SHOUT[G.combo] || '停不下來！', sub: `連斬 ${G.combo}` + (c ? `・香油錢 +${c}` : '') }; if (G.combo >= 100) G.shake = Math.max(G.shake, 5); }
   sfx('kill');
   const sn = save.seen; if (e.type === 'boss') sn.b[G.S.id] = 1; else sn.e[e.type] = 1;
   if (e.mini) G.minis++; else if (e.elite) G.elites++;
@@ -1287,6 +1327,11 @@ function buildChoices() {
   if (!out.length) out.push({ type: 'heal' }, { type: 'coin' });
   return out;
 }
+function evoHint(o) { // 這張卡和身上的裝備湊得成進化，就明講
+  if (o.type === 'p') { const w = G.weapons.find(x => !x.evo && EVO[x.id].p === o.id); return w ? (o.lv === 1 ? `★ 「${W[w.id].name}」練滿就能進化` : '') : ''; }
+  if (o.type === 'w' && G.passives[EVO[o.id].p]) return o.lv === W_MAX ? '★ 練滿了，下一次就能進化' : '★ 已有進化材料，練滿就進化';
+  return '';
+}
 function choiceHTML(o) {
   let icon, name, lv = '', ds, isNew = false;
   if (o.type === 'e') { const e = EVO[o.id]; return `<img src="${ICONS['w_' + o.id].url}" alt=""><div><div class="nm">${e.name}<span class="new evo">進化</span></div><div class="ds">${W[o.id].name}＋${P[e.p].name} → ${e.info}</div></div>`; }
@@ -1294,7 +1339,7 @@ function choiceHTML(o) {
   else if (o.type === 'p') { const d = P[o.id]; icon = ICONS['p_' + o.id].url; name = d.name; isNew = o.lv === 1; lv = isNew ? '' : 'LV ' + o.lv; ds = d.info(o.lv); }
   else if (o.type === 'heal') { icon = ICONS.heal.url; name = '燒肉粽'; ds = '回復 50% 血量'; }
   else { icon = ICONS.coin.url; name = '香油錢'; ds = '立即獲得 30 香油錢'; }
-  return `<img src="${icon}" alt=""><div><div class="nm">${name}${isNew ? '<span class="new">新</span>' : ''}<span class="lv">${lv}</span></div><div class="ds">${ds}</div></div>`;
+  return `<img src="${icon}" alt=""><div><div class="nm">${name}${isNew ? '<span class="new">新</span>' : ''}<span class="lv">${lv}</span></div><div class="ds">${ds}</div>${evoHint(o) ? `<div class="ehint">${evoHint(o)}</div>` : ''}</div>`;
 }
 function openLevelUp() {
   healPlayer(Math.round(G.p.maxHp * .1));
@@ -1309,10 +1354,10 @@ function renderChoices(list) {
   const box = $('cards'); box.innerHTML = '';
   G.choices = list; // 測試機器人讀這裡
   list.forEach(o => { const b = document.createElement('button'); b.className = 'card ' + (o.type === 'e' ? 'c-evo' : o.lv === 1 ? 'c-new' : 'c-up'); b.innerHTML = choiceHTML(o); b.onclick = () => applyChoice(o); box.appendChild(b); });
-  const rb = $('btnReroll'); rb.textContent = `重抽（剩 ${G.rerolls}）`; rb.disabled = G.rerolls <= 0; rb.style.display = (save.meta.reroll || isMonthly()) ? '' : 'none';
+  const rb = $('btnReroll'); rb.textContent = `重抽（剩 ${G.rerolls}）`; rb.disabled = G.rerolls <= 0; rb.style.display = (G.meta.reroll || isMonthly()) ? '' : 'none';
 }
 function applyChoice(o, silent) {
-  if (o.type === 'e') { const w = G.weapons.find(x => x.id === o.id); w.evo = true; G.evos++; save.seen.ev[o.id] = 1; w.s = wStats(w); toast(`進化！${EVO[o.id].name}`); spawnFx('ring', G.p.x, G.p.y, 40, 420, .8, 1); G.shake = 8; }
+  if (o.type === 'e') { const w = G.weapons.find(x => x.id === o.id); w.evo = true; G.evos++; save.seen.ev[o.id] = 1; w.s = wStats(w); G.card = { t: 2, max: 2, big: false, top: '武器進化', name: EVO[o.id].name, col: '#ff9af0' }; G.flash = .3; sfx('ready'); spawnFx('ring', G.p.x, G.p.y, 40, 420, .8, 1); G.shake = 8; }
   else if (o.type === 'w') { const w = G.weapons.find(x => x.id === o.id); if (w) { w.lv = o.lv; w.s = wStats(w); } else addWeapon(o.id); }
   else if (o.type === 'p') { G.passives[o.id] = o.lv; recalc(); }
   else if (o.type === 'heal') healPlayer(Math.round(G.p.maxHp * .5));
@@ -1339,7 +1384,7 @@ function bossUpdate(e, dt) {
   const p = G.p; e.bt -= dt;
   // 12/25：王戰拖太久（玩家一直逃、輸出又不夠）會永遠打不完 → 2 分鐘後魔王暴怒，越來越快、出招越來越密，一定會分出勝負
   e.age = (e.age || 0) + dt;
-  const rage = e.age > 120 ? Math.min(2.2, 1 + (e.age - 120) / 60) : 1;
+  const lim = G.sp ? 75 : 120, rage = e.age > lim ? Math.min(2.2, 1 + (e.age - lim) / 60) : 1;
   if (rage > 1 && !e.raged) { e.raged = true; G.card = { t: 1.8, max: 1.8, big: false, top: '拖太久了！', name: G.S.boss.name + '暴怒', col: '#ff6b5a' }; G.shake = 8; }
   if (rage > 1) e.bt -= dt * (rage - 1);
   const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) || 1;
@@ -1367,12 +1412,12 @@ function bossUpdate(e, dt) {
   }
 }
 function bossDefeated(e) {
-  G.won = true; G.shake = 16;
+  G.won = true; G.wonT = G.t - G.len; G.shake = 16;
   for (let i = 0; i < 6; i++) burst(e.x + rand(-40, 40), e.y + rand(-40, 40), 20, i % 2 ? '#ffe36a' : '#c9a8ff');
   for (let i = 0; i < 30; i++) dropPickup('coin', e.x + rand(-60, 60), e.y + rand(-60, 60), 10);
   for (const o of enemies.list) if (!o.dead) { o.dead = true; burst(o.x, o.y, 3, '#fff'); }
   G.boss = null;
-  toast(G.S.boss.name + '被打倒了！' + (G.S.id < STAGES.length ? '過關！' : '天亮了！'));
+  toast(G.S.boss.name + '被打倒了！' + (G.sp || G.S.id < STAGES.length ? '過關！' : '天亮了！'));
   G.winT = 2.2; sfx('clear'); // 2.2 秒後結算（放在 update 裡倒數：中途跳出升級卡也不會漏掉結算）
 }
 
@@ -1558,6 +1603,8 @@ function update(dt) {
     G.pendingLv += G.startPicks; toast(`${G.S.no}開局加持：先挑 ${G.startPicks} 個加持！`); G.startPicks = 0; openLevelUp(); return;
   }
   if (G.uq.length) { buildGrid(); for (let i = G.uq.length - 1; i >= 0; i--) if (G.t >= G.uq[i].t) { const f = G.uq[i].fn; G.uq.splice(i, 1); f(); } }
+  if (G.shout && (G.shout.t -= dt) <= 0) G.shout = null;
+  if (G.sp && G.sp.target && !G.passed && scoreNow() > G.sp.target) { G.passed = true; G.card = { t: 2, max: 2, big: false, top: '戰帖', name: '超越對手！', col: '#ffe39a' }; sfx('ready'); }
   if (G.card) { G.card.t -= dt; if (G.card.t <= 0) G.card = null; }
   if (G.ultFx > 0) G.ultFx -= dt; if (G.flash > 0) G.flash -= dt;
   if (G.won) { G.winT -= dt; if (G.winT <= 0) { endRun(true); return; } }
@@ -1596,9 +1643,9 @@ function update(dt) {
   }
   // 玩家受傷
   if (p.inv <= 0) {
-    const n = query(p.x, p.y, p.r * .8); let hit = 0;
-    for (let j = 0; j < n; j++) hit = Math.max(hit, enemies.list[qbuf[j]].dmg);
-    if (hit) hurtPlayer(hit);
+    const n = query(p.x, p.y, p.r * .8); let hit = 0, who = '';
+    for (let j = 0; j < n; j++) { const e = enemies.list[qbuf[j]]; if (e.dmg > hit) { hit = e.dmg; who = e.type; } }
+    if (hit) { G.lastHit = who; hurtPlayer(hit); }
   }
   updWeapons(dt);
   updProjs(dt);
@@ -1606,7 +1653,7 @@ function update(dt) {
   for (const b of ebul.list) {
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
     const dx = b.x - p.x, dy = b.y - p.y;
-    if (dx * dx + dy * dy < (b.r + p.r * .7) ** 2) { b.life = 0; if (p.inv <= 0) hurtPlayer(16); }
+    if (dx * dx + dy * dy < (b.r + p.r * .7) ** 2) { b.life = 0; if (p.inv <= 0) { G.lastHit = 'bullet'; hurtPlayer(16); } }
   }
   ebul.sweep(b => b.life <= 0);
   // 撿東西
@@ -1703,7 +1750,7 @@ function render(dt) {
   drawOverlay(g, t);
   if (G) {
     if (G.hurtFlash > 0) { g.fillStyle = `rgba(200,20,20,${G.hurtFlash * .28})`; g.fillRect(0, 0, Wd, Hd); }
-    drawHUD(g); drawTutorial(g); drawBanner(g); drawCard(g); drawClear(g); drawUltFx(g);
+    drawHUD(g); drawTutorial(g); drawBanner(g); drawShout(g); drawCard(g); drawClear(g); drawUltFx(g);
     if (joy.active && joy.mode === 'mouse' && G.state === 'play') {
       const pulse = 1 + Math.sin(performance.now() / 140) * .12;
       g.strokeStyle = 'rgba(255,227,154,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(joy.mx, joy.my, 12 * pulse, 0, TAU); g.stroke();
@@ -1903,9 +1950,13 @@ function drawHUD(g) {
   g.fillStyle = G.bossSpawned ? '#ff8a7a' : remain < 30 ? (Math.floor(G.t * 4) % 2 ? '#ff8a7a' : '#fff') : '#fff6de'; g.fillText(txt, Wd / 2, top + 30);
   // 擊殺／香油錢
   g.font = '700 13px sans-serif'; g.textAlign = 'right'; g.lineWidth = 3;
-  const rx = Wd - 60;
+  const rx = Wd - 63;
   g.strokeText('擊退 ' + G.kills, rx, top + 22); g.fillStyle = '#e8dcc4'; g.fillText('擊退 ' + G.kills, rx, top + 22);
   g.strokeText('香油錢 ' + G.coins, rx, top + 40); g.fillStyle = '#ffd36b'; g.fillText('香油錢 ' + G.coins, rx, top + 40);
+  if (G.sp) { // 今晚挑戰：即時分數（有戰帖時顯示對手分數）
+    const sc = scoreNow(), tg = G.sp.target, s1 = sc.toLocaleString() + ' 分' + (tg ? (sc > tg ? '（領先）' : ' / ' + tg.toLocaleString()) : '');
+    g.textAlign = 'right'; g.font = '900 15px sans-serif'; g.strokeText(s1, Wd - 10, top + 68); g.fillStyle = tg && sc > tg ? '#8ff0a8' : '#fff6de'; g.fillText(s1, Wd - 10, top + 68);
+  }
   // 裝備格（6 武器＋6 被動）
   const is = Wd < 420 ? 27 : 32, is2 = Math.round(is * .78), iy = top + 46;
   for (let k = 0; k < 6; k++) {
@@ -1990,11 +2041,19 @@ function drawCard(g) { // 魔王／小王登場名牌
   g.font = `900 ${Math.min(46 * sc, Wd / 7)}px "Noto Serif TC","PMingLiU",serif`; g.lineWidth = 6; g.strokeStyle = '#1a0000'; g.strokeText(c.name, 0, 0); g.fillStyle = c.col; g.fillText(c.name, 0, 0);
   g.restore();
 }
+function drawShout(g) { // 連斬大字
+  const c = G.shout; if (!c || G.card || G.ultFx > 0) return;
+  const k = 1.3 - c.t, a = Math.min(1, k / .08, c.t / .3), z = 1 + Math.max(0, .16 - k) * 5;
+  g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(Wd / 2, Hd * .27 - k * 8); g.scale(z, z); g.rotate(-.04);
+  g.font = `900 ${Math.min(50, Wd / 8)}px "Noto Serif TC","PMingLiU",serif`; g.lineWidth = 8; g.strokeStyle = '#4a0f00'; g.strokeText(c.txt, 0, 0); g.fillStyle = '#ffd36b'; g.fillText(c.txt, 0, 0);
+  g.font = '900 15px sans-serif'; g.lineWidth = 4; g.strokeText(c.sub, 0, 34); g.fillStyle = '#fff'; g.fillText(c.sub, 0, 34);
+  g.restore();
+}
 function drawClear(g) { // 打倒魔王：「過關」大字
   if (!G.won || !(G.winT > 0)) return;
   const k = 2.2 - G.winT, a = Math.min(1, k / .15), z = 1 + Math.max(0, .3 - k) * 3;
   g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(Wd / 2, Hd * .38); g.scale(z, z); g.rotate(-.06);
-  const txt = G.S.id < STAGES.length ? '過　關' : '全　破';
+  const txt = G.sp || G.S.id < STAGES.length ? '過　關' : '全　破';
   g.font = `900 ${Math.min(80, Wd / 4.5)}px "Noto Serif TC","PMingLiU",serif`;
   g.lineWidth = 10; g.strokeStyle = '#5a1a00'; g.strokeText(txt, 0, 0);
   const gr = g.createLinearGradient(0, -40, 0, 40); gr.addColorStop(0, '#fff6c8'); gr.addColorStop(.5, '#ffd36b'); gr.addColorStop(1, '#e08a1e');
@@ -2008,7 +2067,7 @@ function drawBanner(g) { // 開場關卡標題
   g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, cy - 46, Wd, 92);
   g.font = '900 15px sans-serif'; g.fillStyle = '#ffe39a'; g.fillText(G.S.no, Wd / 2, cy - 24);
   g.font = '900 32px "Noto Serif TC","PMingLiU",serif'; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(G.S.name, Wd / 2, cy + 6); g.fillStyle = '#fff6de'; g.fillText(G.S.name, Wd / 2, cy + 6);
-  g.font = '700 12px sans-serif'; g.fillStyle = '#cfe3df'; g.fillText(`撐 ${Math.round(G.len / 60)} 分鐘，打倒「${G.S.boss.name}」就過關`, Wd / 2, cy + 34);
+  g.font = '700 12px sans-serif'; g.fillStyle = '#cfe3df'; g.fillText(G.sp ? `${G.rule.name}：${G.rule.desc}` : `撐 ${Math.round(G.len / 60)} 分鐘，打倒「${G.S.boss.name}」就過關`, Wd / 2, cy + 34);
   g.restore();
 }
 function drawTutorial(g) {
@@ -2051,7 +2110,8 @@ function endRun(win) {
   G.state = 'result'; joy.active = false; $('btnPause').style.display = 'none';
   Music.setDuck(1); Music.stinger(win ? 'win' : 'lose');
   const luck = 1 + .1 * (save.meta.luck || 0), mon = isMonthly() ? 1.2 : 1;
-  const earn = Math.round((G.coins + Math.floor(G.kills / 8) + Math.floor(G.t / 6) + (win ? 250 + 150 * G.S.id : 0)) * luck * mon);
+  const earn = Math.round((G.coins + Math.floor(G.kills / 8) + Math.floor(G.t / 6) + (win ? (G.sp ? 500 : 250 + 150 * G.S.id) : 0)) * luck * mon);
+  const score = scoreNow(), sp = G.sp; let newBest = false;
   lastEarn = earn; doubled = false;
   save.coins += earn;
   recordRun(win);
@@ -2059,22 +2119,33 @@ function endRun(win) {
   if (G.t > save.best.time) save.best.time = Math.floor(G.t);
   if (G.kills > save.best.kills) save.best.kills = G.kills;
   if (G.level > save.best.level) save.best.level = G.level;
-  let goldMsg = '', next = null;
-  if (win) {
+  let goldMsg = '', next = null, gift = 0;
+  if (sp) {
+    if (sp.n === todayN() && !G.quit) {
+      const r = nightRec(); if (!r.plays) { const st = save.nightStreak || { n: 0, c: 0 }; st.c = st.n === sp.n - 1 ? st.c + 1 : 1; st.n = sp.n; save.nightStreak = st; gift = 150 + Math.min(5, st.c) * 50; save.coins += gift; }
+      r.plays++; newBest = r.plays > 1 && score > r.best; r.best = Math.max(r.best, score); save.night = r;
+    }
+  } else { save.sc = save.sc || {}; const o = save.sc[G.S.id] || 0; newBest = o > 0 && score > o; save.sc[G.S.id] = Math.max(o, score); }
+  if (win && !sp) {
     save.stageClears[G.S.id] = true;
     if (G.S.id < STAGES.length) {
       next = stageOf(G.S.id + 1);
       if ((save.stage || 1) < next.id) { save.stage = next.id; goldMsg += `　解鎖${next.no}「${next.name}」！`; }
     }
   }
-  if (win && !save.clears[G.char]) { save.clears[G.char] = true; goldMsg += `　解鎖「${CHARS[G.char].name}・金身」造型！`; }
+  if (win && !sp && !save.clears[G.char]) { save.clears[G.char] = true; goldMsg += `　解鎖「${CHARS[G.char].name}・金身」造型！`; }
   persist(true);
-  $('resTitle').textContent = win ? (next ? `${G.S.no}　過關！` : '全破！天亮了！') : '倒下了…';
-  $('resTitle').className = 'res-title ' + (win ? 'win' : 'lose');
-  $('resSub').textContent = (win ? (next ? `${G.S.boss.name}退散了！` : `${STAGES.length} 關全破！魍神王退散，鬼門關上了。`) : `${G.S.no}撐了 ${fmtTime(G.t)}，再接再厲！`) + goldMsg;
+  $('resTitle').textContent = sp && sp.target ? (score > sp.target ? '戰帖　你贏了！' : '差一點就贏了') : win ? (sp ? '今晚守住了！' : next ? `${G.S.no}　過關！` : '全破！天亮了！') : '倒下了…';
+  $('resTitle').className = 'res-title ' + (win || (sp && sp.target && score > sp.target) ? 'win' : 'lose');
+  $('resSub').textContent = sp ? (sp.target ? `對手 ${sp.target.toLocaleString()} 分，你 ${score.toLocaleString()} 分` : `${sp.label} 今晚挑戰・${sp.rule.name}`) + (gift ? `　今日獎勵：香油錢 +${gift}（連續 ${save.nightStreak.c} 天）` : '') : (win ? (next ? `${G.S.boss.name}退散了！` : `${STAGES.length} 關全破！魍神王退散，鬼門關上了。`) : `${G.S.no}撐了 ${fmtTime(G.t)}，再接再厲！`) + goldMsg;
   const nb = $('btnNext'); nb.style.display = next ? '' : 'none'; nb.dataset.next = next ? next.id : '';
   if (next) nb.textContent = `下一關：${next.name} ›`;
-  $('btnAgain').textContent = win ? '再打一次這關' : '再挑戰';
+  $('btnAgain').textContent = win && !sp ? '再打一次' : '再挑戰';
+  $('resScore').innerHTML = `<small>${rankOf(score)}</small><b>${score.toLocaleString()}</b><span>分</span>${newBest ? '<em>新紀錄！</em>' : ''}`;
+  $('resTip').textContent = !win && !G.quit && TIPS[G.lastHit] ? (G.lastHit === 'bullet' ? '倒在魔王的彈幕' : '倒在「' + (G.lastHit === 'boss' ? G.S.boss.name : E[G.lastHit].name) + '」手上') + '：' + TIPS[G.lastHit] : '';
+  LR = { score, sp, win, kills: G.kills, t: G.t, combo: Math.max(G.bestCombo, G.combo), lv: G.level, char: G.char, skin: G.skin, S: G.S, w: G.weapons.map(w => ({ id: w.id, evo: w.evo, lv: w.lv })) };
+  $('btnVs').textContent = sp ? '下戰帖給同學' : '玩今晚挑戰';
+  renderGoal();
   const bestC = Math.max(G.bestCombo, G.combo);
   $('resHero').src = heroSrc(G.char, G.skin);
   $('resStats').innerHTML = [['撐過時間', fmtTime(G.t)], ['擊退鬼怪', G.kills], ['最高連斬', bestC], ['必殺技', G.ultCount || 0], ['等級', G.level], ['獲得香油錢', '<span id="earnTxt">' + earn + '</span>' + (mon > 1 ? '<small style="font-size:11px;color:#9fb"> 月卡+20%</small>' : '')]]
@@ -2094,14 +2165,15 @@ function afterRunNav(fn) {
   // 插頁廣告：每 3 局一次（有去廣告／月卡就不顯示）
   if (save.runs % 3 === 0 && !isNoAds() && !isMonthly()) showAd(true).then(fn); else fn();
 }
-$('btnAgain').onclick = () => afterRunNav(startRun);
-$('btnNext').onclick = () => { const n = +$('btnNext').dataset.next; if (n) { save.stageSel = n; persist(); } afterRunNav(startRun); };
+$('btnAgain').onclick = () => { SP = G && G.sp; afterRunNav(startRun); };
+$('btnNext').onclick = () => { const n = +$('btnNext').dataset.next; if (n) { save.stageSel = n; persist(); } SP = null; afterRunNav(startRun); };
 $('btnHome').onclick = () => afterRunNav(goHome);
 $('btnResume').onclick = resumeGame;
 $('btnUlt').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); castUlt(); });
 // 防誤觸：正在拖曳移動時、或剛放開 0.4 秒內，暫停鈕不反應（避免另一根手指或手掌碰到）
 $('btnPause').onclick = () => { if (joy.active || performance.now() - (joy.endT || 0) < 400) return; pauseGame(); };
 $('btnQuit').onclick = () => { G.state = 'play'; G.quit = true; endRun(false); };
+$('btnRestart').onclick = () => confirmBox('重新開始', '這一局會重來，已經撿到的香油錢照樣給你。', () => { SP = G.sp; G.state = 'play'; G.quit = true; endRun(false); startRun(); });
 $('btnSfx').onclick = () => { save.settings.sfx = !save.settings.sfx; persist(); $('btnSfx').textContent = '音效：' + (save.settings.sfx ? '開' : '關'); };
 function musicLabel() { const on = Music.on(); $('btnMusic').textContent = '音樂：' + (on ? '開' : '關'); $('btnMusicT').textContent = on ? '♪ 音樂開' : '♪ 音樂關'; $('btnMusicT').classList.toggle('off', !on); }
 $('btnMusic').onclick = () => { audioInit(); Music.setOn(!Music.on()); musicLabel(); };
@@ -2120,6 +2192,8 @@ const showAd = () => Promise.resolve(true);
  * ========================================================= */
 const SCREENS = ['title', 'char', 'meta', 'quest', 'settings', 'level', 'pause', 'result'];
 function showScreen(name) {
+  if (name !== 'title') trap();
+  if (name === 'pause' || name === 'result') $('toast').classList.remove('show'); // 戰鬥中的提示不要蓋在這兩頁上
   SCREENS.forEach(s => $('scr-' + s).classList.toggle('show', s === name));
   $('kv').classList.toggle('show', name === 'title' || name === 'char' || name === 'meta' || name === 'quest' || name === 'settings');
   if (name === 'title') refreshTitle();
@@ -2192,7 +2266,92 @@ function refreshBadge() { const n = questBadge(), b = $('questDot'); b.textConte
 function showLoading(on) { $('stageLoading').classList.toggle('show', !!on); }
 function goHome() { G = null; $('btnPause').style.display = 'none'; showScreen('title'); Music.play('title'); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showScreen(b.dataset.go));
-$('btnStart').onclick = startRun;
+$('btnStart').onclick = () => { SP = null; startRun(); };
+$('btnNight').onclick = () => { SP = nightOf(todayN()); startRun(); };
+
+/* ---------- 結算：下一個目標、成績圖、戰帖 ---------- */
+const GAME_URL = 'https://wade-chuang.github.io/jenfoo/games/night/';
+let LR = null; // 最近一局的成績（畫成績圖、下戰帖用）
+function renderGoal() { // 告訴玩家香油錢可以做什麼：買得起的先講，買不起就講還差多少
+  const b = $('resGoal'), c = CHAR_IDS.filter(i => !owns(i)).sort((x, y) => CHARS[x].price - CHARS[y].price)[0];
+  const m = META.filter(x => (save.meta[x.id] || 0) < x.max).map(x => ({ x, c: metaCost(x, save.meta[x.id] || 0) })).sort((p, q) => p.c - q.c)[0];
+  let txt = '', to = '';
+  if (c && save.coins >= CHARS[c].price) { txt = `香油錢夠了！可以解鎖「${CHARS[c].name}」`; to = 'char'; }
+  else if (m && save.coins >= m.c) { txt = `可以升級「${m.x.name}」，下一局更強`; to = 'meta'; }
+  else if (c) { txt = `再存 ${(CHARS[c].price - save.coins).toLocaleString()} 香油錢，解鎖「${CHARS[c].name}」`; to = 'char'; }
+  b.style.display = txt ? '' : 'none'; b.textContent = txt + ' ›'; b.onclick = () => { goHome(); showScreen(to); };
+}
+async function makeCard() {
+  const c = mk(1080, 1350), g = c.getContext('2d'), R = LR, SF = '"Noto Serif TC","PMingLiU",serif', TF = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  const [bg, qr] = await Promise.all([load(AS('title_portrait')), load(AS('qr_night'))]);
+  g.fillStyle = '#0a1417'; g.fillRect(0, 0, 1080, 1350);
+  if (bg) { const k = Math.max(1080 / bg.width, 1350 / bg.height), w = bg.width * k, h = bg.height * k; g.globalAlpha = .55; g.drawImage(bg, (1080 - w) / 2, (1350 - h) * .3, w, h); g.globalAlpha = 1; }
+  g.fillStyle = lin(g, 0, 0, 0, 1350, [[0, 'rgba(8,10,24,.72)'], [.4, 'rgba(8,10,24,.25)'], [.62, 'rgba(8,10,18,.8)'], [1, 'rgba(6,8,14,.96)']]); g.fillRect(0, 0, 1080, 1350);
+  g.strokeStyle = '#f2c14e'; g.lineWidth = 6; rr(g, 24, 24, 1032, 1302, 34); g.stroke();
+  const T = (s, x, y, f, col, al, st) => { g.font = f; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; if (st) { g.lineWidth = st; g.strokeStyle = '#2a0800'; g.strokeText(s, x, y); } g.fillStyle = col; g.fillText(s, x, y); };
+  T('百鬼守夜人', 540, 142, `900 84px ${SF}`, '#ffd36b', 'center', 14);
+  T(R.sp ? `${R.sp.label} 今晚挑戰・${R.sp.rule.name}` : `${R.S.no}・${R.S.name}`, 540, 204, `800 38px ${TF}`, '#fff6de', 'center', 8);
+  const im = IMG[heroKey(R.char, R.skin)] || IMG['hero_' + R.char];
+  g.fillStyle = radial(g, 290, 520, 10, 300, [[0, 'rgba(255,190,90,.55)'], [1, 'rgba(255,190,90,0)']]); g.fillRect(0, 220, 620, 620);
+  if (im) { const h = 520, w = h * im.width / im.height; g.imageSmoothingQuality = 'high'; g.drawImage(im, 290 - w / 2, 262, w, h); }
+  T(CHARS[R.char].name, 290, 830, `900 44px ${SF}`, '#fff6de', 'center', 8);
+  T(rankOf(R.score), 770, 370, `900 62px ${SF}`, '#ffe39a', 'center', 10);
+  const sc = R.score.toLocaleString(); let fs = 150; g.font = `900 ${fs}px ${TF}`; while (g.measureText(sc).width > 470) g.font = `900 ${fs -= 6}px ${TF}`;
+  T(sc, 770, 540, `900 ${fs}px ${TF}`, '#ffffff', 'center', 14); T('分', 770, 612, `900 48px ${TF}`, '#ffd36b', 'center', 8);
+  if (R.win) { g.save(); g.translate(770, 716); g.rotate(-.07); g.fillStyle = '#c8322a'; rr(g, -165, -48, 330, 92, 16); g.fill(); g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.stroke(); T('守到天亮', 0, 20, `900 58px ${SF}`, '#fff6de', 'center'); g.restore(); }
+  [['擊退', R.kills], ['最高連斬', R.combo], ['撐過', fmtTime(R.t)], ['等級', R.lv]].forEach(([k, v], i) => { const x = 62 + i * 242; g.fillStyle = 'rgba(20,34,42,.9)'; rr(g, x, 868, 230, 132, 20); g.fill(); T(String(v), x + 115, 938, `900 54px ${TF}`, '#ffe39a', 'center'); T(k, x + 115, 980, `700 28px ${TF}`, '#b9c9cb', 'center'); });
+  R.w.forEach((w, i) => { const x = 62 + i * 118, ic = ICONS['w_' + w.id]; g.fillStyle = w.evo ? 'rgba(120,40,110,.9)' : 'rgba(20,34,42,.9)'; rr(g, x, 1026, 106, 106, 18); g.fill(); if (ic) g.drawImage(ic.c, x + 9, 1035, 88, 88); if (w.evo) T('★', x + 90, 1054, `900 34px ${TF}`, '#ff9af0', 'center', 5); });
+  T('換你守一晚，看你能撐到幾分？', 62, 1212, `900 42px ${TF}`, '#fff6de', 'left', 6);
+  T('免費玩，掃右邊就開始', 62, 1262, `700 30px ${TF}`, '#ffd36b'); T('莊老數學教室｜正賦文理', 62, 1302, `700 24px ${TF}`, '#b9c9cb');
+  if (qr) { g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; rr(g, 846, 1114, 186, 186, 14); g.fill(); g.drawImage(qr, 853, 1121, 172, 172); }
+  return c;
+}
+let picBlob = null;
+$('btnPic').onclick = async () => {
+  if (!LR) return; const c = await makeCard(); c.toBlob(b => { picBlob = b; $('picImg').src = c.toDataURL('image/jpeg', .85); $('picBox').classList.add('show'); }, 'image/jpeg', .92);
+};
+const tr = s => window.I18N ? I18N.conv(s) : s;
+$('picClose').onclick = () => $('picBox').classList.remove('show');
+$('picShare').onclick = async () => {
+  if (!picBlob) return; const f = new File([picBlob], 'night-score.jpg', { type: 'image/jpeg' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: tr(`百鬼守夜人 ${LR.score.toLocaleString()} 分，換你！`) + ' ' + GAME_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(picBlob); a.download = 'night-score.jpg'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); toast('成績圖已存下來');
+};
+$('btnVs').onclick = async () => {
+  if (!LR || !LR.sp) { SP = nightOf(todayN()); afterRunNav(startRun); return; }
+  const url = `${GAME_URL}?vs=${LR.sp.n}.${LR.score}`, text = tr(`我在「百鬼守夜人」今晚挑戰拿了 ${LR.score.toLocaleString()} 分，同一關、同一個角色，敢不敢來比？`);
+  try { if (navigator.share && IS_TOUCH) { await navigator.share({ text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + '\n' + url); toast('戰帖複製好了，貼給同學吧！'); } catch (e) { window.prompt(tr('複製這段貼給同學'), text + ' ' + url); }
+};
+function renderNight() {
+  const N = nightOf(todayN()), r = nightRec();
+  $('ngInfo').textContent = `${N.S.name.split('・').pop()}・${CHARS[N.char].name}・${N.rule.name}`;
+  $('ngBest').textContent = r.plays ? `今天最高\n${r.best.toLocaleString()} 分` : `打一場送\n${150 + Math.min(5, save.nightStreak && save.nightStreak.n === N.n - 1 ? save.nightStreak.c + 1 : 1) * 50} 香油錢`;
+  $('ngImg').src = heroSrc(N.char, 'default');
+}
+function openChallenge() { // 同學傳來的戰帖連結 ?vs=日期序號.分數
+  const m = /^(\d{5})\.(\d{1,6})$/.exec(QS.get('vs') || ''); if (!m) return;
+  try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+  const n = +m[1], sc = +m[2]; if (n > todayN() + 1 || n < todayN() - 60 || !sc) { toast('這張戰帖過期了，來玩今晚挑戰吧！'); return; }
+  const N = nightOf(n); N.target = sc;
+  $('vsTxt').innerHTML = `同學守到 <b>${sc.toLocaleString()} 分</b><br>${N.S.name}・${CHARS[N.char].name}<br>規則「${N.rule.name}」：${N.rule.desc}`;
+  $('vsImg').src = heroSrc(N.char, 'default'); $('vsBox').classList.add('show');
+  $('vsGo').onclick = () => { $('vsBox').classList.remove('show'); SP = N; startRun(); }; $('vsNo').onclick = () => $('vsBox').classList.remove('show');
+}
+/* ---------- 手機返回鍵：先回上一層，不會一按就離開遊戲 ---------- */
+let trapped = false;
+function trap() { if (trapped) return; try { history.pushState({ night: 1 }, ''); trapped = true; } catch (e) {} }
+addEventListener('popstate', () => {
+  if (!trapped) return; trapped = false;
+  const md = document.querySelector('.modal.show:not(#stageLoading)');
+  if (md) { if (!md.querySelector('#adSkip')) md.classList.remove('show'); trap(); return; }
+  if (G && G.state === 'play') { pauseGame(); trap(); return; }
+  if (G && G.state === 'pause') { resumeGame(); trap(); return; }
+  if (G && G.state === 'level') { trap(); return; }
+  if (!$('scr-title').classList.contains('show')) { goHome(); return; }
+  history.back(); // 已經在首頁：真的離開
+});
 
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -2241,7 +2400,7 @@ function renderStageSel() {
 $('stPrev').onclick = () => { save.stageSel = clamp((save.stageSel || 1) - 1, 1, STAGES.length); persist(); renderStageSel(); };
 $('stNext').onclick = () => { save.stageSel = clamp((save.stageSel || 1) + 1, 1, STAGES.length); persist(); renderStageSel(); };
 function refreshTitle() {
-  updateCoins(); musicLabel(); renderStageSel(); refreshBadge();
+  updateCoins(); musicLabel(); renderStageSel(); refreshBadge(); renderNight();
   if (ICONS.i_coin) $('icQuest').src = ICONS.i_coin.url;
   const c = CHARS[save.sel];
   $('heroName').textContent = `${c.name}・${c.title}`;
@@ -2400,7 +2559,7 @@ function boot() {
   if (!DEBUG) PlayLog.open(); // 本機試玩紀錄：這天開了幾次
   loadAssets(f => { $('loadBar').style.width = Math.round(f * 100) + '%'; $('loadTxt').textContent = `載入美術素材 ${Math.round(f * 100)}%`; }).then(() => {
     applyImageArt();
-    showScreen('title'); Music.play('title');
+    showScreen('title'); Music.play('title'); openChallenge();
     const ld = $('loader'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 450);
   });
   requestAnimationFrame(frame);
@@ -2415,7 +2574,7 @@ function boot() {
       refreshTitle();
     }).catch(e => console.warn('GameAccount 初始化失敗', e));
   }
-  window.__survivor = { get G() { return G; }, joyRef: joy, pauseGame, resumeGame, quitRun: () => $('btnQuit').click(), resize, SAVE_KEY, sim: { enemies, pickups, ebul, applyChoice, buildChoices, castUlt, update, META, metaCost, EVO, W, P, CHARS, STAGES, ULT, stageOf }, step: n => { for (let i = 0; i < n; i++) if (G && G.state === 'play') update(1 / 60); render(1 / 60); }, music: () => ({ current: Music.current, playing: Music.playing, on: Music.on(), ac: AC && AC.state }), lvUp: () => gainXp(G.xpNeed - G.xp + .01), give: (id, lv, evo) => { let w = G.weapons.find(x => x.id === id); if (!w) w = addWeapon(id); w.lv = lv; w.evo = !!evo; w.s = wStats(w); }, setPassives: o => { G.passives = o; recalc(); }, end: w => endRun(w), save: () => save, startRun, stage: n => { save.stage = Math.max(save.stage || 1, n); save.stageSel = n; persist(); if ($('scr-title').classList.contains('show')) renderStageSel(); }, spawnEnemy, setQuality: q => { quality = q; resize(); },
+  window.__survivor = { get G() { return G; }, night: { nightOf, todayN, RULES, scoreNow, makeCard, set SP(v) { SP = v; }, get LR() { return LR; } }, joyRef: joy, pauseGame, resumeGame, quitRun: () => $('btnQuit').click(), resize, SAVE_KEY, sim: { enemies, pickups, ebul, applyChoice, buildChoices, castUlt, update, META, metaCost, EVO, W, P, CHARS, STAGES, ULT, stageOf }, step: n => { for (let i = 0; i < n; i++) if (G && G.state === 'play') update(1 / 60); render(1 / 60); }, music: () => ({ current: Music.current, playing: Music.playing, on: Music.on(), ac: AC && AC.state }), lvUp: () => gainXp(G.xpNeed - G.xp + .01), give: (id, lv, evo) => { let w = G.weapons.find(x => x.id === id); if (!w) w = addWeapon(id); w.lv = lv; w.evo = !!evo; w.s = wStats(w); }, setPassives: o => { G.passives = o; recalc(); }, end: w => endRun(w), save: () => save, startRun, stage: n => { save.stage = Math.max(save.stage || 1, n); save.stageSel = n; persist(); if ($('scr-title').classList.contains('show')) renderStageSel(); }, spawnEnemy, setQuality: q => { quality = q; resize(); },
     bench(frames, fill, noRender) { // 效能測試：同步跑 frames 幀，回傳每幀平均毫秒
       if (!G) startRun();
       if (fill) { for (let i = 0; i < fill; i++) { const [x, y] = spawnRingPos(); spawnEnemy(pickType(rnd() * 10), G.p.x + (x - G.p.x) * rand(.2, 1), G.p.y + (y - G.p.y) * rand(.2, 1), false); } }

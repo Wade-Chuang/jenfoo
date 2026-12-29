@@ -113,8 +113,9 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 .lvacts{display:flex;gap:10px;margin-top:12px}
 /* hud buttons */
-#btnPause{position:fixed;right:8px;top:calc(16px + var(--sat));width:38px;height:38px;border-radius:11px;z-index:4;display:none;opacity:.8;touch-action:manipulation;
-  background:rgba(0,0,0,.4);border:1px solid var(--line);color:var(--gold2);font-size:18px;font-weight:900}
+#btnPause{position:fixed;right:8px;top:calc(20px + var(--sat));width:46px;height:44px;border-radius:11px;z-index:4;display:none;padding:0;line-height:1.15;touch-action:manipulation;
+  background:rgba(120,24,18,.82);border:1px solid var(--line);color:var(--gold2);font-size:13px;font-weight:900}
+#btnPause i{display:block;font-style:normal;font-size:13px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}
 .stat .v{font-size:22px;font-weight:800;color:var(--gold2)}
@@ -201,6 +202,19 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
 .logbox{max-height:min(34vh,300px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
 .logt{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}.logt th,.logt td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}.logt th{color:var(--gold2);font-weight:700}
 
+/* 今晚挑戰、結算分數 */
+.ngbtn{display:flex;align-items:center;gap:8px;width:100%;padding:5px 12px 5px 6px;border-radius:14px;text-align:left;border:1px solid #c79bff;background:linear-gradient(90deg,rgba(74,34,110,.94),rgba(30,20,60,.94));color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4),0 0 16px rgba(170,110,255,.28);touch-action:manipulation}
+.ngbtn img{width:42px;height:46px;object-fit:contain}.ngbtn span{flex:1;min-width:0;line-height:1.25}
+.ngbtn b{display:block;font-size:17px;color:#f0dcff;letter-spacing:.08em}.ngbtn small{display:block;font-size:12px;color:#d3c4e6}
+.ngbtn em{font-style:normal;font-size:12px;font-weight:800;color:var(--gold2);text-align:right;white-space:pre-line;line-height:1.35}
+.rscore{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:6px;margin:-4px 0 8px}
+.rscore small{font-size:15px;font-weight:800;color:var(--gold2);margin-right:4px}.rscore b{font-size:38px;line-height:1;color:#fff}.rscore span{color:var(--gold2);font-weight:800}
+.rscore em{font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff6de;border-radius:7px;padding:2px 8px;align-self:center}
+.rtip{font-size:13px;line-height:1.5;color:#ffd9cf;margin-top:10px;text-align:center}.rtip:empty{display:none}
+.rgoal{width:100%;margin-top:10px;font-size:14px;border-color:var(--gold);color:var(--gold2)}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.r2 .btn{padding-left:6px;padding-right:6px}.btn.vs{border-color:#c79bff;background:linear-gradient(180deg,#5a2f86,#311a52)}
+.ehint{font-size:12.5px;font-weight:800;color:#ffb3f3;margin-top:3px}
+
 /* 選關 */
 .stagesel{display:flex;align-items:center;gap:6px;background:rgba(6,14,16,.72);border:1px solid var(--line);border-radius:14px;padding:6px}
 .stagesel .stinfo{flex:1;text-align:center;line-height:1.25;min-width:0}
@@ -225,6 +239,10 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
   #scr-title .btn.tile{padding:5px 4px 6px;font-size:13px}
   #scr-title .btn.tile img{width:30px;height:30px}
   #scr-title .selhero img{width:36px;height:36px}
+  #toast{top:auto;bottom:calc(8px + var(--sab))}
+  .ngbtn{padding:1px 10px 1px 6px}.ngbtn img{width:30px;height:34px}
+  .rscore b{font-size:28px}
+  #scr-title .menu{gap:5px!important}#scr-title .btn.big{padding:7px 0!important}#scr-title .btn.tile img{width:24px!important;height:24px!important}#scr-title .selhero{padding-top:2px;padding-bottom:2px}#scr-title .selhero img{width:32px!important;height:32px!important}
   #scr-title .best{grid-column:1 / 3;grid-row:3;margin-top:4px}
   #scr-title .foot{display:none}
   .scr{padding-top:calc(8px + var(--sat));padding-bottom:calc(8px + var(--sab))}
@@ -249,7 +267,7 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
 <body>
 <canvas id="cv"></canvas>
 <div id="safeProbe"></div>
-<button id="btnPause" aria-label="暫停">❚❚</button>
+<button id="btnPause" aria-label="暫停或離開"><i>❚❚</i>離開</button>
 <button id="btnUlt" aria-label="必殺技"><span>必殺</span></button>
 
 <!-- 主選單 -->
@@ -272,6 +290,7 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
       <div class="stinfo"><small id="stNo">第一關</small><b id="stName">月光田埂</b><span id="stBoss"></span></div>
       <button id="stNext" class="stbtn" aria-label="下一關">›</button></div>
     <button class="btn big" id="btnStart">開始守夜</button>
+    <button class="ngbtn" id="btnNight"><img id="ngImg" alt=""><span><b>今晚挑戰</b><small id="ngInfo"></small></span><em id="ngBest"></em></button>
     <div class="row">
       <button class="btn tile" data-go="char"><img id="icChar" alt="">角色</button>
       <button class="btn tile" data-go="meta"><img id="icMeta" alt="">成長</button>
@@ -340,7 +359,8 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
     <button class="btn big" id="btnResume">繼　續</button>
     <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="btn" id="btnMusic">音樂：開</button><button class="btn" id="btnSfx">音效：開</button></div>
     <button class="btn" id="btnLang">文字：繁體</button>
-    <button class="btn ghost" id="btnQuit">放棄這局</button>
+    <div class="row2" style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="btn ghost" id="btnRestart">重新開始</button><button class="btn" id="btnQuit" style="background:linear-gradient(180deg,#a8362c,#6d1c16)">離開這局</button></div>
+    <div class="note" style="text-align:center">離開也會結算，撿到的香油錢照樣給你。</div>
   </div>
 </div>
 
@@ -348,16 +368,19 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
 <div id="scr-result" class="scr dim">
   <img id="resHero" class="res-hero" alt="">
   <div class="res-title" id="resTitle">天亮了</div>
-  <div style="color:var(--mute);font-size:13px;margin-bottom:10px" id="resSub"></div>
+  <div style="color:var(--mute);font-size:13px;margin-bottom:10px;text-align:center" id="resSub"></div>
+  <div class="rscore" id="resScore"></div>
   <div class="panel">
     <div class="stats" id="resStats"></div>
     <div class="build" id="resBuild"></div>
+    <div class="rtip" id="resTip"></div>
+    <button class="btn small rgoal" id="resGoal"></button>
   </div>
   <div class="btncol">
     <button class="btn gold" id="btnDouble">領取：香油錢翻倍</button>
     <button class="btn big" id="btnNext" style="display:none">下一關 ›</button>
-    <button class="btn" id="btnAgain">再出巡</button>
-    <button class="btn" id="btnHome">回主選單</button>
+    <div class="r2"><button class="btn" id="btnAgain">再出巡</button><button class="btn" id="btnHome">回主選單</button></div>
+    <div class="r2"><button class="btn" id="btnPic">傳成績圖</button><button class="btn vs" id="btnVs">下戰帖給同學</button></div>
   </div>
 </div>
 
@@ -369,11 +392,13 @@ h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);t
   <div class="row2"><button class="btn gold" id="syUseCloud">用雲端的</button><button class="btn" id="syUseLocal">用這台的</button></div>
   <button class="btn ghost small" id="syLater" style="width:100%;margin-top:8px">先不要決定</button></div></div>
 <div id="toast"></div>
+<div class="modal" id="picBox"><div class="box" style="max-width:380px"><img id="picImg" alt="成績圖" style="display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:12px"><div class="row2"><button class="btn ghost" id="picClose">關閉</button><button class="btn gold" id="picShare">分享／存圖</button></div></div></div>
+<div class="modal" id="vsBox"><div class="box"><img id="vsImg" alt="" style="height:120px"><h3>有人向你下戰帖！</h3><p id="vsTxt"></p><div class="row2"><button class="btn ghost" id="vsNo">先看看</button><button class="btn gold" id="vsGo">接受挑戰</button></div></div></div>
 <div class="modal" id="confirmBox"><div class="box"><h3 id="cfT"></h3><p id="cfP"></p>
   <div class="row2"><button class="btn ghost" id="cfNo">取消</button><button class="btn gold" id="cfYes">確定</button></div></div></div>
 
-<script src="lang.js?v=30"></script>
+<script src="lang.js?v=31"></script>
 <script src="i18n.js?v=16"></script>
-<script src="game.js?v=ebc8b981"></script>
+<script src="game.js?v=b79c64fb"></script>
 </body>
 </html>
