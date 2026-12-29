@@ -239,6 +239,15 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
   #scr-title .best{margin-top:8px}.selhero img{width:40px;height:40px}
 }
 
+/* 難度 */ #btnNext{order:-2;letter-spacing:.04em!important;font-size:18px!important;padding:11px 6px!important}#btnHard{order:-1}
+#diffSel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#diffSel button{min-height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(8,14,18,.8);color:var(--ink);font-size:15px;font-weight:800;touch-action:manipulation}
+#diffSel button.lock{color:#75878b;border-color:rgba(255,255,255,.1)}
+#diffSel button.sel{background:linear-gradient(180deg,#ffd877,#c9902a);color:#3a2205;border-color:#fff0c0}
+#diffSel button.sel:nth-child(2){background:linear-gradient(180deg,#ff9a4a,#b8431a);color:#fff}
+#diffSel button.sel:nth-child(3){background:linear-gradient(180deg,#a04ae0,#4a1680);color:#fff}
+@media (orientation:landscape) and (max-height:560px){#diffSel button{min-height:30px;font-size:13px}}
+
 /* 選關 */
 .stagesel{display:flex;align-items:center;gap:6px;background:rgba(6,14,16,.72);border:1px solid var(--line);border-radius:14px;padding:6px}
 .stagesel .stinfo{flex:1;text-align:center;line-height:1.25;min-width:0}
@@ -315,6 +324,7 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
     <div class="stagesel" id="stageSel"><button id="stPrev" class="stbtn" aria-label="上一關">‹</button>
       <div class="stinfo"><small id="stNo">第一關</small><b id="stName">月光田埂</b><span id="stBoss"></span></div>
       <button id="stNext" class="stbtn" aria-label="下一關">›</button></div>
+    <div id="diffSel" aria-label="難度"><button></button><button></button><button></button></div>
     <button class="btn big" id="btnStart">開始守夜</button>
     <button class="ngbtn" id="btnNight"><img id="ngImg" alt=""><span><b>今晚挑戰</b><small id="ngInfo"></small></span><em id="ngBest"></em></button>
     <div class="row">
@@ -407,6 +417,7 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
   </div>
   <div class="btncol">
     <button class="btn gold" id="btnDouble">領取：香油錢翻倍</button>
+    <button class="btn vs" id="btnHard" style="display:none"></button>
     <button class="btn big" id="btnNext" style="display:none">下一關 ›</button>
     <div class="r2"><button class="btn" id="btnPic">傳成績圖</button><button class="btn vs" id="btnVs">下戰帖給同學</button></div>
   </div>
@@ -426,8 +437,8 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
 <div class="modal" id="confirmBox"><div class="box"><h3 id="cfT"></h3><p id="cfP"></p>
   <div class="row2"><button class="btn ghost" id="cfNo">取消</button><button class="btn gold" id="cfYes">確定</button></div></div></div>
 
-<script src="lang.js?v=32"></script>
+<script src="lang.js?v=33"></script>
 <script src="i18n.js?v=16"></script>
-<script src="game.js?v=e9dbf9a2"></script>
+<script src="game.js?v=ed9b0ed8"></script>
 </body>
 </html>

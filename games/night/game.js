@@ -310,6 +310,15 @@ function nightOf(n) {
   const S = Object.assign({}, S0, { no: '今晚挑戰', mOff: 1.5, waves: WV.mid, events: S0.events.filter(e => e.t < NIGHT_LEN - 25), boss: Object.assign({}, S0.boss, { hp: 7000, bul: 20, bulSpd: 155, dash: 420, spiral: false }) });
   return { n, S, char, rule, label: `${t.m}/${t.d}`, target: 0 };
 }
+/* ---------- 一般關卡的三種難度：過了前一種才開下一種（永久成長越高越需要） ---------- */
+const DIFF = [
+  { name: '一般', key: '', rule: {}, pay: 1, sc: 1 },
+  { name: '困難', key: 'h', rule: { spawn: 1.5, ehp: 2.1, edmg: 2, espd: 1.08, elite: 32, bul: 4 }, pay: 1.5, sc: 1.4 },
+  { name: '惡夢', key: 'n', rule: { spawn: 1.75, ehp: 3.2, edmg: 3, espd: 1.14, elite: 24, bul: 8 }, pay: 2.2, sc: 1.9 },
+];
+const diffMax = id => !save.stageClears[id] ? 0 : (save.dclears || {})[id + 'h'] ? 2 : 1;
+const diffOf = id => Math.min(save.diff || 0, diffMax(id));
+const starsOf = id => (save.stageClears[id] ? 1 : 0) + ((save.dclears || {})[id + 'h'] ? 1 : 0) + ((save.dclears || {})[id + 'n'] ? 1 : 0);
 let SP = null; // 下一局要跑的今晚挑戰；null＝一般關卡
 const todayN = () => dayNum(new Date());
 const nightRec = () => { const n = todayN(); return save.night && save.night.n === n ? save.night : { n, best: 0, plays: 0 }; };
@@ -317,7 +326,7 @@ function scoreNow() {
   if (!G) return 0;
   const bossT = Math.max(0, G.t - G.len); // 魔王打得越快分數越高；拖時間不會多拿分
   const bossPart = G.won ? 3000 + Math.round(Math.max(0, 90 - (G.wonT || bossT))) * 40 + Math.round(clamp(G.p.hp / G.p.maxHp, 0, 1) * 100) * 20 : G.boss ? Math.round(clamp(1 - G.boss.hp / G.boss.maxHp, 0, 1) * 1500) : 0;
-  return G.kills * 10 + Math.floor(Math.min(G.t, G.len)) * 10 + Math.max(G.bestCombo, G.combo) * 5 + bossPart;
+  return (G.kills * 10 + Math.floor(Math.min(G.t, G.len)) * 10 + Math.max(G.bestCombo, G.combo) * 5 + bossPart) * DIFF[G.df].sc | 0;
 }
 const RANKS = [[0, '見習守夜人'], [4000, '巡夜好手'], [9000, '鬼見愁'], [15000, '夜巡隊長'], [21000, '百鬼剋星'], [26000, '守夜傳說']];
 const rankOf = s => RANKS.filter(r => s >= r[0]).pop()[1];
@@ -1133,11 +1142,11 @@ function startRun(force) {
   }
   Music.prefetch(['boss', 'win', 'lose']);
   if ((save.stageSel || 1) > (save.stage || 1)) save.stageSel = save.stage || 1;
-  const S = sp ? sp.S : stageOf(save.stageSel || 1);
+  const S0 = sp ? sp.S : stageOf(save.stageSel || 1), df = sp ? 0 : diffOf(S0.id), S = df ? Object.assign({}, S0, { no: `${S0.no}・${DIFF[df].name}` }) : S0;
   setStageVisual(S.id);
   const cid = sp ? sp.char : owns(save.sel) ? save.sel : 'azhe', meta = sp ? FAIR : save.meta;
   G = {
-    sp, meta, rule: sp ? sp.rule : {}, passed: false, shout: null, lastHit: '',
+    sp, meta, df, rule: sp ? sp.rule : DIFF[df].rule, passed: false, shout: null, lastHit: '',
     state: 'play', t: 0, char: cid, skin: save.skinSel[cid] || 'default', kills: 0, coins: 0, level: 1, xp: 0, xpNeed: xpFor(1), pendingLv: 0,
     p: { x: 0, y: 0, r: 12, hp: 0, maxHp: 0, face: 1, dirx: 1, diry: 0, inv: 0, moving: false, anim: 0, revives: meta.revive || 0 },
     weapons: [], passives: {}, rerolls: (meta.reroll || 0) + (isMonthly() ? 1 : 0),
@@ -1191,7 +1200,7 @@ function spawnEnemy(type, x, y, elite) {
   const d = E[type], e = enemies.get(), m = dm();
   const hpScale = type === 'boss' ? 1 : 1 + m * .34 + m * m * .03;
   e.uid = UID++; e.type = type; e.x = x; e.y = y; e.sz = elite ? 1.6 : 1; e.r = d.r * e.sz;
-  e.maxHp = e.hp = d.hp * hpScale * (elite ? 12 : 1); e.spd = d.spd * (elite ? .9 : 1) * rand(.92, 1.08) * (type === 'boss' ? 1 : G.rule.espd || 1); e.dmg = d.dmg * 1.0 * (elite ? 1.4 : 1) * (1 + m * .05) * (G.sp ? 1.22 * (G.rule.edmg || 1) : 1);
+  e.maxHp = e.hp = d.hp * hpScale * (elite ? 12 : 1) * (G.rule.ehp || 1); e.spd = d.spd * (elite ? .9 : 1) * rand(.92, 1.08) * (type === 'boss' ? 1 : G.rule.espd || 1); e.dmg = d.dmg * 1.0 * (elite ? 1.4 : 1) * (1 + m * .05) * (G.sp ? 1.22 : 1) * (G.rule.edmg || 1);
   e.xp = d.xp; e.kx = e.ky = 0; e.flash = 0; e.slowT = 0; e.slow = 0; e.cdWheel = e.cdAura = e.cdBoom = 0; e.dead = false; e.elite = !!elite; e.ph = rnd() * TAU; e.heavy = !!d.heavy || !!elite;
   e.bt = 0; e.bstate = 0; e.dashX = 0; e.dashY = 0; e.mini = false; e.age = 0; e.raged = false;
   return e;
@@ -1242,7 +1251,7 @@ function spawnBoss() {
   G.bossSpawned = true;
   const a = rnd() * TAU, R = Math.min(VW, VH) * .55;
   G.boss = spawnEnemy('boss', G.p.x + Math.cos(a) * R, G.p.y + Math.sin(a) * R, false);
-  G.boss.maxHp = G.boss.hp = G.S.boss.hp * (1 + G.level * .01);
+  G.boss.maxHp = G.boss.hp = G.S.boss.hp * (1 + G.level * .01) * (G.rule.ehp || 1);
   G.boss.bt = 2.4; G.shake = 10; sfx('boss'); G.card = { t: 2.4, max: 2.4, big: true, top: '魔王降臨', name: G.S.boss.name, col: G.S.boss.bar[1] }; Music.play('boss');
   // 清掉大部分小怪讓王登場
   for (const e of enemies.list) if (e !== G.boss && !e.elite && rnd() < .7) { e.dead = true; burst(e.x, e.y, 4, '#9fd'); }
@@ -1402,7 +1411,7 @@ function bossUpdate(e, dt) {
       const r = rnd();
       if (r < .4) { e.bstate = 1; e.bt = .9; e.dashX = dx / d; e.dashY = dy / d; } // 衝刺預警
       else if (r < .8) { // 彈幕
-        const B = G.S.boss, n = B.bul, off = rnd() * TAU, waves = B.spiral ? 2 : 1;
+        const B = G.S.boss, n = B.bul + (G.rule.bul || 0), off = rnd() * TAU, waves = B.spiral ? 2 : 1;
         for (let k = 0; k < waves; k++) for (let i = 0; i < n; i++) { const a = off + (i + k * .5) / n * TAU, sp = B.bulSpd * (1 - k * .25), b = ebul.get(); b.x = e.x; b.y = e.y; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.life = 5; b.r = 7; }
         e.bt = 2.2;
       } else { // 召喚
@@ -1662,7 +1671,7 @@ function update(dt) {
   for (const b of ebul.list) {
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
     const dx = b.x - p.x, dy = b.y - p.y;
-    if (dx * dx + dy * dy < (b.r + p.r * .7) ** 2) { b.life = 0; if (p.inv <= 0) { G.lastHit = 'bullet'; hurtPlayer(16); } }
+    if (dx * dx + dy * dy < (b.r + p.r * .7) ** 2) { b.life = 0; if (p.inv <= 0) { G.lastHit = 'bullet'; hurtPlayer(Math.round(16 * (G.sp ? 1 : G.rule.edmg || 1))); } }
   }
   ebul.sweep(b => b.life <= 0);
   // 撿東西
@@ -2173,7 +2182,7 @@ function endRun(win) {
   G.state = 'result'; joy.active = false; $('btnPause').style.display = 'none';
   Music.setDuck(1); Music.stinger(win ? 'win' : 'lose');
   const luck = 1 + .1 * (save.meta.luck || 0), mon = isMonthly() ? 1.2 : 1;
-  const earn = Math.round((G.coins + Math.floor(G.kills / 8) + Math.floor(G.t / 6) + (win ? (G.sp ? 500 : 250 + 150 * G.S.id) : 0)) * luck * mon);
+  const earn = Math.round((G.coins + Math.floor(G.kills / 8) + Math.floor(G.t / 6) + (win ? (G.sp ? 500 : 250 + 150 * G.S.id) : 0)) * luck * mon * DIFF[G.df].pay);
   const score = scoreNow(), sp = G.sp; let newBest = false;
   lastEarn = earn; doubled = false;
   save.coins += earn;
@@ -2190,7 +2199,9 @@ function endRun(win) {
     }
   } else { save.sc = save.sc || {}; const o = save.sc[G.S.id] || 0; newBest = o > 0 && score > o; save.sc[G.S.id] = Math.max(o, score); }
   if (win && !sp) {
-    save.stageClears[G.S.id] = true;
+    const old = diffMax(G.S.id); save.stageClears[G.S.id] = true;
+    if (G.df) (save.dclears = save.dclears || {})[G.S.id + DIFF[G.df].key] = true;
+    if (diffMax(G.S.id) > old) goldMsg += `　開啟「${DIFF[diffMax(G.S.id)].name}」難度！`;
     if (G.S.id < STAGES.length) {
       next = stageOf(G.S.id + 1);
       if ((save.stage || 1) < next.id) { save.stage = next.id; goldMsg += `　解鎖${next.no}「${next.name}」！`; }
@@ -2202,6 +2213,7 @@ function endRun(win) {
   $('resTitle').className = 'res-title ' + (win || (sp && sp.target && score > sp.target) ? 'win' : 'lose');
   $('resSub').textContent = sp ? (sp.target ? `對手 ${sp.target.toLocaleString()} 分，你 ${score.toLocaleString()} 分` : `${sp.label} 今晚挑戰・${sp.rule.name}`) + (gift ? `　今日獎勵：香油錢 +${gift}（連續 ${save.nightStreak.c} 天）` : '') : (win ? (next ? `${G.S.boss.name}退散了！` : `${STAGES.length} 關全破！魍神王退散，鬼門關上了。`) : `${G.S.no}撐了 ${fmtTime(G.t)}，再接再厲！`) + goldMsg;
   const nb = $('btnNext'); nb.style.display = next ? '' : 'none'; nb.dataset.next = next ? next.id : '';
+  const hb = $('btnHard'), hd = win && !sp && G.df < diffMax(G.S.id) ? G.df + 1 : 0; hb.style.display = hd ? '' : 'none'; hb.dataset.d = hd; hb.textContent = hd ? `太簡單？挑戰${DIFF[hd].name} ›` : '';
   if (next) nb.textContent = `下一關：${next.name} ›`;
   $('btnAgain').textContent = win && !sp ? '再打一次' : '再挑戰';
   $('resScore').innerHTML = `<small>${rankOf(score)}</small><b>${score.toLocaleString()}</b><span>分</span>${newBest ? '<em>新紀錄！</em>' : ''}`;
@@ -2230,6 +2242,7 @@ function afterRunNav(fn) {
 }
 $('btnAgain').onclick = () => { SP = G && G.sp; afterRunNav(startRun); };
 $('btnNext').onclick = () => { const n = +$('btnNext').dataset.next; if (n) { save.stageSel = n; persist(); } SP = null; afterRunNav(startRun); };
+$('btnHard').onclick = () => { save.diff = +$('btnHard').dataset.d; persist(); SP = null; afterRunNav(startRun); };
 $('btnHome').onclick = () => afterRunNav(goHome);
 $('btnResume').onclick = resumeGame;
 $('btnUlt').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); castUlt(); });
@@ -2456,14 +2469,17 @@ function drawPortrait(cvs, cid, skin, t, locked) {
 function renderStageSel() {
   const max = save.stage || 1; let id = clamp(save.stageSel || 1, 1, STAGES.length);
   const S = stageOf(id), locked = id > max;
-  $('stNo').textContent = S.no + (save.stageClears[id] ? '　✔ 已過關' : '');
+  $('stNo').textContent = S.no + (starsOf(id) ? '　' + '★★★'.slice(0, starsOf(id)) + '☆☆☆'.slice(starsOf(id)) : '');
   $('stName').textContent = locked ? '？？？' : S.name;
   $('stBoss').textContent = locked ? `打倒${stageOf(id - 1).no}的王才能解鎖` : `${S.sub}・王：${S.boss.name}`;
   $('stPrev').disabled = id <= 1; $('stNext').disabled = id >= STAGES.length;
   $('stageSel').classList.toggle('lock', locked);
+  const mx = locked ? -1 : diffMax(id), cur = diffOf(id);
+  document.querySelectorAll('#diffSel button').forEach((d, i) => { d.classList.toggle('sel', !locked && i === cur); d.classList.toggle('lock', i > mx); d.textContent = DIFF[i].name; d.setAttribute('aria-pressed', i === cur); });
   const b = $('btnStart'); b.disabled = locked; b.textContent = locked ? '尚未解鎖' : '開始守夜';
   if (!locked) { if (stageReady(id)) setStageVisual(id); else ensureStage(id).then(() => { if ((save.stageSel || 1) === id && !G) setStageVisual(id); }); }
 }
+document.querySelectorAll('#diffSel button').forEach((d, i) => d.onclick = () => { const id = save.stageSel || 1; if (id > (save.stage || 1)) return; if (i > diffMax(id)) { toast(`先過這一關的「${DIFF[i - 1].name}」，才能挑戰${DIFF[i].name}`); return; } save.diff = i; persist(); renderStageSel(); });
 $('stPrev').onclick = () => { save.stageSel = clamp((save.stageSel || 1) - 1, 1, STAGES.length); persist(); renderStageSel(); };
 $('stNext').onclick = () => { save.stageSel = clamp((save.stageSel || 1) + 1, 1, STAGES.length); persist(); renderStageSel(); };
 function refreshTitle() {
