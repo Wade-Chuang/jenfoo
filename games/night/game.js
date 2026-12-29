@@ -36,6 +36,9 @@ function migrateSave(sv) {
   return sv;
 }
 let save = migrateSave(loadSave());
+// 操作設定（舊存檔沒有這些欄位時用預設值）：vib 震動、num 傷害數字、left 必殺鈕放左邊、auto 必殺技自動放
+const OPT_DEF = { vib: true, num: true, left: false, auto: false };
+const opt = k => save.settings[k] === undefined ? OPT_DEF[k] : save.settings[k];
 // 進度分數：只會增加的數字（過關數為主、出巡次數為輔），不用會花掉的香油錢。雲端存檔衝突時用來比誰玩得多
 function progressOf(sv) {
   if (!sv) return 0;
@@ -1103,6 +1106,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
  * ========================================================= */
 let G = null;
 const BASE_SPEED = 132, BASE_PICKUP = 95;
+const SLOW_MAX = 1; // 選完加持、暫停回來的慢動作緩衝（秒）：讓手指有時間放回螢幕
 const xpFor = l => Math.floor(4.5 + l * 3.4 + Math.pow(l, 1.8) * .45);
 const pv = id => G.passives[id] || 0;
 
@@ -1162,7 +1166,7 @@ function boltAt(x, y, R, dmg) {
 function castUlt() {
   if (!G || G.state !== 'play' || G.ult < 100 || G.won) return;
   const p = G.p, cid = G.char, d = ultDmg(); buildGrid(); // 按鍵時格子可能是舊的
-  G.ult = 0; G.ultLock = G.t + 4.5; G.ultCount = (G.ultCount || 0) + 1; G.ultFx = 1.4; G.flash = .4; // ultLock：放招期間打倒的怪不集氣
+  save.tipUlt = (save.tipUlt || 0) + 1; G.ult = 0; G.ultLock = G.t + 4.5; G.ultCount = (G.ultCount || 0) + 1; G.ultFx = 1.4; G.flash = .4; // ultLock：放招期間打倒的怪不集氣
   p.inv = Math.max(p.inv, 1.6); G.shake = 12; G.hitstop = .1; sfx('ult');
   const later = (t, fn) => G.uq.push({ t: G.t + t, fn });
   switch (cid) {
@@ -1259,7 +1263,7 @@ function hurtEnemy(e, dmg, nx, ny, knock) {
 }
 function killEnemy(e) {
   e.dead = true; G.kills++;
-  if (G.ult < 100 && G.t > (G.ultLock || 0)) { G.ult = Math.min(100, G.ult + (e.type === 'boss' ? 0 : (e.elite ? 10 : .65) * (G.rule.ult || 1))); if (G.ult >= 100) { sfx('ready'); toast('必殺技集滿了！按「必殺」（空白鍵）'); } }
+  if (G.ult < 100 && G.t > (G.ultLock || 0)) { G.ult = Math.min(100, G.ult + (e.type === 'boss' ? 0 : (e.elite ? 10 : .65) * (G.rule.ult || 1))); if (G.ult >= 100) { sfx('ready'); if (!opt('auto')) toast(IS_TOUCH ? '必殺技集滿了！' : '必殺技集滿了！按空白鍵'); } }
   G.combo++; G.comboT = 2.4; if (G.combo % 100 === 0 || G.combo === 50) { const c = G.combo >= 100 ? G.combo / 10 : 0; G.coins += c; G.shout = { t: 1.3, txt: SHOUT[G.combo] || '停不下來！', sub: `連斬 ${G.combo}` + (c ? `・香油錢 +${c}` : '') }; if (G.combo >= 100) G.shake = Math.max(G.shake, 5); }
   sfx('kill');
   const sn = save.seen; if (e.type === 'boss') sn.b[G.S.id] = 1; else sn.e[e.type] = 1;
@@ -1350,10 +1354,14 @@ function openLevelUp() {
   renderChoices(buildChoices());
   showScreen('level');
 }
+let lvAt = 0, lvWait = 350; // 剛跳出來的一瞬間不接受點擊，免得移動中的手指選錯
 function renderChoices(list) {
+  lvAt = performance.now(); lvWait = $('scr-level').classList.contains('show') ? 200 : 350;
+  $('lvTitle').textContent = G.pendingLv > 1 ? `選一個加持（還有 ${G.pendingLv} 次）` : '升級！選一個加持';
+  $('lvBuild').innerHTML = buildHTML();
   const box = $('cards'); box.innerHTML = '';
   G.choices = list; // 測試機器人讀這裡
-  list.forEach(o => { const b = document.createElement('button'); b.className = 'card ' + (o.type === 'e' ? 'c-evo' : o.lv === 1 ? 'c-new' : 'c-up'); b.innerHTML = choiceHTML(o); b.onclick = () => applyChoice(o); box.appendChild(b); });
+  list.forEach(o => { const b = document.createElement('button'); b.className = 'card ' + (o.type === 'e' ? 'c-evo' : o.lv === 1 ? 'c-new' : 'c-up'); b.innerHTML = choiceHTML(o); b.onclick = ev => { if (ev && ev.isTrusted && performance.now() - lvAt < lvWait) return; applyChoice(o); }; box.appendChild(b); });
   const rb = $('btnReroll'); rb.textContent = `重抽（剩 ${G.rerolls}）`; rb.disabled = G.rerolls <= 0; rb.style.display = (G.meta.reroll || isMonthly()) ? '' : 'none';
 }
 function applyChoice(o, silent) {
@@ -1365,7 +1373,7 @@ function applyChoice(o, silent) {
   if (silent) return;
   G.pendingLv--;
   if (G.pendingLv > 0) renderChoices(buildChoices());
-  else { G.state = 'play'; showScreen(null); Music.setDuck(1); }
+  else { G.state = 'play'; G.slow = SLOW_MAX * .6; G.p.inv = Math.max(G.p.inv, .5); showScreen(null); Music.setDuck(1); }
 }
 $('btnReroll').onclick = () => { if (G.rerolls > 0) { G.rerolls--; renderChoices(buildChoices()); } };
 
@@ -1603,6 +1611,7 @@ function update(dt) {
     G.pendingLv += G.startPicks; toast(`${G.S.no}開局加持：先挑 ${G.startPicks} 個加持！`); G.startPicks = 0; openLevelUp(); return;
   }
   if (G.uq.length) { buildGrid(); for (let i = G.uq.length - 1; i >= 0; i--) if (G.t >= G.uq[i].t) { const f = G.uq[i].fn; G.uq.splice(i, 1); f(); } }
+  if (G.ult >= 100 && opt('auto') && !G.won && (G.boss || onScreen().length >= 12)) castUlt();
   if (G.shout && (G.shout.t -= dt) <= 0) G.shout = null;
   if (G.sp && G.sp.target && !G.passed && scoreNow() > G.sp.target) { G.passed = true; G.card = { t: 2, max: 2, big: false, top: '戰帖', name: '超越對手！', col: '#ffe39a' }; sfx('ready'); }
   if (G.card) { G.card.t -= dt; if (G.card.t <= 0) G.card = null; }
@@ -1697,7 +1706,7 @@ function hurtPlayer(dmg) {
   G.dmgTaken = (G.dmgTaken || 0) + dmg; G.hits = (G.hits || 0) + 1;
   if (G.god || G.won) { G.p.inv = .45; return; }
   const p = G.p; p.hp -= dmg; p.inv = .5; G.hurtFlash = .6; G.shake = Math.max(G.shake, 4); sfx('hurt');
-  if (navigator.vibrate && 'ontouchstart' in window) try { navigator.vibrate(25); } catch (e) {}
+  if (navigator.vibrate && opt('vib') && 'ontouchstart' in window) try { navigator.vibrate(25); } catch (e) {}
 }
 function collect(o) {
   o.dead = true;
@@ -1750,7 +1759,7 @@ function render(dt) {
   drawOverlay(g, t);
   if (G) {
     if (G.hurtFlash > 0) { g.fillStyle = `rgba(200,20,20,${G.hurtFlash * .28})`; g.fillRect(0, 0, Wd, Hd); }
-    drawHUD(g); drawTutorial(g); drawBanner(g); drawShout(g); drawCard(g); drawClear(g); drawUltFx(g);
+    drawDanger(g); drawGuide(g); drawHUD(g); drawTutorial(g); drawBanner(g); drawShout(g); drawCard(g); drawClear(g); drawUltFx(g);
     if (joy.active && joy.mode === 'mouse' && G.state === 'play') {
       const pulse = 1 + Math.sin(performance.now() / 140) * .12;
       g.strokeStyle = 'rgba(255,227,154,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(joy.mx, joy.my, 12 * pulse, 0, TAU); g.stroke();
@@ -1775,6 +1784,10 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   for (const o of pickups.list) {
     if (o.x < l || o.x > r || o.y < tp || o.y > bt) continue;
     const s = o.kind === 'xp' ? MISC.gem[o.tier] : MISC[o.kind]; const bob = Math.sin(T * 4 + o.ph) * 1.5;
+    if (GUIDE[o.kind]) { // 寶物：腳下圈圈＋頭上跳動的箭頭（和精英怪的黃光圈分開，才不會認錯）
+      const c = GUIDE[o.kind], y = o.y - s.half - 6 - Math.abs(Math.sin(T * 5)) * 6; g.strokeStyle = c; g.lineWidth = 2; g.globalAlpha = .75; g.beginPath(); g.ellipse(o.x, o.y + s.half * .7, 19, 8, 0, 0, TAU); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.7)'; g.beginPath(); g.moveTo(o.x - 7, y - 8); g.lineTo(o.x + 7, y - 8); g.lineTo(o.x, y); g.closePath(); g.stroke(); g.fill();
+    }
     g.drawImage(s.c, o.x - s.half, o.y - s.half + bob, s.half * 2, s.half * 2);
   }
   // 平安香
@@ -1834,8 +1847,11 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   }
   base(0, 0);
   // 王子彈
-  if (FXI.orb) { g.globalCompositeOperation = 'lighter'; for (const b of ebul.list) { base(b.x, b.y); g.rotate(T * 6); g.drawImage(FXI.orb, -13, -13, 26, 26); } base(0, 0); g.globalCompositeOperation = 'source-over'; }
-  else for (const b of ebul.list) { const s = MISC.ebullet; g.drawImage(s.c, b.x - s.half, b.y - s.half, s.half * 2, s.half * 2); }
+  if (FXI.orb) { g.globalCompositeOperation = 'lighter'; for (const b of ebul.list) { base(b.x, b.y); g.rotate(T * 6); g.drawImage(FXI.orb, -15, -15, 30, 30); } base(0, 0); g.globalCompositeOperation = 'source-over'; }
+  for (const b of ebul.list) { // 紅圈白心：再亂的場面都看得出來要閃
+    g.fillStyle = '#ff2f5e'; g.beginPath(); g.arc(b.x, b.y, 7.5, 0, TAU); g.fill(); g.strokeStyle = 'rgba(40,0,10,.85)'; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 3.4, 0, TAU); g.fill();
+  }
   // 玩家
   base(p.x, p.y);
   if (p.inv > 0 && Math.floor(p.inv * 20) % 2 === 0) g.globalAlpha = .45;
@@ -1845,8 +1861,11 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   g.globalAlpha = 1;
   base(0, 0);
   // 血條
-  const hw = 30; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(p.x - hw / 2 - 1, p.y + 21, hw + 2, 5);
-  g.fillStyle = p.hp / p.maxHp > .35 ? '#4fdc7a' : '#ff5a4a'; g.fillRect(p.x - hw / 2, p.y + 22, hw * clamp(p.hp / p.maxHp, 0, 1), 3);
+  const hw = 40, hf = clamp(p.hp / p.maxHp, 0, 1); // 白色殘影：看得出剛剛被扣了多少
+  p.lag = p.lag === undefined || p.lag < hf ? hf : Math.max(hf, p.lag - .012);
+  g.fillStyle = 'rgba(0,0,0,.75)'; g.fillRect(p.x - hw / 2 - 1.5, p.y + 21, hw + 3, 8);
+  g.fillStyle = '#fff'; g.fillRect(p.x - hw / 2, p.y + 22.5, hw * p.lag, 5);
+  g.fillStyle = hf > .6 ? '#4fdc7a' : hf > .3 ? '#ffc53d' : '#ff4a3a'; g.fillRect(p.x - hw / 2, p.y + 22.5, hw * hf, 5);
   // 粒子
   g.globalCompositeOperation = 'lighter';
   for (const q of parts.list) { if (!q.add || q.x < l || q.x > r || q.y < tp || q.y > bt) continue; g.globalAlpha = q.life / q.max; g.fillStyle = q.col; g.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size); }
@@ -1875,7 +1894,9 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   g.globalCompositeOperation = 'source-over';
   // 傷害數字
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)';
+  const showN = opt('num');
   for (const n of nums.list) {
+    if (!showN && !n.heal) continue;
     g.globalAlpha = Math.min(1, n.life * 2.5);
     g.font = n.heal ? '900 16px sans-serif' : n.crit ? '900 15px sans-serif' : '700 11px sans-serif';
     g.strokeText(n.v, n.x, n.y); g.fillStyle = n.heal ? '#6dff9a' : n.crit ? '#ffd84a' : '#fff'; g.fillText(n.v, n.x, n.y);
@@ -1888,6 +1909,40 @@ function drawBossFx(g, e, T) {
     g.strokeStyle = `rgba(255,60,60,${.3 + Math.sin(T * 30) * .25})`; g.lineWidth = e.r * 1.2; g.lineCap = 'butt';
     g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(e.x + e.dashX * G.S.boss.dash * .55, e.y + e.dashY * G.S.boss.dash * .55); g.stroke(); g.lineCap = 'round';
   }
+}
+
+/* 畫面外的寶物與魔王：在螢幕邊緣畫箭頭指路 */
+const GUIDE = { chest: '#ffd36b', food: '#7dffa8', magnet: '#ff8a7a' };
+const guideArr = [];
+function drawGuide(g) {
+  if (G.state !== 'play' || G.won) return;
+  guideArr.length = 0; const p = G.p;
+  for (const o of pickups.list) if (!o.dead && GUIDE[o.kind]) guideArr.push({ x: o.x, y: o.y, d: (o.x - p.x) ** 2 + (o.y - p.y) ** 2, k: o.kind });
+  guideArr.sort((a, b) => a.d - b.d); if (guideArr.length > 3) guideArr.length = 3;
+  if (G.boss && !G.boss.dead) guideArr.push({ x: G.boss.x, y: G.boss.y, k: 'boss' });
+  if (G.mini && !G.mini.dead) guideArr.push({ x: G.mini.x, y: G.mini.y, k: 'mini' });
+  const L = 26, R = Wd - 26, T = SAFE_T + (Wd < 560 ? 136 : 116), B = Hd - SAFE_B - (G.boss || G.mini ? 76 : 40), left = opt('left'), up = ultTip() ? 196 : 124, side = ultTip() ? 230 : 118;
+  for (const q of guideArr) {
+    const sx = Wd / 2 + (q.x - G.camX) * SCALE, sy = Hd / 2 + (q.y - G.camY) * SCALE;
+    if (sx > 6 && sx < Wd - 6 && sy > SAFE_T + 60 && sy < Hd - 6) continue;
+    const a = Math.atan2(sy - Hd / 2, sx - Wd / 2), x = clamp(sx, L, R); let y = clamp(sy, T, B);
+    if (y > Hd - SAFE_B - up && (left ? x < side : x > Wd - side)) y = Hd - SAFE_B - up; // 讓開必殺鈕
+    const bs = q.k === 'boss', mn = q.k === 'mini', col = bs ? '#ff5a4a' : mn ? '#ffb340' : GUIDE[q.k], r = 17 + Math.sin(G.t * 6) * 1.2;
+    g.save(); g.translate(x, y);
+    g.save(); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(r + 9, 0); g.lineTo(r - 1, -8); g.lineTo(r - 1, 8); g.closePath(); g.fill(); g.restore();
+    g.fillStyle = bs ? 'rgba(90,10,10,.9)' : 'rgba(8,16,20,.88)'; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+    if (bs || mn) { g.font = '900 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff6de'; g.fillText('王', 0, 1); }
+    else { const s = MISC[q.k], z = 14 / s.half; g.drawImage(s.c, -s.half * z, -s.half * z, s.half * 2 * z, s.half * 2 * z); }
+    g.restore();
+  }
+}
+/* 快沒血了：畫面四周跳紅光 */
+let dangerC = null;
+function drawDanger(g) {
+  const p = G.p; if (G.won || p.hp <= 0 || p.hp > p.maxHp * .3) { return; }
+  if (!G.lowTip) { G.lowTip = true; toast('快沒血了！先拉開距離，找燒肉粽'); }
+  if (!dangerC) { dangerC = mk(128, 128); const v = dangerC.getContext('2d'); v.fillStyle = radial(v, 64, 64, 34, 92, [[0, 'rgba(255,30,20,0)'], [.55, 'rgba(255,30,20,.35)'], [1, 'rgba(255,20,10,.95)']]); v.fillRect(0, 0, 128, 128); }
+  g.globalAlpha = .34 + .2 * Math.sin(G.t * 7); g.drawImage(dangerC, 0, 0, Wd, Hd); g.globalAlpha = 1;
 }
 
 /* ---------- 霧、暗角 ---------- */
@@ -1945,7 +2000,8 @@ function drawHUD(g) {
   // 時間
   const remain = G.len - G.t;
   const txt = G.bossSpawned ? G.S.boss.name : fmtTime(remain);
-  g.textAlign = 'center'; g.font = '900 24px sans-serif';
+  g.textAlign = 'center'; let tf = 24; g.font = '900 24px sans-serif';
+  const tw = 2 * Math.min(Wd / 2 - hbx - hbw - 5, Wd / 2 - 63 - 64); while (tf > 13 && g.measureText(txt).width > tw) g.font = `900 ${--tf}px sans-serif`; // 魔王名字長也不壓到兩邊
   g.strokeStyle = '#000'; g.lineWidth = 4; g.strokeText(txt, Wd / 2, top + 30);
   g.fillStyle = G.bossSpawned ? '#ff8a7a' : remain < 30 ? (Math.floor(G.t * 4) % 2 ? '#ff8a7a' : '#fff') : '#fff6de'; g.fillText(txt, Wd / 2, top + 30);
   // 擊殺／香油錢
@@ -1960,10 +2016,9 @@ function drawHUD(g) {
   // 裝備格（6 武器＋6 被動）
   const is = Wd < 420 ? 27 : 32, is2 = Math.round(is * .78), iy = top + 46;
   for (let k = 0; k < 6; k++) {
-    const x = 12 + k * (is + 4), w = G.weapons[k];
+    const x = 12 + k * (is + 4), w = G.weapons[k]; if (!w) break; // 空格不畫，留出視野
     g.fillStyle = 'rgba(0,0,0,.42)'; rr(g, x, iy, is, is, 7); g.fill();
     g.strokeStyle = w && w.evo ? '#ff9af0' : 'rgba(242,193,78,.35)'; g.lineWidth = w && w.evo ? 2 : 1; rr(g, x, iy, is, is, 7); g.stroke();
-    if (!w) continue;
     g.drawImage(ICONS['w_' + w.id].c, x + 1, iy + 1, is - 2, is - 2);
     const bx = x + is - 7, by = iy + is - 6;
     g.fillStyle = w.evo ? '#ff5fd2' : w.lv >= W_MAX ? '#f2c14e' : '#16303a'; g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill();
@@ -1973,9 +2028,8 @@ function drawHUD(g) {
   }
   const pids = Object.keys(G.passives), iy2 = iy + is + 5;
   for (let k = 0; k < 6; k++) {
-    const x = 12 + k * (is2 + 4), id = pids[k];
+    const x = 12 + k * (is2 + 4), id = pids[k]; if (!id) break;
     g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, x, iy2, is2, is2, 6); g.fill();
-    if (!id) continue;
     g.drawImage(ICONS['p_' + id].c, x + 1, iy2 + 1, is2 - 2, is2 - 2);
     drawPips(g, x + 2, iy2 + is2 - 4, is2 - 4, G.passives[id], P_MAX);
   }
@@ -2070,21 +2124,30 @@ function drawBanner(g) { // 開場關卡標題
   g.font = '700 12px sans-serif'; g.fillStyle = '#cfe3df'; g.fillText(G.sp ? `${G.rule.name}：${G.rule.desc}` : `撐 ${Math.round(G.len / 60)} 分鐘，打倒「${G.S.boss.name}」就過關`, Wd / 2, cy + 34);
   g.restore();
 }
+function drawTip(g, cx, cy, l1, l2, a) { // 提示框：寬度跟著字走，不會超出
+  g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = 18; g.font = `900 ${fs}px sans-serif`; while (g.measureText(l1).width > Wd - 60 && fs > 12) g.font = `900 ${--fs}px sans-serif`;
+  const w1 = g.measureText(l1).width; g.font = '700 14px sans-serif'; const w = Math.min(Wd - 20, Math.max(w1, g.measureText(l2).width) + 36);
+  cx = clamp(cx, w / 2 + 10, Wd - w / 2 - 10);
+  g.fillStyle = 'rgba(6,12,16,.82)'; rr(g, cx - w / 2, cy - 32, w, 64, 16); g.fill(); g.strokeStyle = 'rgba(242,193,78,.75)'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = '#e6f0ee'; g.fillText(l2, cx, cy + 15); g.fillStyle = '#ffe39a'; g.font = `900 ${fs}px sans-serif`; g.fillText(l1, cx, cy - 10);
+  g.restore();
+}
+const ultTip = () => G.ult >= 100 && !opt('auto') && (save.tipUlt || 0) < 2 && !G.won;
 function drawTutorial(g) {
-  if (!G.tut || G.tutDone) return;
-  const a = clamp(Math.min(G.t, 8 - G.t), 0, 1); if (a <= 0) return;
-  const touch = matchMedia('(pointer:coarse)').matches;
-  const cx = Wd / 2, cy = Hd - SAFE_B - 120;
-  g.globalAlpha = a;
-  g.fillStyle = 'rgba(6,12,16,.72)'; rr(g, cx - 150, cy - 30, 300, 92, 18); g.fill(); g.strokeStyle = 'rgba(242,193,78,.6)'; g.lineWidth = 1.5; g.stroke();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffe39a'; g.font = '900 17px sans-serif';
-  g.fillText(touch ? '手指按住螢幕拖曳 → 移動' : '按住滑鼠左鍵 → 朝游標跑（或用 WASD）', cx, cy - 8);
-  g.fillStyle = '#d6e4e1'; g.font = '700 13px sans-serif'; g.fillText('攻擊是自動的，專心閃躲、撿綠色靈光升級！', cx, cy + 18);
-  // 小動畫：手指／鍵帽
-  const k = (G.t * 1.2) % 1, hx = cx - 40 + Math.sin(k * TAU) * 40, hy = cy + 44;
-  g.fillStyle = 'rgba(255,227,154,.9)'; g.beginPath(); g.arc(hx, hy, 7, 0, TAU); g.fill();
-  g.strokeStyle = 'rgba(255,227,154,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(cx - 40, hy, 40, Math.PI * .1, Math.PI * .9, true); g.stroke();
-  g.globalAlpha = 1;
+  const cx = Wd / 2, cy = Hd - SAFE_B - (Hd > Wd ? 165 : 56);
+  if (G.state !== 'play') return;
+  if (ultTip()) { // 頭兩次集滿：直接指著按鈕說
+    const L = opt('left'), by = Hd - SAFE_B - 132 + Math.sin(G.t * 6) * 3;
+    drawTip(g, L ? 0 : Wd, by, IS_TOUCH ? '點「必殺」放大招！' : '按空白鍵放大招！', '被包圍的時候最好用', 1); return;
+  }
+  if (!G.tut || G.banner > 0) return;
+  if (G.moved < 1.5) { // 第一步：學會移動（學會之前不會消失）
+    drawTip(g, cx, cy, IS_TOUCH ? '手指按住螢幕，往想去的方向拖' : '按住滑鼠左鍵，角色就朝游標跑', IS_TOUCH ? '哪裡都可以按，不用找搖桿' : '也可以用鍵盤 WASD', 1);
+    const k = Math.sin(G.t * 3), hx = cx + k * 34, hy = cy - 62; g.globalAlpha = .9;
+    g.strokeStyle = 'rgba(255,227,154,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, hy, 24, 0, TAU); g.stroke();
+    g.fillStyle = '#ffe39a'; g.beginPath(); g.arc(hx * .6 + cx * .4, hy, 11, 0, TAU); g.fill(); g.globalAlpha = 1; G.tut2 = G.t;
+  } else if (G.t - (G.tut2 || (G.tut2 = G.t)) < 6 && G.level < 3) drawTip(g, cx, cy, '攻擊是自動的，專心閃就好', '撿綠色靈光可以升級變強', clamp(6 - (G.t - G.tut2), 0, 1));
 }
 function drawPips(g, x, y, w, lv, max) { const pw = (w - (max - 1)) / max; for (let i = 0; i < max; i++) { g.fillStyle = i < lv ? '#f2c14e' : 'rgba(0,0,0,.5)'; g.fillRect(x + i * (pw + 1), y, pw, 2.5); } }
 
@@ -2098,7 +2161,7 @@ function pauseGame() {
   $('btnSfx').textContent = '音效：' + (save.settings.sfx ? '開' : '關'); musicLabel();
   showScreen('pause');
 }
-function resumeGame() { if (G && G.state === 'pause') { G.state = 'play'; showScreen(null); last = performance.now(); Music.setDuck(1); } }
+function resumeGame() { if (G && G.state === 'pause') { G.state = 'play'; G.slow = SLOW_MAX; showScreen(null); last = performance.now(); Music.setDuck(1); } }
 function buildHTML() {
   return G.weapons.map(w => `<span${w.evo ? ' class="evo"' : ''}><img src="${ICONS['w_' + w.id].url}" alt="">${wName(w)} ${w.evo ? '★' : w.lv}</span>`).join('') +
     Object.keys(G.passives).map(id => `<span><img src="${ICONS['p_' + id].url}" alt="">${P[id].name} ${G.passives[id]}</span>`).join('');
@@ -2171,19 +2234,18 @@ $('btnHome').onclick = () => afterRunNav(goHome);
 $('btnResume').onclick = resumeGame;
 $('btnUlt').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioInit(); castUlt(); });
 // 防誤觸：正在拖曳移動時、或剛放開 0.4 秒內，暫停鈕不反應（避免另一根手指或手掌碰到）
-$('btnPause').onclick = () => { if (joy.active || performance.now() - (joy.endT || 0) < 400) return; pauseGame(); };
+let pauseAsk = 0;
+$('btnPause').onclick = () => { const n = performance.now(); if ((joy.active || n - (joy.endT || 0) < 400) && n - pauseAsk > 1500) { pauseAsk = n; toast('再按一次就暫停'); return; } pauseGame(); };
 $('btnQuit').onclick = () => { G.state = 'play'; G.quit = true; endRun(false); };
 $('btnRestart').onclick = () => confirmBox('重新開始', '這一局會重來，已經撿到的香油錢照樣給你。', () => { SP = G.sp; G.state = 'play'; G.quit = true; endRun(false); startRun(); });
 $('btnSfx').onclick = () => { save.settings.sfx = !save.settings.sfx; persist(); $('btnSfx').textContent = '音效：' + (save.settings.sfx ? '開' : '關'); };
-function musicLabel() { const on = Music.on(); $('btnMusic').textContent = '音樂：' + (on ? '開' : '關'); $('btnMusicT').textContent = on ? '♪ 音樂開' : '♪ 音樂關'; $('btnMusicT').classList.toggle('off', !on); }
+function musicLabel() { const on = Music.on(); $('btnMusic').textContent = '音樂：' + (on ? '開' : '關'); $('btnMusicT').textContent = on ? '♪ 開' : '♪ 關'; $('btnMusicT').classList.toggle('off', !on); }
 $('btnMusic').onclick = () => { audioInit(); Music.setOn(!Music.on()); musicLabel(); };
 $('btnMusicT').onclick = () => { audioInit(); Music.setOn(!Music.on()); musicLabel(); };
 // 繁簡切換（切換後重新載入；進行中的這局會結束，所以暫停畫面切換前先確認）
 const LANG = window.I18N ? window.I18N.lang : 'hant';
 $('btnLangT').textContent = LANG === 'hans' ? '繁體' : '简体';
-$('btnLang').textContent = LANG === 'hans' ? '文字：簡體（點我換繁體）' : '文字：繁體（點我換簡體）';
 $('btnLangT').onclick = () => window.I18N && I18N.set(LANG === 'hans' ? 'hant' : 'hans');
-$('btnLang').onclick = () => confirmBox('切換文字', '切換後會重新載入，這一局不會保留。確定要切換嗎？', () => window.I18N && I18N.set(LANG === 'hans' ? 'hant' : 'hans'));
 
 const showAd = () => Promise.resolve(true);
 
@@ -2193,7 +2255,7 @@ const showAd = () => Promise.resolve(true);
 const SCREENS = ['title', 'char', 'meta', 'quest', 'settings', 'level', 'pause', 'result'];
 function showScreen(name) {
   if (name !== 'title') trap();
-  if (name === 'pause' || name === 'result') $('toast').classList.remove('show'); // 戰鬥中的提示不要蓋在這兩頁上
+  if (name === 'pause' || name === 'result' || name === 'level') $('toast').classList.remove('show'); // 戰鬥中的提示不要蓋在這兩頁上
   SCREENS.forEach(s => $('scr-' + s).classList.toggle('show', s === name));
   $('kv').classList.toggle('show', name === 'title' || name === 'char' || name === 'meta' || name === 'quest' || name === 'settings');
   if (name === 'title') refreshTitle();
@@ -2254,6 +2316,11 @@ function renderSettings() {
   if (rs.length) h += '<div class="ds" style="margin-top:8px">最近 20 局</div><table class="logt"><tr><th>日期</th><th>關卡</th><th>角色</th><th>結果</th></tr>' + rs.map(r => `<tr><td>${r.d.slice(5)}</td><td>${stageOf(r.st).no}</td><td>${(CHARS[r.ch] || {}).name || r.ch}</td><td>${r.win ? '過關' : (r.quit ? '放棄 ' : '倒在 ') + fm(r.t)}</td></tr>`).join('') + '</table>';
   $('logBox').innerHTML = h;
 }
+// 操作設定：設定頁和暫停畫面共用
+const OPT_TXT = { vib: v => '震動：' + (v ? '開' : '關'), num: v => '傷害數字：' + (v ? '開' : '關'), left: v => '必殺鈕：' + (v ? '左邊' : '右邊'), auto: v => '必殺技：' + (v ? '自動放' : '自己按') };
+function syncOpt() { document.querySelectorAll('[data-opt]').forEach(b => { b.textContent = OPT_TXT[b.dataset.opt](opt(b.dataset.opt)); if (b.dataset.opt === 'vib' && !navigator.vibrate) b.style.display = 'none'; }); document.body.classList.toggle('lefty', opt('left')); }
+document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { const k = b.dataset.opt; save.settings[k] = !opt(k); persist(); syncOpt(); });
+syncOpt();
 $('setMusic').onclick = () => { audioInit(); Music.setOn(!Music.on()); musicLabel(); renderSettings(); };
 $('setSfx').onclick = () => { save.settings.sfx = !save.settings.sfx; persist(); renderSettings(); };
 $('setLang').onclick = () => window.I18N && I18N.set(I18N.lang === 'hans' ? 'hant' : 'hans');
@@ -2473,7 +2540,7 @@ function renderChars() {
   });
   const c = CHARS[selChar], own = owns(selChar);
   let html = `<div><b>${c.name}</b>・${c.title}</div><div style="color:#c5d3d2">${c.desc}</div>
-    <div>初始武器：<b>${W[c.weapon].name}</b>　特性：<b>${c.bonus}</b>　血量 ${c.hp}</div>
+    <div>初始武器：<b>${W[c.weapon].name}</b></div><div>特性：<b>${c.bonus}</b><span class="nw">　血量 ${c.hp}</span></div>
     <div>必殺技：<b>${ULT[selChar].name}</b>　${ULT[selChar].desc}</div>`;
   if (own) {
     html += `<div class="skins">` + skinsFor(selChar).map(sk => {
@@ -2508,9 +2575,9 @@ function renderMeta() {
   META.forEach(m => {
     const l = save.meta[m.id] || 0, maxed = l >= m.max, cost = metaCost(m, l);
     const d = document.createElement('div'); d.className = 'item';
-    d.innerHTML = `<img src="${ICONS['m_' + m.id].url}" alt=""><div class="tx"><div class="nm">${m.name}</div><div class="ds">${l ? '目前：' + m.info(l) : '尚未修練'}${maxed ? '' : '　→　' + m.info(l + 1)}</div>
+    d.innerHTML = `<img src="${ICONS['m_' + m.id].url}" alt=""><div class="tx"><div class="nm">${m.name}</div><div class="ds">${l ? '現在：' + m.info(l) : ''}${l && !maxed ? '<br>' : ''}${maxed ? '' : '下一級：' + m.info(l + 1)}</div>
       <div class="pips">${Array.from({ length: m.max }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</div></div>
-      <button class="btn small ${maxed ? '' : 'gold'}" ${maxed || save.coins < cost ? 'disabled' : ''}>${maxed ? '已滿' : cost.toLocaleString()}</button>`;
+      <button class="btn small ${maxed ? '' : 'gold'}" ${maxed || save.coins < cost ? 'disabled' : ''}>${maxed ? '已滿' : save.coins < cost ? `還差<br>${(cost - save.coins).toLocaleString()}` : `<i class="coin"></i>${cost.toLocaleString()}`}</button>`;
     d.querySelector('button').onclick = () => { if (maxed || save.coins < cost) return; save.coins -= cost; save.meta[m.id] = l + 1; persist(true); renderMeta(); };
     box.appendChild(d);
   });
@@ -2543,7 +2610,7 @@ function frame(now) {
   if (dt > .15) dt = .15; const sub = Math.ceil(dt / .05) || 1; // 掉格時拆成小步補算，遊戲時間不會變慢
   if (G && G.state === 'play') {
     if (G.hitstop > 0) G.hitstop -= dt;
-    else { const n = G.timeScale || 1; for (let i = 0; i < n * sub && G.state === 'play'; i++) update(dt / sub); }
+    else { const n = G.timeScale || 1; let k = 1; if (G.slow > 0) { k = 1 - .75 * Math.min(1, G.slow / SLOW_MAX * 1.4); G.slow -= dt; } for (let i = 0; i < n * sub && G.state === 'play'; i++) update(dt * k / sub); }
   }
   render(dt);
   requestAnimationFrame(frame);
