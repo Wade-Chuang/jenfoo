@@ -78,8 +78,28 @@ sh:{
  stat:[()=>{const s=R(2,9),a=R(2,20);return[`標準差 ${s}，每個數都加 ${a}，標準差變`,s,[s+a,s*a,s+1]]},
   ()=>{const s=R(2,9),a=R(2,4);return[`標準差 ${s}，每個數都乘 ${a}，標準差變`,s*a,[s,s+a==s*a?s*a+1:s+a,s*a*a]]},
   ()=>{const m=R(5,8)*10,s=R(3,8),k=P([1,2,-1]);return[`平均 ${m}、標準差 ${s}，${m+k*s} 分標準化`,k,[-k,k*s,k+1||3]]}]}};
+/* 每一種題型一句觀念提示，順序要和上面的題型一樣 */
+const TIP={
+el:{calc:['九九乘法：想成幾個幾','個位先加，滿十就進一','個位不夠減，就向十位借','想一想：誰乘除數會等於它','25×4＝100，先湊出一百','先把小數乘 10，再乘剩下的'],
+ geo:['正方形周長＝邊長×4','長方形面積＝長×寬','三角形三個角加起來 180°','直徑＝半徑×2'],
+ alg:['□＝和 − 另一個加數','□＝積 ÷ 另一個數','□＝原來的數 − 剩下的數'],
+ prob:['先算 10% 是多少，再乘倍數','比的兩邊要乘同一個數','幾分之一，就是除以幾'],
+ func:['每次都加一樣多','每次都乘 2','每次都減一樣多'],
+ stat:['三個數加起來，再除以 3','兩個數加起來，再除以 2']},
+jh:{calc:['異號相加：先相減，再看誰的絕對值大','一正一負相乘，答案是負的','負負得正','負數的平方是正的','想：哪個正數的平方等於它','指數是連乘的次數，不是乘以它','減負數，就是加正數','先算絕對值，再減','同底數相除，指數相減'],
+ geo:['畢氏定理：兩股平方和＝斜邊平方','互餘：兩個角加起來 90°','互補：兩個角加起來 180°','底角＝（180°−頂角）÷2','面積比＝邊長比的平方'],
+ alg:['移項要變號','兩邊同除以 x 前面的數','先移常數，再除以 x 前面的數','兩邊同乘以除數'],
+ prob:['分母是全部的球數','「小於」不包含那個數本身','正面、反面的機會一樣大'],
+ func:['把 x 代進去，先乘再加減','負號要跟著一起算','先平方，再乘前面的數'],
+ stat:['先由小排到大，再找中間','全部加起來，再除以個數','眾數是出現最多次的數']},
+sh:{calc:['想：底數的幾次方等於它','log 10ᵏ 就是 k','1/2 次方就是開根號','負一次方就是倒數','i 的次方每 4 個一循環'],
+ geo:['想單位圓上的坐標','長度＝√(x²＋y²)','內積：x 乘 x，加上 y 乘 y','斜率＝y 的差 ÷ x 的差'],
+ alg:['化成同底數，再比指數','餘式定理：找讓除式變 0 的 x 代進去','絕對值是距離：中心加半徑最大'],
+ prob:['C(n, 2)＝n(n−1)÷2','n!＝1×2×…×n','排列有順序：n×(n−1)','每一枚都是 1/2，連乘起來'],
+ func:['整個 x 代進去，再平方','頂點的 y 坐標就是最小值','sin 最大是 1，再乘前面的數'],
+ stat:['全部加同一個數，分散程度不變','全部乘幾倍，標準差就乘幾倍','（分數−平均）÷標準差']}};
 const seen=[];
-const build=(lv,cat,i)=>{let r;for(let k=0;k<10;k++){const L=B[lv][cat];r=L[i==null?R(0,L.length-1):i]();if(!seen.includes(r[0]))break}seen.push(r[0]);if(seen.length>14)seen.shift();
+const build=(lv,cat,i)=>{let r,j0=0;for(let k=0;k<10;k++){const L=B[lv][cat];j0=i==null?R(0,L.length-1):i;r=L[j0]();if(!seen.includes(r[0]))break}seen.push(r[0]);if(seen.length>14)seen.shift();
  const f=v=>typeof v=='number'?sg(v):v,a=f(r[1]),o=[a];for(const v of r[2]){const t=f(v);if(o.length<3&&!o.includes(t))o.push(t)}for(let k=1;o.length<3;k++){const t=typeof r[1]=='number'?f(r[1]+k):fr(k,k+3);if(!o.includes(t))o.push(t)}
- for(let i=2;i>0;i--){const j=R(0,i);[o[i],o[j]]=[o[j],o[i]]}return{q:r[0],a,o}};
-return{B,build,make:(lv,cat='calc')=>build(lv,cat)}})();
+ for(let i=2;i>0;i--){const j=R(0,i);[o[i],o[j]]=[o[j],o[i]]}return{q:r[0],a,o,lv,cat,i:j0,t:TIP[lv][cat][j0]}};
+return{B,TIP,build,make:(lv,cat='calc')=>build(lv,cat)}})();

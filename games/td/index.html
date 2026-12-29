@@ -288,6 +288,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .pz{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:16px}.pz .out{background:linear-gradient(#ff8a7a,#d32f3b 55%,#97142a);border-color:#ffd0c4;color:#fff;font-weight:900}.pz .out:nth-child(3){grid-column:1/-1}#mPz~#mC{width:100%}.box .kp{margin:14px 0 0;font-size:15px}
 @media(max-width:375px){#hud{gap:5px}#hud .w{font-size:13px}#hud span:not(.w){font-size:15px}}
 #tX{position:absolute;left:14px;top:14px;z-index:1}
+#pw{color:inherit;min-height:40px;box-shadow:0 3px 0 #140a24}#pw u{text-decoration:none;color:#ffe9a8;border-left:1px solid #d9a63a88;padding-left:10px;font-weight:900}
+#qz.oops #qA{display:none!important}#qQ.bad{align-content:center;font-size:17px;font-weight:900}#qQ.bad br{display:none}#qQ.bad em{flex-basis:100%;width:100%;font-style:normal;font-size:.88em;color:#ffe9a8;font-weight:700}#qQ.again{border-color:#ffd95a;position:relative;overflow:visible}#qQ.again::before{content:'再戰';position:absolute;left:4px;top:-11px;background:#ffd95a;color:#3b2100;border-radius:6px;padding:1px 6px;font-size:12px;line-height:1.3}
+.ms em,#why em{font-style:normal;font-weight:700}
+.lt{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}.lt button{flex:1;min-height:42px;border-radius:10px;background:#1a0e2ec4;font-weight:900;font-size:16px;border:2px solid #6d50a0}.lt .on{background:var(--gd);color:#3b2100;border-color:#fff3c4}
+.un{display:grid;gap:7px}.un>div{display:flex;align-items:center;gap:9px;background:#1a0e2ec4;border-radius:12px;padding:5px 8px;text-align:left}.un img{width:42px;height:42px;object-fit:contain;flex:none}.un span{flex:1;min-width:0}.un b{font-size:16px}.un i{display:block;height:9px;background:#0d0519;border-radius:9px;overflow:hidden;margin:3px 0}.un i u{display:block;height:100%;border-radius:9px;background:#ffb84a}.un .g u{background:#5fd068}.un .b u{background:#ff7a6e}.un small{font-size:13px}.un button{min-height:44px;padding:6px 10px;font-size:15px;white-space:nowrap}
+.un .z u{background:#7d6a9c}
+@media(max-height:480px) and (orientation:landscape){#game #qz.fight #qQ{position:fixed;z-index:4;top:56px;left:calc((100vw - clamp(232px,34vw,286px))/2);translate:-50% 0;flex:none;width:max-content;max-width:min(440px,calc(100vw - clamp(232px,34vw,286px) - 24px));min-width:120px;min-height:38px;padding:5px 16px;font-size:20px;border-width:3px;pointer-events:none;opacity:.95}#game #qz.fight #qQ.sm{font-size:18px}#game #qz.fight #qQ.bad{font-size:16px;display:block}#game #qz.fight #qQ.bad em{display:block}#game #qz.fight #qA{flex:1;display:flex;gap:5px}#game #qz.fight #qA button{flex:1;width:auto}#game #qz.oops #qA{display:flex!important;opacity:.35}#game #qQ.bad em:empty{display:none}#game #bar .card img{height:29px}#game #bar .card{padding-top:3px;padding-bottom:2px}}
+.us{background:#1a0e2ec4;border-radius:12px;padding:4px 12px;margin:8px 0}.us p{margin:6px 0;font-size:16px}.us b{color:var(--gold)}.us .sub{margin-left:10px;min-height:42px;padding:4px 12px}
 </style>
 </head>
 <body>
@@ -295,7 +303,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  <h1>正賦守城戰</h1>
  <p class="tag">數獸小隊守住教室，挑戰最終大魔王——莊老</p>
  <div id="cast"></div>
- <div id="pw"></div>
+ <button id="pw" aria-label="看單元戰力"></button>
  <div id="homeBtns"><button class="big" id="bStart">開始守城</button><button class="big" id="bDy">今日挑戰</button><nav><button class="sub" id="bHow">怎麼玩</button><button class="sub" id="bBk">故事書</button><button class="sub" id="bDex">圖鑑</button><button class="sub" id="bMs">訂正本</button><button class="sub" id="bSnd">聲音開</button></nav></div>
  <div class="foot"><a href="../" style="color:inherit;display:inline-block;padding:8px 4px">← 放鬆專區</a>　<a href="https://line.me/R/oaMessage/%40chuanglaomath/?%E3%80%90%E9%81%8A%E6%88%B2%E5%BB%BA%E8%AD%B0%E3%80%91%E6%AD%A3%E8%B3%A6%E5%AE%88%E5%9F%8E%E6%88%B0%EF%BC%9A" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:8px 4px">給老師建議</a><br>莊老數學教室｜正賦文理</div>
 </section>
@@ -317,8 +325,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <div id="modal" hidden></div>
 <div id="tale" hidden></div>
 <script src="quiz.js?v=3"></script>
-<script src="quick.js?v=2"></script>
+<script src="quick.js?v=4"></script>
 <script src="story.js?v=5"></script>
-<script src="game.js?v=eb0f7c94"></script>
+<script src="game.js?v=be2318a1"></script>
 </body>
 </html>
