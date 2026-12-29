@@ -1135,6 +1135,7 @@ function recalc() {
 }
 
 function startRun(force) {
+  if (force !== true && !SP && !mathAsked && !mathLv() && typeof QUIZ !== 'undefined') { mathStart = true; renderMath(); $('mathBox').classList.add('show'); trap(); return; } // 沒開數學：每次打開網頁，第一局先問年級
   audioInit();
   const sp = SP, want = sp ? sp.S : stageOf(Math.min(save.stageSel || 1, save.stage || 1));
   if (force !== true && !stageReady(want.id)) { // 這一關的素材還沒下載完：顯示載入中，好了再開（下載失敗也照開，用備用畫面）
@@ -2297,17 +2298,17 @@ function standUp(msg) { // 原地復活：清開身邊的怪
   const p = G.p; p.hp = p.maxHp * .6; p.inv = 2; G.shake = 8; toast(msg);
   for (const e of enemies.list) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 220 && e.type !== 'boss') hurtEnemy(e, 9999, dx / d, dy / d, 0); }
 }
-let mathStart = false; // true＝按「開始守夜」時跳出來的：選完直接開打
+let mathAsked = false, mathStart = false; // true＝按「開始守夜」時跳出來的：選完直接開打
 function renderMath() {
   $('mathClose').style.display = mathStart ? 'none' : ''; $('mathH').textContent = mathStart ? '先選年級，再開打！' : '數學加持';
   const lv = mathLv(), b = $('mathGrid'); b.innerHTML = '';
   [['', '不要數學'], ...Object.keys(M_LV).sort((x, y) => (x === 'el' ? 0 : +x) - (y === 'el' ? 0 : +y)).map(k => [k, M_LV[k]])].forEach(([k, n]) => {
     const d = document.createElement('button'); d.className = 'btn' + (lv === k && !mathStart ? ' gold' : ''); d.textContent = n; d.setAttribute('aria-pressed', lv === k);
-    d.onclick = () => { save.settings.math = k; save.mathSeen = 1; persist(); renderMath(); refreshMath(); if (mathStart) { mathStart = false; $('mathBox').classList.remove('show'); SP = null; startRun(); } }; b.appendChild(d);
+    d.onclick = () => { save.settings.math = k; mathAsked = true; save.mathSeen = 1; persist(); renderMath(); refreshMath(); if (mathStart) { mathStart = false; $('mathBox').classList.remove('show'); SP = null; startRun(); if (!k) toast('這局沒有數學題，想開可以回首頁按「數學」'); } }; b.appendChild(d);
   });
   const D = mathDay(); $('mathDay').textContent = D.n ? `今天答了 ${D.n} 題，答對 ${D.ok} 題` : '';
 }
-function refreshMath() { const lv = mathLv(); $('mathTxt').textContent = lv ? M_LV[lv] : '數學'; $('mathTile').classList.toggle('on', !!lv); $('mathNew').style.display = save.mathSeen ? 'none' : 'flex'; if (ICONS.w_math) $('icMath').src = ICONS.w_math.url; }
+function refreshMath() { const lv = mathLv(); $('ngMath').textContent = lv ? '（不出數學題）' : ''; $('mathTxt').textContent = lv ? '數學：' + M_LV[lv] : '數學：關'; $('mathTile').classList.toggle('on', !!lv); $('mathNew').style.display = save.mathSeen ? 'none' : 'flex'; if (ICONS.w_math) $('icMath').src = ICONS.w_math.url; }
 $('mathTile').onclick = () => { mathStart = false; save.mathSeen = 1; persist(); renderMath(); refreshMath(); $('mathBox').classList.add('show'); trap(); };
 $('mathClose').onclick = () => $('mathBox').classList.remove('show');
 function renderMistakes() { // 結算：這局答題成績＋錯題訂正
@@ -2500,9 +2501,18 @@ $('logExport').onclick = () => {
 $('logClear').onclick = () => confirmBox('清除試玩紀錄', '只會清除這台裝置上的試玩紀錄，遊戲進度、香油錢不受影響。確定清除嗎？', () => { PlayLog.clear(); renderSettings(); toast('試玩紀錄已清除'); });
 function refreshBadge() { const n = questBadge(), b = $('questDot'); b.textContent = n; b.style.display = n ? 'flex' : 'none'; }
 function showLoading(on) { $('stageLoading').classList.toggle('show', !!on); }
+// 手機常留著舊版頁面：在首頁時檢查官網有沒有新版，有就自動換新（只換一次，進度存在手機裡不受影響）
+function checkNew() {
+  const el = document.querySelector('script[src^="game.js"]'), cur = el && /v=(\w+)/.exec(el.getAttribute('src')); if (G || !cur || !/^http/.test(location.protocol) || document.hidden) return;
+  fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const m = /src="game\.js\?v=(\w+)"/.exec(t), u = new URL(location.href); if (G || !m || m[1] === cur[1] || u.searchParams.get('v') === m[1] || document.querySelector('.modal.show')) return;
+    u.searchParams.set('v', m[1]); location.replace(u.href);
+  }).catch(() => {});
+}
+setTimeout(checkNew, 1500); document.addEventListener('visibilitychange', checkNew);
 function goHome() { G = null; $('btnPause').style.display = 'none'; showScreen('title'); Music.play('title'); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showScreen(b.dataset.go));
-$('btnStart').onclick = () => { SP = null; if (save.settings.math === undefined && typeof QUIZ !== 'undefined') { mathStart = true; renderMath(); $('mathBox').classList.add('show'); trap(); return; } startRun(); };
+$('btnStart').onclick = () => { SP = null; startRun(); };
 $('btnNight').onclick = () => { SP = nightOf(todayN()); startRun(); };
 
 /* ---------- 結算：下一個目標、成績圖、戰帖 ---------- */
@@ -2816,7 +2826,7 @@ function boot() {
   }
   window.__survivor = { get G() { return G; }, night: { nightOf, todayN, RULES, scoreNow, makeCard, set SP(v) { SP = v; }, get LR() { return LR; } }, joyRef: joy, pauseGame, resumeGame, quitRun: () => $('btnQuit').click(), resize, SAVE_KEY, sim: { enemies, pickups, ebul, applyChoice, buildChoices, castUlt, update, META, metaCost, EVO, W, P, CHARS, STAGES, ULT, stageOf }, step: n => { for (let i = 0; i < n; i++) if (G && G.state === 'play') update(1 / 60); render(1 / 60); }, music: () => ({ current: Music.current, playing: Music.playing, on: Music.on(), ac: AC && AC.state }), lvUp: () => gainXp(G.xpNeed - G.xp + .01), give: (id, lv, evo) => { let w = G.weapons.find(x => x.id === id); if (!w) w = addWeapon(id); w.lv = lv; w.evo = !!evo; w.s = wStats(w); }, setPassives: o => { G.passives = o; recalc(); }, end: w => endRun(w), save: () => save, startRun, stage: n => { save.stage = Math.max(save.stage || 1, n); save.stageSel = n; persist(); if ($('scr-title').classList.contains('show')) renderStageSel(); }, spawnEnemy, setQuality: q => { quality = q; resize(); },
     bench(frames, fill, noRender) { // 效能測試：同步跑 frames 幀，回傳每幀平均毫秒
-      if (!G) startRun();
+      if (!G) startRun(true);
       if (fill) { for (let i = 0; i < fill; i++) { const [x, y] = spawnRingPos(); spawnEnemy(pickType(rnd() * 10), G.p.x + (x - G.p.x) * rand(.2, 1), G.p.y + (y - G.p.y) * rand(.2, 1), false); } }
       const t0 = performance.now(); let tu = 0;
       for (let i = 0; i < frames; i++) { const a = performance.now(); if (G.state === 'play') { // 簡易機器人：遠離附近怪物、撿經驗
