@@ -1068,6 +1068,7 @@ addEventListener('keydown', e => {
   if (G && G.state === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) pauseGame();
   else if (G && G.state === 'pause' && (e.code === 'Escape' || e.code === 'KeyP')) resumeGame();
   if (G && G.state === 'play' && (e.code === 'Space' || e.code === 'KeyE')) castUlt();
+  if (G && G.state === 'quiz' && !e.repeat) { const n = /^Digit([1-4])$/.exec(e.code), go = $('qzGo'); if (n) { const b = $('qzOps').children[n[1] - 1]; if (b) b.click(); } else if (e.code === 'Enter' && go.style.display !== 'none') { e.preventDefault(); go.click(); } }
   if (G && G.state === 'level' && /^Digit[1-4]$/.test(e.code)) { const b = $('cards').children[+e.code.slice(5) - 1]; if (b) b.click(); }
   if (DEBUG && G && G.state === 'play') {
     if (e.code === 'KeyB' && !G.bossSpawned) { G.t = RUN_LEN - .1; }
@@ -1386,14 +1387,15 @@ function applyChoice(o, silent) {
 }
 $('btnReroll').onclick = () => { if (G.rerolls > 0) { G.rerolls--; renderChoices(buildChoices()); } };
 
-function openChest() {
+function openChest(extra) { // extra：數學加持答對，多拿一個
   sfx('chest');
   spawnFx('dust', G.p.x, G.p.y - 20, 50, 160, .8, 1); spawnFx('ring', G.p.x, G.p.y, 30, 200, .5, .9);
   const ev = evoReady();
-  if (ev.length) { applyChoice({ type: 'e', id: ev[0].id }, true); return; }
-  const n = rnd() < .25 ? 3 : 1; const got = [];
+  const big = !ev.length && rnd() < .25; let n = big ? 3 : 1;
+  if (ev.length) { applyChoice({ type: 'e', id: ev[0].id }, true); if (!extra) return; } else if (extra) n++;
+  const got = [];
   for (let i = 0; i < n; i++) { const c = buildChoices().filter(o => o.type === 'w' ? G.weapons.some(x => x.id === o.id) : true)[0] || { type: 'coin' }; applyChoice(c, true); got.push(c.type === 'w' ? W[c.id].name : c.type === 'p' ? P[c.id].name : c.type === 'heal' ? '燒肉粽' : '香油錢'); }
-  toast('平安福袋：' + got.join('、') + (n === 3 ? '（大吉！）' : ''));
+  toast('平安福袋：' + got.join('、') + (big ? '（大吉！）' : ''));
 }
 
 /* ---------- 王 ---------- */
@@ -1619,6 +1621,8 @@ function update(dt) {
   if (G.startPicks && G.t > .8) { // 開局加持：第二關先選 3 次、第三關先選 6 次
     G.pendingLv += G.startPicks; toast(`${G.S.no}開局加持：先挑 ${G.startPicks} 個加持！`); G.startPicks = 0; openLevelUp(); return;
   }
+  if (mathTick()) return;
+  if ((G.mq || mathOn()) && mqTick(dt)) return;
   if (G.uq.length) { buildGrid(); for (let i = G.uq.length - 1; i >= 0; i--) if (G.t >= G.uq[i].t) { const f = G.uq[i].fn; G.uq.splice(i, 1); f(); } }
   if (G.ult >= 100 && opt('auto') && !G.won && (G.boss || onScreen().length >= 12)) castUlt();
   if (G.shout && (G.shout.t -= dt) <= 0) G.shout = null;
@@ -1701,8 +1705,9 @@ function update(dt) {
 
   if (p.hp <= 0) {
     if (p.revives > 0) {
-      p.revives--; p.hp = p.maxHp * .6; p.inv = 2; G.shake = 8; toast('護體發動！原地復活');
-      for (const e of enemies.list) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 220 && e.type !== 'boss') hurtEnemy(e, 9999, dx / d, dy / d, 0); }
+      p.revives--; standUp('護體發動！原地復活');
+    } else if (mathOn() && !G.mathRev && !G.won) { // 數學加持：每局一次，答對就站起來
+      G.mathRev = true; p.hp = 1; askMath(heroSrc(G.char, G.skin), '倒下了……還沒結束！', '答對這題，原地站起來！', ok => ok ? standUp('答對了！站起來繼續守！') : endRun(false));
     } else endRun(false);
   }
 }
@@ -1724,7 +1729,7 @@ function collect(o) {
     case 'coin': sfx('coin'); G.coins += o.v; break;
     case 'food': { G.foods++; const h = Math.max(30, Math.round(G.p.maxHp * .3)); healPlayer(h); toast(`燒肉粽！回血 ${h}`); break; }
     case 'magnet': for (const q of pickups.list) if (q.kind === 'xp') { q.mag = true; q.sp = 200; } toast('紅包！吸光所有靈光'); break;
-    case 'chest': openChest(); break;
+    case 'chest': if (mathOn() && !G.won && G.t - (G.quizT || -99) > 20) G.chestQ = (G.chestQ || 0) + 1; else openChest(); break; // 20 秒內不連續出題
   }
 }
 
@@ -1768,7 +1773,7 @@ function render(dt) {
   drawOverlay(g, t);
   if (G) {
     if (G.hurtFlash > 0) { g.fillStyle = `rgba(200,20,20,${G.hurtFlash * .28})`; g.fillRect(0, 0, Wd, Hd); }
-    drawDanger(g); drawGuide(g); drawHUD(g); drawTutorial(g); drawBanner(g); drawShout(g); drawCard(g); drawClear(g); drawUltFx(g);
+    drawDanger(g); drawGuide(g); drawHUD(g); drawMq(g); drawTutorial(g); drawBanner(g); drawShout(g); drawCard(g); drawClear(g); drawUltFx(g);
     if (joy.active && joy.mode === 'mouse' && G.state === 'play') {
       const pulse = 1 + Math.sin(performance.now() / 140) * .12;
       g.strokeStyle = 'rgba(255,227,154,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(joy.mx, joy.my, 12 * pulse, 0, TAU); g.stroke();
@@ -2105,7 +2110,7 @@ function drawCard(g) { // 魔王／小王登場名牌
   g.restore();
 }
 function drawShout(g) { // 連斬大字
-  const c = G.shout; if (!c || G.card || G.ultFx > 0) return;
+  const c = G.shout; if (!c || G.card || G.mq || G.ultFx > 0) return;
   const k = 1.3 - c.t, a = Math.min(1, k / .08, c.t / .3), z = 1 + Math.max(0, .16 - k) * 5;
   g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(Wd / 2, Hd * .27 - k * 8); g.scale(z, z); g.rotate(-.04);
   g.font = `900 ${Math.min(50, Wd / 8)}px "Noto Serif TC","PMingLiU",serif`; g.lineWidth = 8; g.strokeStyle = '#4a0f00'; g.strokeText(c.txt, 0, 0); g.fillStyle = '#ffd36b'; g.fillText(c.txt, 0, 0);
@@ -2161,6 +2166,157 @@ function drawTutorial(g) {
 function drawPips(g, x, y, w, lv, max) { const pw = (w - (max - 1)) / max; for (let i = 0; i < max; i++) { g.fillStyle = i < lv ? '#f2c14e' : 'rgba(0,0,0,.5)'; g.fillRect(x + i * (pw + 1), y, pw, 2.5); } }
 
 /* =========================================================
+ *  數學加持（可開關，預設關）：開福袋、倒下復活、魔王半血時答題。題庫是 quiz.js（和守城戰同一份，改題目請改那邊再複製過來）
+ *  今晚挑戰要比分數，為了公平不出題。答題時遊戲完全暫停、不限時。
+ * ========================================================= */
+// 每個題型是哪一年級學的（照 108 課綱；順序對應 quiz.js 的題型順序，新增題型要一起補）
+const Q_GRADE = {
+  jh: [7, 7, 8, 8, 8, 9, 8, 8, 7, 7, 7, 7, 7, 8, 7, 9, 8, 8, 8, 8, 9, 9, 9, 8, 8, 8, 8, 7, 9, 7, 9, 9, 8, 7, 8, 7],
+  sh: [11, 11, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 10, 10, 10, 10, 11, 10, 10, 12, 10, 10, 10, 12, 12, 12, 10, 10, 11, 11, 11, 11, 10, 12],
+};
+const M_LV = { el: '國小', 7: '國一', 8: '國二', 9: '國三', 10: '高一', 11: '高二', 12: '高三' };
+const mathLv = () => typeof QUIZ !== 'undefined' && typeof QUICK !== 'undefined' && M_LV[save.settings.math] ? String(save.settings.math) : '';
+const mathOn = () => !!(G && !G.sp && mathLv());
+const mBag = {};
+function mathMake() { // 七成出本年級、三成複習以前的；同一批題型抽完才會重複
+  const lv = mathLv(); let bank = 'el', ids = QUIZ.B.el.map((_, i) => i), key = 'el';
+  if (lv !== 'el') {
+    bank = +lv < 10 ? 'jh' : 'sh'; const gs = Q_GRADE[bank], own = Math.random() < .7 || +lv === 7 || +lv === 10;
+    ids = gs.map((_, i) => i).filter(i => own ? gs[i] === +lv : gs[i] < +lv); key = lv + own;
+  }
+  if (!mBag[key] || !mBag[key].length) mBag[key] = ids.sort(() => Math.random() - .5);
+  return QUIZ.build(bank, mBag[key].pop());
+}
+/* ---------- 算術符：打鬼途中的速算題（quick.js，和守城戰同一份），三張答案符咒掉在四周，跑去踩對的那張 ---------- */
+const QK_GRADE = {
+  jh: { calc: [7, 7, 7, 7, 8, 7, 7, 7, 7], geo: [8, 8, 8, 8, 9], alg: [7, 7, 7, 7], prob: [9, 9, 9], func: [8, 8, 9], stat: [7, 7, 7] },
+  sh: { calc: [11, 10, 10, 10, 12], geo: [10, 11, 11, 10], alg: [11, 10, 10], prob: [10, 10, 10, 10], func: [10, 10, 11], stat: [10, 10, 10] },
+};
+const MQ_GAP = 20, MQ_LIFE = 20;
+function quickMake() {
+  const lv = mathLv(), bank = lv === 'el' ? 'el' : +lv < 10 ? 'jh' : 'sh', all = [];
+  for (const c in QUICK.B[bank]) QUICK.B[bank][c].forEach((_, i) => all.push([c, i, bank === 'el' ? 0 : QK_GRADE[bank][c][i]]));
+  let own = bank === 'el' ? all : all.filter(x => x[2] === +lv); const ok = bank === 'el' ? all : all.filter(x => x[2] <= +lv);
+  const pool = own.length < 4 || Math.random() < .35 ? ok : own, key = 'q' + lv + (pool === own);
+  if (!mBag[key] || !mBag[key].length) mBag[key] = pool.slice().sort(() => Math.random() - .5);
+  const [c, i] = mBag[key].pop(), q = QUICK.build(bank, c, i);
+  q.txt = /？/.test(q.q) ? q.q : /□/.test(q.q) ? q.q + '，□ 是多少？' : /=/.test(q.q) ? q.q + '，x = ？' : /[\u4e00-\u9fff]/.test(q.q) ? q.q + '？' : q.q + ' = ？';
+  return q;
+}
+function mathMark(ok, rec) {
+  const M = G.math || (G.math = { n: 0, ok: 0, bad: [] }), D = mathDay();
+  M.n++; D.n++; if (ok) { M.ok++; D.ok++; D.streak++; G.coins += 10; } else { D.streak = 0; M.bad.push(rec); } persist(); return D.streak;
+}
+function mqTick(dt) { // 回傳 true＝這一格到此為止（可能跳出升級卡）
+  const p = G.p; let m = G.mq;
+  if (!m) {
+    if (G.mqAt === undefined) G.mqAt = 5;
+    if (G.won || G.startPicks || G.t < G.mqAt || G.banner > 0) return false;
+    const q = quickMake(), R = Math.min(VW * .4, VH * .3, 175), a0 = rnd() * TAU;
+    m = G.mq = { q, t: MQ_LIFE, age: 0, res: 0, opt: q.o.map((s, i) => ({ s, ...(Wd > Hd ? { x: p.x + [1, 0, -1][i] * R * 1.7, y: p.y + [.15, 1, .15][i] * R } : { x: p.x + Math.cos(a0 + i * TAU / 3) * R, y: p.y + Math.sin(a0 + i * TAU / 3) * R }) })) };
+    sfx('ready'); document.body.classList.add('mq'); return false;
+  }
+  m.age += dt;
+  if (m.res) { m.t -= dt; if (m.t <= 0) mqEnd(); return false; }
+  m.t -= dt;
+  if (m.t <= 0 || G.won) { m.res = 3; m.t = 3; m.say = `時間到：答案是 ${m.q.a}`; return false; }
+  if (m.age < .8) return false; // 剛出現先不判定，免得一出來就踩到
+  const o = m.opt.find(o => (o.x - p.x) ** 2 + (o.y - p.y) ** 2 < 36 * 36); if (!o) return false;
+  const ok = o.s === m.q.a, st = mathMark(ok, { q: m.q.txt, ans: m.q.a, why: m.q.t }); m.pick = o;
+  if (!ok) { m.res = 2; m.t = 4.2; m.say = `答案是 ${m.q.a}`; sfx('hurt'); return false; }
+  m.res = 1; m.t = 1.5; m.say = st > 1 ? `答對！連對 ${st} 題` : '答對！落雷！';
+  G.flash = .3; G.shake = 10; sfx('zap'); healPlayer(Math.round(p.maxHp * .06)); spawnFx('ring', p.x, p.y, 40, 420, .7, 1); buildGrid();
+  const L = onScreen().slice().sort((a, b) => (a.x - p.x) ** 2 + (a.y - p.y) ** 2 - (b.x - p.x) ** 2 - (b.y - p.y) ** 2).slice(0, 12), d = ultDmg() * .55;
+  for (const e of L) if (!e.dead) boltAt(e.x, e.y, 46, d);
+  if (G.boss && !G.boss.dead) hurtEnemy(G.boss, G.boss.maxHp * .04, 0, 0, 0);
+  if (st % 3 === 0 && !G.won) openChest(); // 每連對三題，送一個福袋
+  return true;
+}
+function mqEnd() { G.mq = null; G.mqAt = G.t + MQ_GAP; document.body.classList.remove('mq'); }
+function drawMq(g) {
+  const m = G.mq; if (!m || G.ultFx > 0) return;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  // 題目橫幅
+  const cy = SAFE_T + (Hd > Wd ? 134 : 94), max = Math.min(Wd - 20, 520), l2 = m.res ? m.say + (m.res > 1 ? '　' + m.q.t : '') : '踩對的符咒，落雷劈鬼！';
+  let fs = 23; g.font = `900 ${fs}px sans-serif`; while (g.measureText(m.q.txt).width > max - 24 && fs > 13) g.font = `900 ${--fs}px sans-serif`;
+  let f2 = 14; g.font = `800 ${f2}px sans-serif`; while (g.measureText(l2).width > max - 20 && f2 > 10) g.font = `800 ${--f2}px sans-serif`;
+  const w2 = g.measureText(l2).width; g.font = `900 ${fs}px sans-serif`; const w = Math.min(max, Math.max(g.measureText(m.q.txt).width + 34, w2 + 28, 190)), x0 = Wd / 2 - w / 2;
+  g.globalAlpha = Math.min(1, m.age * 5); g.fillStyle = m.res === 1 ? 'rgba(18,84,48,.95)' : m.res ? 'rgba(96,34,20,.95)' : 'rgba(250,242,220,.96)'; rr(g, x0, cy - 29, w, 58, 13); g.fill(); g.strokeStyle = '#c8322a'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = m.res ? '#fff' : '#1d2a2f'; g.fillText(m.q.txt, Wd / 2, cy - 8);
+  g.font = `800 ${f2}px sans-serif`; g.fillStyle = m.res ? '#ffe9a8' : '#a8261c'; g.fillText(l2, Wd / 2, cy + 15);
+  if (!m.res) { g.fillStyle = m.t < 5 ? '#e8412e' : '#2f9e6b'; rr(g, x0 + 10, cy + 24, Math.max(3, (w - 20) * m.t / MQ_LIFE), 3, 1.5); g.fill(); }
+  // 三張答案符咒：在畫面外就貼在邊緣、加箭頭
+  if (m.res !== 1 || m.t > 1) for (const o of m.opt) {
+    if (m.res && o !== m.pick && o.s !== m.q.a) continue;
+    let sx = Wd / 2 + (o.x - G.camX) * SCALE, sy = Hd / 2 + (o.y - G.camY) * SCALE; g.font = '900 21px sans-serif';
+    const bw = Math.max(46, g.measureText(o.s).width + 20), bh = 38, L = bw / 2 + 8, R = Wd - bw / 2 - 8, T = cy + 56, B = Hd - SAFE_B - 34;
+    const off = sx < L - 20 || sx > R + 20 || sy < T - 20 || sy > B + 20, a = Math.atan2(sy - Hd / 2, sx - Wd / 2); if (m.res && off) continue;
+    sx = clamp(sx, L, R); sy = clamp(sy, T, B); const bx = opt('left') ? sx - bw / 2 < 100 : sx + bw / 2 > Wd - 100; if (bx && sy > Hd - SAFE_B - 128) sy = Hd - SAFE_B - 128;
+    const good = m.res && o.s === m.q.a; g.save(); g.globalAlpha = Math.min(1, m.age * 4); g.translate(sx, sy + (off ? 0 : Math.sin(G.t * 5 + o.x) * 3));
+    if (off) { g.save(); g.rotate(a); g.fillStyle = '#ffd36b'; const q = Math.min(bw / 2 / Math.max(.01, Math.abs(Math.cos(a))), bh / 2 / Math.max(.01, Math.abs(Math.sin(a)))); g.beginPath(); g.moveTo(q + 12, 0); g.lineTo(q + 1, -8); g.lineTo(q + 1, 8); g.closePath(); g.fill(); g.restore(); }
+    else { g.strokeStyle = 'rgba(255,211,107,.85)'; g.lineWidth = 3; ell(g, 0, 27, 30, 10); g.stroke(); }
+    g.fillStyle = good ? '#7ff0a8' : m.res ? '#e07a6a' : '#ffe08a'; rr(g, -bw / 2, -bh / 2, bw, bh, 7); g.fill(); g.strokeStyle = '#b3261e'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#b3261e'; g.fillRect(-bw / 2 + 5, -bh / 2 + 4, bw - 10, 2); g.fillRect(-bw / 2 + 5, bh / 2 - 6, bw - 10, 2);
+    g.fillStyle = '#2a0d05'; g.fillText(o.s, 0, 1); g.restore();
+  }
+  g.restore();
+}
+const mathDay = () => { const d = new Date().toDateString(); if (!save.math || save.math.d !== d) save.math = { d, n: 0, ok: 0, streak: (save.math && save.math.streak) || 0 }; return save.math; };
+function askMath(who, title, sub, done) {
+  const q = mathMake(), box = $('quizBox'), at = performance.now(); let picked = false;
+  G.state = 'quiz'; G.quizT = G.t; Music.setDuck(.5); sfx('ready');
+  $('qzImg').src = who; $('qzT').textContent = title; $('qzS').textContent = sub; $('qzQ').textContent = q.q; $('qzR').textContent = ''; $('qzR').className = 'qzr'; $('qzGo').style.display = 'none';
+  const ops = $('qzOps'); ops.innerHTML = '';
+  q.o.forEach(t => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = t;
+    b.onclick = ev => {
+      if (picked || (ev && ev.isTrusted && performance.now() - at < 350)) return; picked = true;
+      const ok = t === q.ans, st = mathMark(ok, q);
+      [...ops.children].forEach(c => { c.disabled = true; if (c.textContent === q.ans) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
+      $('qzR').className = 'qzr ' + (ok ? 'ok' : 'no'); $('qzR').textContent = (ok ? (st > 1 ? `答對了！連對 ${st} 題` : '答對了！') : '差一點，看一下怎麼算：') + '\n' + q.why;
+      sfx(ok ? 'chest' : 'hurt'); const go = $('qzGo'); go.style.display = ''; go.textContent = ok ? '繼續守夜' : '我懂了，繼續';
+      const at2 = performance.now();
+      go.onclick = e2 => { if (e2 && e2.isTrusted && performance.now() - at2 < 350) return; box.classList.remove('show'); G.state = 'play'; G.slow = SLOW_MAX; G.p.inv = Math.max(G.p.inv, .8); Music.setDuck(1); last = performance.now(); done(ok); };
+    };
+    ops.appendChild(b);
+  });
+  $('toast').classList.remove('show'); box.classList.add('show');
+}
+const M_LAO = AS('hero_zhuang');
+function mathTick() { // 回傳 true＝這一格先停下來答題
+  if (!mathOn() || G.won) return false;
+  if (G.chestQ) { const k = G.chestQ; G.chestQ = 0; askMath(ICONS.i_chest ? ICONS.i_chest.url : M_LAO, '平安福袋', '答對，多拿一個加持！', ok => { openChest(ok); for (let i = 1; i < k; i++) openChest(); }); return true; }
+  const b = G.boss;
+  if (b && !b.dead && !G.bossQ && b.hp < b.maxHp * .5) {
+    G.bossQ = true;
+    askMath(M_LAO, '莊老現身出題！', `答對，幫你重創「${G.S.boss.name}」！`, ok => { if (!ok || b.dead) return; G.flash = .4; G.shake = 14; sfx('ult'); spawnFx('ring', b.x, b.y, 40, 420, .8, 1); burst(b.x, b.y, 30, '#ffd36b'); G.card = { t: 1.8, max: 1.8, big: false, top: '答對了', name: '莊老一擊！', col: '#ffe39a' }; hurtEnemy(b, b.maxHp * .2, 0, 0, 0); });
+    return true;
+  }
+  return false;
+}
+function standUp(msg) { // 原地復活：清開身邊的怪
+  const p = G.p; p.hp = p.maxHp * .6; p.inv = 2; G.shake = 8; toast(msg);
+  for (const e of enemies.list) { const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 220 && e.type !== 'boss') hurtEnemy(e, 9999, dx / d, dy / d, 0); }
+}
+let mathStart = false; // true＝按「開始守夜」時跳出來的：選完直接開打
+function renderMath() {
+  $('mathClose').style.display = mathStart ? 'none' : ''; $('mathH').textContent = mathStart ? '先選年級，再開打！' : '數學加持';
+  const lv = mathLv(), b = $('mathGrid'); b.innerHTML = '';
+  [['', '不要數學'], ...Object.keys(M_LV).sort((x, y) => (x === 'el' ? 0 : +x) - (y === 'el' ? 0 : +y)).map(k => [k, M_LV[k]])].forEach(([k, n]) => {
+    const d = document.createElement('button'); d.className = 'btn' + (lv === k && !mathStart ? ' gold' : ''); d.textContent = n; d.setAttribute('aria-pressed', lv === k);
+    d.onclick = () => { save.settings.math = k; save.mathSeen = 1; persist(); renderMath(); refreshMath(); if (mathStart) { mathStart = false; $('mathBox').classList.remove('show'); SP = null; startRun(); } }; b.appendChild(d);
+  });
+  const D = mathDay(); $('mathDay').textContent = D.n ? `今天答了 ${D.n} 題，答對 ${D.ok} 題` : '';
+}
+function refreshMath() { const lv = mathLv(); $('mathTxt').textContent = lv ? M_LV[lv] : '數學'; $('mathTile').classList.toggle('on', !!lv); $('mathNew').style.display = save.mathSeen ? 'none' : 'flex'; if (ICONS.w_math) $('icMath').src = ICONS.w_math.url; }
+$('mathTile').onclick = () => { mathStart = false; save.mathSeen = 1; persist(); renderMath(); refreshMath(); $('mathBox').classList.add('show'); trap(); };
+$('mathClose').onclick = () => $('mathBox').classList.remove('show');
+function renderMistakes() { // 結算：這局答題成績＋錯題訂正
+  const M = G.math, el = $('resMath'); el.innerHTML = ''; if (!M || !M.n) return;
+  const t = document.createElement('div'); t.className = 'rmt'; t.textContent = `數學加持：答對 ${M.ok} / ${M.n} 題` + (M.ok === M.n ? '，全對！' : ''); el.appendChild(t);
+  M.bad.slice(0, 8).forEach(q => { const d = document.createElement('div'); d.className = 'rmq'; [['', q.q], ['b', '答案：' + q.ans], ['small', q.why]].forEach(([k, s]) => { const e = document.createElement(k || 'div'); e.textContent = s; d.appendChild(e); }); el.appendChild(d); });
+}
+
+/* =========================================================
  *  流程：暫停、結算
  * ========================================================= */
 function pauseGame() {
@@ -2179,7 +2335,7 @@ let lastEarn = 0, doubled = false;
 function endRun(win) {
   if (!G || G.state === 'result') return;
   G.endCalls = (G.endCalls || 0) + 1; // 測試用：同一局真正結算了幾次（應該只有 1）
-  G.state = 'result'; joy.active = false; $('btnPause').style.display = 'none';
+  G.state = 'result'; document.body.classList.remove('mq'); joy.active = false; $('btnPause').style.display = 'none';
   Music.setDuck(1); Music.stinger(win ? 'win' : 'lose');
   const luck = 1 + .1 * (save.meta.luck || 0), mon = isMonthly() ? 1.2 : 1;
   const earn = Math.round((G.coins + Math.floor(G.kills / 8) + Math.floor(G.t / 6) + (win ? (G.sp ? 500 : 250 + 150 * G.S.id) : 0)) * luck * mon * DIFF[G.df].pay);
@@ -2220,7 +2376,7 @@ function endRun(win) {
   $('resTip').textContent = !win && !G.quit && TIPS[G.lastHit] ? (G.lastHit === 'bullet' ? '倒在魔王的彈幕' : '倒在「' + (G.lastHit === 'boss' ? G.S.boss.name : E[G.lastHit].name) + '」手上') + '：' + TIPS[G.lastHit] : '';
   LR = { score, sp, win, kills: G.kills, t: G.t, combo: Math.max(G.bestCombo, G.combo), lv: G.level, char: G.char, skin: G.skin, S: G.S, w: G.weapons.map(w => ({ id: w.id, evo: w.evo, lv: w.lv })) };
   $('btnVs').textContent = sp ? '下戰帖給同學' : '玩今晚挑戰';
-  renderGoal();
+  renderGoal(); renderMistakes();
   const bestC = Math.max(G.bestCombo, G.combo);
   $('resHero').src = heroSrc(G.char, G.skin);
   $('resStats').innerHTML = [['撐過時間', fmtTime(G.t)], ['擊退鬼怪', G.kills], ['最高連斬', bestC], ['必殺技', G.ultCount || 0], ['等級', G.level], ['獲得香油錢', '<span id="earnTxt">' + earn + '</span>' + (mon > 1 ? '<small style="font-size:11px;color:#9fb"> 月卡+20%</small>' : '')]]
@@ -2346,7 +2502,7 @@ function refreshBadge() { const n = questBadge(), b = $('questDot'); b.textConte
 function showLoading(on) { $('stageLoading').classList.toggle('show', !!on); }
 function goHome() { G = null; $('btnPause').style.display = 'none'; showScreen('title'); Music.play('title'); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => showScreen(b.dataset.go));
-$('btnStart').onclick = () => { SP = null; startRun(); };
+$('btnStart').onclick = () => { SP = null; if (save.settings.math === undefined && typeof QUIZ !== 'undefined') { mathStart = true; renderMath(); $('mathBox').classList.add('show'); trap(); return; } startRun(); };
 $('btnNight').onclick = () => { SP = nightOf(todayN()); startRun(); };
 
 /* ---------- 結算：下一個目標、成績圖、戰帖 ---------- */
@@ -2425,6 +2581,7 @@ function trap() { if (trapped) return; try { history.pushState({ night: 1 }, '')
 addEventListener('popstate', () => {
   if (!trapped) return; trapped = false;
   const md = document.querySelector('.modal.show:not(#stageLoading)');
+  if (md && md.id === 'quizBox') { trap(); return; } // 答題中不能用返回鍵跳過
   if (md) { if (!md.querySelector('#adSkip')) md.classList.remove('show'); trap(); return; }
   if (G && G.state === 'play') { pauseGame(); trap(); return; }
   if (G && G.state === 'pause') { resumeGame(); trap(); return; }
@@ -2483,7 +2640,7 @@ document.querySelectorAll('#diffSel button').forEach((d, i) => d.onclick = () =>
 $('stPrev').onclick = () => { save.stageSel = clamp((save.stageSel || 1) - 1, 1, STAGES.length); persist(); renderStageSel(); };
 $('stNext').onclick = () => { save.stageSel = clamp((save.stageSel || 1) + 1, 1, STAGES.length); persist(); renderStageSel(); };
 function refreshTitle() {
-  updateCoins(); musicLabel(); renderStageSel(); refreshBadge(); renderNight();
+  updateCoins(); musicLabel(); renderStageSel(); refreshBadge(); renderNight(); refreshMath();
   if (ICONS.i_coin) $('icQuest').src = ICONS.i_coin.url;
   const c = CHARS[save.sel];
   $('heroName').textContent = `${c.name}・${c.title}`;

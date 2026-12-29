@@ -64,7 +64,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .logo-sub{display:inline-block;font-size:12px;letter-spacing:.35em;color:#ffe6a8;background:linear-gradient(90deg,transparent,var(--red2),var(--red),var(--red2),transparent);padding:4px 26px}
 .logo-tag{margin-top:10px;color:#cfe3df;font-size:14px;letter-spacing:.12em;text-shadow:0 1px 6px #000}
 .menu{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;margin-top:3vh}
-.menu .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.menu .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .best{margin-top:12px;color:var(--mute);font-size:12px;text-align:center;line-height:1.7}
 .foot{margin-top:auto;padding-top:10px;color:#5d7378;font-size:11px}
 h2.ttl{margin:6px 0 10px;font-size:22px;letter-spacing:.2em;color:var(--gold2);text-shadow:0 2px 0 #000}
@@ -239,6 +239,23 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
   #scr-title .best{margin-top:8px}.selhero img{width:40px;height:40px}
 }
 
+/* 數學加持 */
+body.mq #toast{top:calc(172px + var(--sat))}
+#mathGrid .btn:first-child{letter-spacing:-.02em;font-size:13px}
+.btn.tile.on{border-color:#7dffa8;color:#b9ffd2;box-shadow:0 0 14px rgba(110,255,170,.3)}
+.modal .box{max-height:94vh;overflow-y:auto;touch-action:pan-y}
+#mathBox p{text-align:left}#mathBox p b{color:var(--gold2)}#mathBox small{color:#a9bcba;display:block;margin-top:6px;font-size:13px}
+.mgt{font-weight:800;color:var(--gold2);margin-bottom:8px}.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.mgrid .btn{padding:0 2px;min-height:44px;font-size:14px;letter-spacing:0}
+.modal .box.qz{max-width:440px;padding:14px}
+.qzh{display:flex;align-items:center;gap:12px;text-align:left}.qzh img{width:58px;height:64px;object-fit:contain}.qzh h3{margin:0!important;font-size:19px}#qzS{color:#b9ffd2;font-size:14px;margin-top:2px}
+#qzQ{font-size:20px;font-weight:800;line-height:1.55;margin:12px 0;padding:14px 10px;border-radius:12px;background:#f7f1df;color:#1d2a2f;user-select:none}
+#qzOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}#qzOps .btn{min-height:54px;font-size:19px;letter-spacing:0;padding:6px}
+#qzOps .btn[disabled]{opacity:.5}#qzOps .btn.right{opacity:1;filter:none;background:linear-gradient(180deg,#3fc27a,#1c7a45);border-color:#b9ffd2;color:#fff}#qzOps .btn.wrong{opacity:1;filter:none;background:linear-gradient(180deg,#b8433a,#6d1c16)}
+.qzr{white-space:pre-line;line-height:1.6;font-size:16px;margin-top:10px;font-weight:700}.qzr:empty{display:none}.qzr.ok{color:#8ff0b0}.qzr.no{color:#ffd9a8}
+#qzGo{width:100%;margin-top:10px;min-height:48px}
+.rmt{text-align:center;font-weight:800;color:#b9ffd2;margin-top:12px;font-size:15px}.rmq{background:var(--panel2);border-radius:10px;padding:9px 11px;margin-top:7px;font-size:14px;line-height:1.55}.rmq b{color:var(--gold2);display:block}.rmq small{color:#c5d3d2;font-size:13px}
+@media (orientation:landscape) and (max-height:560px){.modal .box.qz{max-width:640px;padding:10px 14px}.qzh img{width:40px;height:44px}#qzQ{margin:7px 0;padding:8px;font-size:18px}#qzOps{grid-template-columns:repeat(4,1fr)}#qzOps .btn{min-height:46px;font-size:17px}.qzr{margin-top:6px;font-size:15px}#qzGo{min-height:40px;margin-top:7px;padding:6px}#mathBox .box{max-width:560px!important;padding:10px 16px}#mathBox p{margin-bottom:6px;line-height:1.45}.mgrid{grid-template-columns:repeat(8,1fr)}.mgrid .btn{min-height:38px;font-size:13px}}
+
 /* 難度 */ #btnNext{order:-2;letter-spacing:.04em!important;font-size:18px!important;padding:11px 6px!important}#btnHard{order:-1}
 #diffSel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #diffSel button{min-height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(8,14,18,.8);color:var(--ink);font-size:15px;font-weight:800;touch-action:manipulation}
@@ -274,7 +291,7 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
   #scr-title .btn.tile{padding:5px 4px 6px;font-size:13px}
   #scr-title .btn.tile img{width:30px;height:30px}
   #scr-title .selhero img{width:36px;height:36px}
-  #toast{top:auto;bottom:calc(8px + var(--sab))}
+  #toast,body.mq #toast{top:auto;bottom:calc(8px + var(--sab))}
   .ngbtn{padding:1px 10px 1px 6px}.ngbtn img{width:30px;height:34px}
   .rscore b{font-size:28px}
   #scr-title .menu{gap:5px!important}#scr-title .btn.big{padding:7px 0!important}#scr-title .btn.tile img{width:24px!important;height:24px!important}#scr-title .selhero{padding-top:2px;padding-bottom:2px}#scr-title .selhero img{width:32px!important;height:32px!important}
@@ -331,6 +348,7 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
       <button class="btn tile" data-go="char"><img id="icChar" alt="">角色</button>
       <button class="btn tile" data-go="meta"><img id="icMeta" alt="">成長</button>
       <button class="btn tile" data-go="quest" style="position:relative"><img id="icQuest" alt="">任務<i id="questDot" class="dot"></i></button>
+      <button class="btn tile" id="mathTile" style="position:relative"><img id="icMath" alt=""><span id="mathTxt">數學</span><i id="mathNew" class="dot">新</i></button>
     </div>
   </div>
   <div class="best" id="bestTxt"></div>
@@ -414,6 +432,7 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
     <div class="build" id="resBuild"></div>
     <div class="rtip" id="resTip"></div>
     <button class="btn small rgoal" id="resGoal"></button>
+    <div id="resMath"></div>
   </div>
   <div class="btncol">
     <button class="btn gold" id="btnDouble">領取：香油錢翻倍</button>
@@ -434,11 +453,19 @@ body.lefty #btnUlt{right:auto;left:max(14px,env(safe-area-inset-left))}
 <div id="toast"></div>
 <div class="modal" id="picBox"><div class="box" style="max-width:380px"><img id="picImg" alt="成績圖" style="display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:12px"><div class="row2"><button class="btn ghost" id="picClose">關閉</button><button class="btn gold" id="picShare">分享／存圖</button></div></div></div>
 <div class="modal" id="vsBox"><div class="box"><img id="vsImg" alt="" style="height:120px"><h3>有人向你下戰帖！</h3><p id="vsTxt"></p><div class="row2"><button class="btn ghost" id="vsNo">先看看</button><button class="btn gold" id="vsGo">接受挑戰</button></div></div></div>
+<div class="modal" id="mathBox"><div class="box" style="max-width:380px"><h3 id="mathH">數學加持</h3>
+  <p><b>算術符</b>：打鬼途中會冒出題目，踩對答案就落雷劈鬼，連對三題送福袋<br><b>開福袋</b>多拿一個加持<br><b>倒下</b>時可以原地站起來（每局一次）<br><b>打魔王</b>時莊老現身，幫你重創牠<br><small>後面三種會先暫停讓你慢慢算。答錯都會教你怎麼算，也不扣血。國小是五、六年級的題目。今晚挑戰要比分數，不出題。</small></p>
+  <div class="mgt">選年級，只考學過的</div><div id="mathGrid" class="mgrid"></div><div id="mathDay" class="note"></div>
+  <button class="btn" id="mathClose" style="width:100%;margin-top:10px">好了</button></div></div>
+<div class="modal" id="quizBox"><div class="box qz"><div class="qzh"><img id="qzImg" alt=""><div><h3 id="qzT"></h3><div id="qzS"></div></div></div>
+  <div id="qzQ"></div><div id="qzOps"></div><div id="qzR" class="qzr" aria-live="polite"></div><button class="btn gold" id="qzGo"></button></div></div>
 <div class="modal" id="confirmBox"><div class="box"><h3 id="cfT"></h3><p id="cfP"></p>
   <div class="row2"><button class="btn ghost" id="cfNo">取消</button><button class="btn gold" id="cfYes">確定</button></div></div></div>
 
-<script src="lang.js?v=33"></script>
+<script src="lang.js?v=36"></script>
 <script src="i18n.js?v=16"></script>
-<script src="game.js?v=ed9b0ed8"></script>
+<script src="quiz.js?v=1"></script>
+<script src="quick.js?v=1"></script>
+<script src="game.js?v=e2156ef6"></script>
 </body>
 </html>
