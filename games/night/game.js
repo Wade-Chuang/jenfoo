@@ -1118,6 +1118,10 @@ let G = null;
 const BASE_SPEED = 132, BASE_PICKUP = 95;
 const SLOW_MAX = 1; // 選完加持、暫停回來的慢動作緩衝（秒）：讓手指有時間放回螢幕
 const xpFor = l => Math.floor(4.5 + l * 3.4 + Math.pow(l, 1.8) * .45);
+const MATH_HP = [1.2, 1.1, 1], MATH_DMG = [1.2, 1.1, 1];
+const XP_MATH = [1.8, 1.3, 1.3]; // 開數學時每次升級要先答題、答對又升 2 級，所以升級慢一點：題目不會太密，也不會太快變強
+const xpMath = (S, df) => XP_MATH[df || 0] * (1 + (S.id - 1) * .04); // 後面關卡怪多、升級快，再放慢，題目才不會越來越密
+const xpNeedOf = l => xpFor(l) * (mathOn() ? xpMath(G.S, G.df) : 1);
 const pv = id => G.passives[id] || 0;
 
 function recalc() {
@@ -1136,7 +1140,7 @@ function recalc() {
 
 function startRun(force) {
   if (force !== true && !SP && !mathAsked && !mathLv() && typeof QUIZ !== 'undefined') { mathStart = true; renderMath(); $('mathBox').classList.add('show'); trap(); return; } // 沒開數學：每次打開網頁，第一局先問年級
-  audioInit();
+  audioInit(); $('quizBox').classList.remove('show');
   const sp = SP, want = sp ? sp.S : stageOf(Math.min(save.stageSel || 1, save.stage || 1));
   if (force !== true && !stageReady(want.id)) { // 這一關的素材還沒下載完：顯示載入中，好了再開（下載失敗也照開，用備用畫面）
     showLoading(true); ensureStage(want.id).then(() => { showLoading(false); startRun(true); });
@@ -1148,8 +1152,9 @@ function startRun(force) {
   setStageVisual(S.id);
   const cid = sp ? sp.char : owns(save.sel) ? save.sel : 'azhe', meta = sp ? FAIR : save.meta;
   G = {
-    sp, meta, df, rule: sp ? sp.rule : DIFF[df].rule, passed: false, shout: null, lastHit: '',
-    state: 'play', t: 0, char: cid, skin: save.skinSel[cid] || 'default', kills: 0, coins: 0, level: 1, xp: 0, xpNeed: xpFor(1), pendingLv: 0,
+    sp, meta, df, rule: sp ? sp.rule : mathLv() && (df || S.id > 1) ? Object.assign({}, DIFF[df].rule, { ehp: (DIFF[df].rule.ehp || 1) * (S.id > 6 && df ? .85 : MATH_HP[df]), edmg: (DIFF[df].rule.edmg || 1) * (S.id > 6 && df ? .85 : MATH_DMG[df]) }) : DIFF[df].rule, // 開數學時答對會變強，怪也跟著加強；第一關一般不變，讓新手熟悉；困難、惡夢最後兩關本來就很硬，略降
+    passed: false, shout: null, lastHit: '',
+    state: 'play', t: 0, char: cid, skin: save.skinSel[cid] || 'default', kills: 0, coins: 0, level: 1, xp: 0, xpNeed: xpFor(1) * (!sp && mathLv() ? xpMath(S, df) : 1), pendingLv: 0,
     p: { x: 0, y: 0, r: 12, hp: 0, maxHp: 0, face: 1, dirx: 1, diry: 0, inv: 0, moving: false, anim: 0, revives: meta.revive || 0 },
     weapons: [], passives: {}, rerolls: (meta.reroll || 0) + (isMonthly() ? 1 : 0),
     bossSpawned: false, boss: null, mini: null, miniSpawned: false, won: false, shake: 0, hurtFlash: 0, spawnAcc: 0, nextElite: 45, events: S.events.slice(), camX: 0, camY: 0, timeScale: 1,
@@ -1157,7 +1162,7 @@ function startRun(force) {
     bossWarned: false, lastHudKey: '', foods: 0, minis: 0, elites: 0, evos: 0, ult: 0, ultCount: 0, ultFx: 0, flash: 0, uq: [], combo: 0, comboT: 0, bestCombo: 0, hitstop: 0, dustT: 0, tut: save.runs < 3, tutDone: false, moved: 0
   };
   G.look = lookFor(cid, G.skin);
-  if (G.startPicks) { G.level = 1 + G.startPicks; G.xpNeed = xpFor(G.level); } // 後面關卡從較高等級開始
+  if (G.startPicks) { G.level = 1 + G.startPicks; G.xpNeed = xpNeedOf(G.level); } // 後面關卡從較高等級開始
   [enemies, projs, pickups, parts, nums, bombs, fx, ebul].forEach(p => p.clear());
   recalc(); G.p.hp = G.p.maxHp;
   addWeapon(CHARS[cid].weapon);
@@ -1247,7 +1252,7 @@ function spawnMini() { // 半場小王：大隻精英怪，打倒掉寶
   G.miniSpawned = true;
   const type = G.S.mini, [x, y] = spawnRingPos(), e = spawnEnemy(type, x, y, true);
   e.mini = true; e.sz = 2.4; e.r = E[type].r * e.sz; e.maxHp = e.hp = e.maxHp * 1.5; e.spd *= .85;
-  G.mini = e; G.shake = 6; sfx('mini'); G.card = { t: 1.8, max: 1.8, big: false, top: '小王出現', name: E[type].name + '頭目', col: '#ffe39a' };
+  G.mini = e; G.shake = 6; sfx('mini'); G.card = { t: 1.8, max: 1.8, big: false, top: '小王出現', name: eName(type) + '頭目', col: '#ffe39a' };
 }
 function spawnBoss() {
   G.bossSpawned = true;
@@ -1312,7 +1317,7 @@ function burst(x, y, n, col) {
 /* ---------- 經驗與升級 ---------- */
 function gainXp(v) {
   G.xp += v * G.p.xpMul;
-  while (G.xp >= G.xpNeed) { G.xp -= G.xpNeed; G.level++; G.xpNeed = xpFor(G.level); G.pendingLv++; }
+  while (G.xp >= G.xpNeed) { G.xp -= G.xpNeed; G.level++; G.xpNeed = xpNeedOf(G.level); G.pendingLv++; }
   if (G.pendingLv > 0 && G.state === 'play') openLevelUp();
 }
 function buildChoices() {
@@ -1350,8 +1355,8 @@ function evoHint(o) { // 這張卡和身上的裝備湊得成進化，就明講
 function choiceHTML(o) {
   let icon, name, lv = '', ds, isNew = false;
   if (o.type === 'e') { const e = EVO[o.id]; return `<img src="${ICONS['w_' + o.id].url}" alt=""><div><div class="nm">${e.name}<span class="new evo">進化</span></div><div class="ds">${W[o.id].name}＋${P[e.p].name} → ${e.info}</div></div>`; }
-  if (o.type === 'w') { const d = W[o.id]; icon = ICONS['w_' + o.id].url; name = d.name; isNew = o.lv === 1; lv = isNew ? '' : (o.lv === W_MAX ? 'LV MAX' : 'LV ' + o.lv); ds = d.info(o.lv, d.st(o.lv)); }
-  else if (o.type === 'p') { const d = P[o.id]; icon = ICONS['p_' + o.id].url; name = d.name; isNew = o.lv === 1; lv = isNew ? '' : 'LV ' + o.lv; ds = d.info(o.lv); }
+  if (o.type === 'w') { const d = W[o.id]; icon = ICONS['w_' + o.id].url; name = d.name; isNew = o.nw || o.lv === 1; lv = o.lv === 1 ? '' : (o.lv === W_MAX ? 'LV MAX' : 'LV ' + o.lv); ds = d.info(o.lv, d.st(o.lv)); }
+  else if (o.type === 'p') { const d = P[o.id]; icon = ICONS['p_' + o.id].url; name = d.name; isNew = o.nw || o.lv === 1; lv = o.lv === 1 ? '' : 'LV ' + o.lv; ds = d.info(o.lv); }
   else if (o.type === 'heal') { icon = ICONS.heal.url; name = '燒肉粽'; ds = '回復 50% 血量'; }
   else { icon = ICONS.coin.url; name = '香油錢'; ds = '立即獲得 30 香油錢'; }
   return `<img src="${icon}" alt=""><div><div class="nm">${name}${isNew ? '<span class="new">新</span>' : ''}<span class="lv">${lv}</span></div><div class="ds">${ds}</div>${evoHint(o) ? `<div class="ehint">${evoHint(o)}</div>` : ''}</div>`;
@@ -1362,13 +1367,16 @@ function openLevelUp() {
   G.state = 'level'; sfx('lvl'); Music.setDuck(.6);
   const p = G.p; spawnFx('ring', p.x, p.y, 40, 330, .6, 1); spawnFx('dust', p.x, p.y - 20, 60, 140, .7, .9);
   for (const e of enemies.list) { if (e.dead || e.type === 'boss') continue; const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy) || 1; if (d < 170) { e.kx += dx / d * 420; e.ky += dy / d * 420; } }
+  G.lvUp2 = false;
+  if (lvQuiz()) return;
   renderChoices(buildChoices());
   showScreen('level');
 }
 let lvAt = 0, lvWait = 350; // 剛跳出來的一瞬間不接受點擊，免得移動中的手指選錯
 function renderChoices(list) {
+  if (G.lvUp2) list.forEach(o => { if (o.type === 'w' || o.type === 'p') { o.nw = o.lv === 1; o.lv = Math.min(o.type === 'w' ? W_MAX : P_MAX, o.lv + 1); } }); // 升級題答對：直接升 2 級
   lvAt = performance.now(); lvWait = $('scr-level').classList.contains('show') ? 200 : 350;
-  $('lvTitle').textContent = G.pendingLv > 1 ? `選一個加持（還有 ${G.pendingLv} 次）` : '升級！選一個加持';
+  $('lvTitle').textContent = G.lvUp2 ? '答對了！這張升 2 級' : G.pendingLv > 1 ? `選一個加持（還有 ${G.pendingLv} 次）` : '升級！選一個加持';
   $('lvBuild').innerHTML = buildHTML();
   const box = $('cards'); box.innerHTML = '';
   G.choices = list; // 測試機器人讀這裡
@@ -1377,12 +1385,14 @@ function renderChoices(list) {
 }
 function applyChoice(o, silent) {
   if (o.type === 'e') { const w = G.weapons.find(x => x.id === o.id); w.evo = true; G.evos++; save.seen.ev[o.id] = 1; w.s = wStats(w); G.card = { t: 2, max: 2, big: false, top: '武器進化', name: EVO[o.id].name, col: '#ff9af0' }; G.flash = .3; sfx('ready'); spawnFx('ring', G.p.x, G.p.y, 40, 420, .8, 1); G.shake = 8; }
-  else if (o.type === 'w') { const w = G.weapons.find(x => x.id === o.id); if (w) { w.lv = o.lv; w.s = wStats(w); } else addWeapon(o.id); }
+  else if (o.type === 'w') { const w = G.weapons.find(x => x.id === o.id); if (w) { w.lv = o.lv; w.s = wStats(w); } else { addWeapon(o.id); if (o.lv > 1) { const n = G.weapons.find(x => x.id === o.id); n.lv = o.lv; n.s = wStats(n); } } }
   else if (o.type === 'p') { G.passives[o.id] = o.lv; recalc(); }
   else if (o.type === 'heal') healPlayer(Math.round(G.p.maxHp * .5));
   else G.coins += 30;
   if (silent) return;
+  if (G.lvUp2) { if (o.type !== 'w' && o.type !== 'p') G.coins += 30; G.lvUp2 = false; }
   G.pendingLv--;
+  if (G.pendingLv > 0 && lvQuiz()) return;
   if (G.pendingLv > 0) renderChoices(buildChoices());
   else { G.state = 'play'; G.slow = SLOW_MAX * .6; G.p.inv = Math.max(G.p.inv, .5); showScreen(null); Music.setDuck(1); }
 }
@@ -1420,7 +1430,7 @@ function bossUpdate(e, dt) {
       } else { // 召喚
         const st = G.S.boss.summon;
         for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; spawnEnemy(st, p.x + Math.cos(a) * 260, p.y + Math.sin(a) * 260, false); }
-        toast(`${G.S.boss.name}召喚了${E[st].name}！`); e.bt = 2.5;
+        toast(`${G.S.boss.name}召喚了${eName(st)}！`); e.bt = 2.5;
       }
     }
   } else if (e.bstate === 1) { // 預警
@@ -1620,7 +1630,7 @@ function update(dt) {
     p.dirx = ix / len; p.diry = iy / len; if (Math.abs(p.dirx) > .15) p.face = p.dirx > 0 ? 1 : -1;
   }
   if (G.startPicks && G.t > .8) { // 開局加持：第二關先選 3 次、第三關先選 6 次
-    G.pendingLv += G.startPicks; toast(`${G.S.no}開局加持：先挑 ${G.startPicks} 個加持！`); G.startPicks = 0; openLevelUp(); return;
+    G.pendingLv += G.startPicks; G.lvFree = G.startPicks - 1; toast(`${G.S.no}開局加持：先挑 ${G.startPicks} 個加持！`); G.startPicks = 0; openLevelUp(); return;
   }
   if (mathTick()) return;
   if ((G.mq || mathOn()) && mqTick(dt)) return;
@@ -1750,6 +1760,7 @@ function render(dt) {
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   const l = cx - VW / 2 - 60, r = cx + VW / 2 + 60, tp = cy - VH / 2 - 60, bt = cy + VH / 2 + 60;
   drawGround(g, k, ox, oy);
+  if (G) drawFormulas(g, l, r, tp, bt);
   // 裝飾
   const CH = 420;
   for (let gx = Math.floor(l / CH); gx <= Math.floor(r / CH); gx++) for (let gy = Math.floor(tp / CH); gy <= Math.floor(bt / CH); gy++) {
@@ -1789,6 +1800,46 @@ function render(dt) {
   if (DEBUG) { g.fillStyle = '#0f0'; g.font = '12px monospace'; g.textAlign = 'left'; g.fillText(`FPS ${fpsShow} 怪${enemies.list.length} 彈${projs.list.length} 寶${pickups.list.length} 粒${parts.list.length} Q${quality} x${G ? G.timeScale : 1}`, 8, Hd - 10 - SAFE_B); }
 }
 
+/* ---------- 數學外表：開數學才有。公式只放該年級（和前一個年級）學過的，照 108 課綱 ---------- */
+const MF = {
+  el: ['3 × 8 = 24', '1/2 + 1/3 = 5/6', '底 × 高 ÷ 2', '距離 = 速率 × 時間', '25% = 0.25', '先乘除，後加減', '圓周長 = 直徑 × 3.14', '12 = 2 × 2 × 3'],
+  7: ['(−3) × (−2) = 6', '|−5| = 5', '2x + 3 = 11', '2³ × 2² = 2⁵', 'a(b + c) = ab + ac', 'x : y = 2 : 3', '−(a − b) = −a + b', '10⁻² = 0.01'],
+  8: ['a² + b² = c²', '(a + b)² = a² + 2ab + b²', 'a² − b² = (a + b)(a − b)', '√2 ≈ 1.414', 'y = ax + b', '內角和 = (n − 2) × 180°', '√12 = 2√3', '3² + 4² = 5²'],
+  9: ['y = a(x − h)² + k', 'a : b = c : d', '半圓的圓周角 = 90°', '圓周角 = 弧的一半', '重心 2 : 1', '擲出 6 點的機率 = 1/6', '相似：對應邊成比例'],
+  10: ['x² + y² = r²', 'log 2 ≈ 0.301', 'sin²θ + cos²θ = 1', '10⁰ = 1', '|x − 3| ≤ 2', 'tan θ = sin θ / cos θ', '1 + 2 + … + n = n(n + 1)/2'],
+  11: ['π 弧度 = 180°', 'y = sin x', 'log xy = log x + log y', 'a · b = |a||b| cos θ', 'P(A|B) = P(A∩B) / P(B)', 'ad − bc', 'sin 2θ = 2 sin θ cos θ'],
+  12: ['(x²)′ = 2x', '(xⁿ)′ = n xⁿ⁻¹', '∫ 2x dx = x² + C', 'lim 1/n = 0', 'i² = −1', 'E(X) = np'],
+};
+const MN = { // 怪物的數學名字＋一句提醒（圖鑑用）
+  wisp: ['粗心鬼', '明明會做，卻把數字抄錯，就是牠害的。寫完檢查一遍就能趕走。'], paper: ['跳步鬼', '叫你省略計算過程，結果中間算錯。一步一步寫，牠就沒轍。'],
+  imp: ['負號鬼', '專偷負號，去括號時最愛出現。看到減號先圈起來。'], lantern: ['括號鬼', '讓你忘記加括號。代入負數時，記得先括起來。'],
+  drowned: ['單位鬼', '公分、公尺混在一起算。先把單位換成一樣的。'], stone: ['題目沒看完鬼', '又大又硬，讓你漏看最後一句。先看清楚題目問什麼。'],
+};
+const eName = t => mathLv() && MN[t] ? MN[t][0] : E[t].name;
+let mfKey = '', mfSpr = [], mfTag = [], mfA = .8;
+function buildMathLook(lv) {
+  mfKey = lv; const o = ['el', '7', '8', '9', '10', '11', '12'], i = o.indexOf(lv), list = MF[lv].concat(i > 0 ? MF[o[i - 1]].slice(0, 4) : []);
+  mfSpr = list.map(t0 => {
+    const t = window.I18N ? I18N.conv(t0) : t0, c = mk(8, 8), m = c.getContext('2d'), F = '700 40px "Segoe Print","Comic Sans MS","Noto Sans TC",sans-serif'; m.font = F;
+    const w = Math.ceil(m.measureText(t).width) + 24; c.width = w; c.height = 72; const q = c.getContext('2d'); q.font = F; q.textBaseline = 'middle'; q.fillStyle = '#f4f1e4'; q.fillText(t, 12, 38);
+    q.globalCompositeOperation = 'destination-out'; q.fillStyle = 'rgba(0,0,0,.5)'; for (let k = 0; k < w * 1.4; k++) q.fillRect(sfxRnd() * w, sfxRnd() * 72, 2, 1.5); // 粉筆的顆粒感
+    return { c, w: w / 2, h: 36 };
+  });
+  if (!mfTag.length) mfTag = ['+', '−', '×', '÷', '√', '?', '=', '%'].map(t => {
+    const c = mk(48, 48), q = c.getContext('2d'); q.fillStyle = '#17402f'; q.beginPath(); q.arc(24, 24, 20, 0, TAU); q.fill(); q.strokeStyle = '#d9b26a'; q.lineWidth = 4; q.stroke();
+    q.fillStyle = '#fff'; q.font = '900 28px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 24, 26); return c;
+  });
+}
+function drawFormulas(g, l, r, tp, bt) { // 地上的粉筆公式
+  const lv = mathLv(); if (!lv) return; if (mfKey !== lv) buildMathLook(lv);
+  const C = 230, tgt = G.mq ? .22 : .8; mfA += (tgt - mfA) * .12; g.globalAlpha = mfA; // 出題時變淡，別搶走答案符咒
+  for (let gx = Math.floor(l / C) - 1; gx <= Math.floor(r / C); gx++) for (let gy = Math.floor(tp / 130); gy <= Math.floor(bt / 130); gy++) {
+    if ((gx + gy) % 2 || hash2(gx + 31, gy - 17) > .85) continue;
+    const s = mfSpr[Math.floor(hash2(gx - 9, gy + 23) * mfSpr.length)], x = gx * C + hash2(gx + 3, gy) * 60, y = gy * 130 + hash2(gx, gy - 8) * 80 + 20;
+    g.drawImage(s.c, x, y, s.w, s.h);
+  }
+  g.globalAlpha = 1;
+}
 function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   const p = G.p, T = G.t;
   // 玩家腳下暖光
@@ -1813,7 +1864,7 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
     for (let i = 0; i < 3; i++) { const a = T * .8 + i * 2.1; g.fillStyle = 'rgba(220,200,255,.35)'; g.beginPath(); g.arc(p.x + Math.cos(a) * R * .8, p.y + Math.sin(a) * R * .8, 3, 0, TAU); g.fill(); }
   }
   // 影子
-  const sh = MISC.shadow, L = enemies.list;
+  const sh = MISC.shadow, L = enemies.list, mTag = quality > 0 && !G.mq && !!mathLv() && mfTag.length > 0;
   for (let i = 0; i < L.length; i++) { const e = L[i]; if (e.x < l || e.x > r || e.y < tp || e.y > bt) continue; const w = e.r * 2.3; g.drawImage(sh.c, e.x - w / 2, e.y + e.r * .7 - w * .17, w, w * .34); }
   g.drawImage(sh.c, p.x - 17, p.y + 9, 34, 12);
   // 腳步灰塵
@@ -1832,6 +1883,9 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
       g.drawImage(left ? s.cL : s.c, dx0, dy0, w * sq, h / sq);
       if (e.flash > 0) { g.globalAlpha = Math.min(1, e.flash / .07) * (e.type === 'boss' ? .3 : .75); g.drawImage(left ? s.fL : s.f, dx0, dy0, w * sq, h / sq); g.globalAlpha = 1; }
     } else { const h = s.half * e.sz; g.drawImage(e.flash > 0 ? s.f : s.c, e.x - h, e.y - h + bob, h * 2, h * 2); }
+    if (mfKey && mTag && s.img && (e.elite || e.type === 'boss' || e.uid % 3 === 0)) { // 數學符號牌
+      const z = e.type === 'boss' ? 40 : e.mini ? 34 : e.elite ? 28 : 21; g.drawImage(mfTag[(e.uid * 5 >> 2) % mfTag.length], e.x - z / 2, e.y + e.r * .8 - s.h * e.sz - z * .75 + bob * .5, z, z);
+    }
     if (e.elite || e.type === 'boss') { if (e.type !== 'boss' && !e.mini) { const bw = e.r * 2; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(e.x - bw / 2, e.y - e.r - 10, bw, 4); g.fillStyle = '#f2c14e'; g.fillRect(e.x - bw / 2, e.y - e.r - 10, bw * clamp(e.hp / e.maxHp, 0, 1), 4); } }
   }
   // 拋物線鞭炮
@@ -2069,7 +2123,7 @@ function drawHUD(g) {
     const e = BE, w = Math.min(420, Wd - 200), x = (Wd - w) / 2, y = Hd - SAFE_B - 30, isB = e === G.boss; // 左右各留 100，讓開右下角必殺鈕
     g.fillStyle = 'rgba(0,0,0,.65)'; rr(g, x - 2, y - 2, w + 4, 14, 6); g.fill();
     g.fillStyle = lin(g, x, 0, x + w, 0, isB ? [[0, G.S.boss.bar[0]], [1, G.S.boss.bar[1]]] : [[0, '#c9902a'], [1, '#ffe39a']]); rr(g, x, y, Math.max(6, w * clamp(e.hp / e.maxHp, 0, 1)), 10, 5); g.fill();
-    if (!isB) { g.font = '900 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; const nm = `小王・${E[e.type].name}頭目`; g.strokeText(nm, Wd / 2, y - 9); g.fillStyle = '#ffe39a'; g.fillText(nm, Wd / 2, y - 9); }
+    if (!isB) { g.font = '900 11px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; const nm = `小王・${eName(e.type)}頭目`; g.strokeText(nm, Wd / 2, y - 9); g.fillStyle = '#ffe39a'; g.fillText(nm, Wd / 2, y - 9); }
     else { g.font = '900 12px sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#000'; g.strokeText(G.S.boss.name, Wd / 2, y - 9); g.fillStyle = '#ffd0c8'; g.fillText(G.S.boss.name, Wd / 2, y - 9); }
     g.font = '900 10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeText(Math.ceil(e.hp).toLocaleString(), Wd / 2, y + 5.5); g.fillText(Math.ceil(e.hp).toLocaleString(), Wd / 2, y + 5.5);
   }
@@ -2148,7 +2202,7 @@ function drawTip(g, cx, cy, l1, l2, a) { // 提示框：寬度跟著字走，不
   g.fillStyle = '#e6f0ee'; g.fillText(l2, cx, cy + 15); g.fillStyle = '#ffe39a'; g.font = `900 ${fs}px sans-serif`; g.fillText(l1, cx, cy - 10);
   g.restore();
 }
-const ultTip = () => G.ult >= 100 && !opt('auto') && (save.tipUlt || 0) < 2 && !G.won;
+const ultTip = () => G.ult >= 100 && !opt('auto') && (save.tipUlt || 0) < 2 && !G.won && !G.mq;
 function drawTutorial(g) {
   const cx = Wd / 2, cy = Hd - SAFE_B - (Hd > Wd ? 165 : 56);
   if (G.state !== 'play') return;
@@ -2193,7 +2247,7 @@ const QK_GRADE = {
   jh: { calc: [7, 7, 7, 7, 8, 7, 7, 7, 7], geo: [8, 8, 8, 8, 9], alg: [7, 7, 7, 7], prob: [9, 9, 9], func: [8, 8, 9], stat: [7, 7, 7] },
   sh: { calc: [11, 10, 10, 10, 12], geo: [10, 11, 11, 10], alg: [11, 10, 10], prob: [10, 10, 10, 10], func: [10, 10, 11], stat: [10, 10, 10] },
 };
-const MQ_GAP = 20, MQ_LIFE = 20;
+const MQ_GAP = 35, MQ_LIFE = 20;
 function quickMake() {
   const lv = mathLv(), bank = lv === 'el' ? 'el' : +lv < 10 ? 'jh' : 'sh', all = [];
   for (const c in QUICK.B[bank]) QUICK.B[bank][c].forEach((_, i) => all.push([c, i, bank === 'el' ? 0 : QK_GRADE[bank][c][i]]));
@@ -2235,7 +2289,7 @@ function mqTick(dt) { // 回傳 true＝這一格到此為止（可能跳出升�
 }
 function mqEnd() { G.mq = null; G.mqAt = G.t + MQ_GAP; document.body.classList.remove('mq'); }
 function drawMq(g) {
-  const m = G.mq; if (!m || G.ultFx > 0) return;
+  const m = G.mq; if (!m || G.ultFx > 0 || G.state !== 'play') return; // 升級、暫停時收起，畫面上一次只有一題
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   // 題目橫幅
   const cy = SAFE_T + (Hd > Wd ? 134 : 94), max = Math.min(Wd - 20, 520), l2 = m.res ? m.say + (m.res > 1 ? '　' + m.q.t : '') : '踩對的符咒，落雷劈鬼！';
@@ -2262,19 +2316,31 @@ function drawMq(g) {
   g.restore();
 }
 const mathDay = () => { const d = new Date().toDateString(); if (!save.math || save.math.d !== d) save.math = { d, n: 0, ok: 0, streak: (save.math && save.math.streak) || 0 }; return save.math; };
-function askMath(who, title, sub, done) {
-  const q = mathMake(), box = $('quizBox'), at = performance.now(); let picked = false;
-  G.state = 'quiz'; G.quizT = G.t; Music.setDuck(.5); sfx('ready');
+// 每次升級先答一題短題，答對這次的加持升 2 級；開局一次連挑好幾個時只問第一題。回傳 true＝先答題
+function lvQuiz() {
+  if (!mathOn()) return false;
+  if (G.lvAsked && G.lvFree > 0) { G.lvFree--; return false; }
+  G.lvAsked = true; const q = quickMake();
+  askMath(heroSrc(G.char, G.skin), '升級！先答一題', '答對，這次的加持直接升 2 級！', ok => {
+    G.lvUp2 = ok; if (!G.mq) G.mqAt = Math.max(G.mqAt || 5, G.t + 6); renderChoices(buildChoices()); showScreen('level');
+  }, { q: q.txt, ans: q.a, o: q.o, why: q.t });
+  return true;
+}
+function askMath(who, title, sub, done, lvq) { // lvq＝升級題：答完接著選卡，不回到打鬼
+  const q = lvq || mathMake(), box = $('quizBox'), at = performance.now(); let picked = false;
+  G.state = 'quiz'; if (!lvq) G.quizT = G.t; if (lvq) showScreen(null); Music.setDuck(.5); sfx('ready');
   $('qzImg').src = who; $('qzT').textContent = title; $('qzS').textContent = sub; $('qzQ').textContent = q.q; $('qzR').textContent = ''; $('qzR').className = 'qzr'; $('qzGo').style.display = 'none';
-  const ops = $('qzOps'); ops.innerHTML = '';
+  const ops = $('qzOps'); ops.innerHTML = ''; ops.classList.toggle('three', q.o.length === 3);
   q.o.forEach(t => {
     const b = document.createElement('button'); b.className = 'btn'; b.textContent = t;
     b.onclick = ev => {
       if (picked || (ev && ev.isTrusted && performance.now() - at < 350)) return; picked = true;
       const ok = t === q.ans, st = mathMark(ok, q);
       [...ops.children].forEach(c => { c.disabled = true; if (c.textContent === q.ans) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
-      $('qzR').className = 'qzr ' + (ok ? 'ok' : 'no'); $('qzR').textContent = (ok ? (st > 1 ? `答對了！連對 ${st} 題` : '答對了！') : '差一點，看一下怎麼算：') + '\n' + q.why;
-      sfx(ok ? 'chest' : 'hurt'); const go = $('qzGo'); go.style.display = ''; go.textContent = ok ? '繼續守夜' : '我懂了，繼續';
+      $('qzR').className = 'qzr ' + (ok ? 'ok' : 'no'); $('qzR').textContent = (ok ? (st > 1 ? `答對了！連對 ${st} 題` : '答對了！') : '差一點，看一下怎麼算：') + (lvq && ok ? '' : '\n' + q.why);
+      sfx(ok ? 'chest' : 'hurt'); const go = $('qzGo');
+      if (lvq) { const R0 = G, nx = () => { if (G !== R0 || G.state !== 'quiz' || !box.classList.contains('show')) return; box.classList.remove('show'); G.state = 'level'; Music.setDuck(.6); done(ok); }; // 答對自動接著選卡，答錯看完解法再按
+        if (ok) { setTimeout(nx, 650); return; } const at3 = performance.now(); go.style.display = ''; go.textContent = '我懂了，選加持'; go.onclick = e3 => { if (!(e3 && e3.isTrusted && performance.now() - at3 < 350)) nx(); }; return; } go.style.display = ''; go.textContent = ok ? '繼續守夜' : '我懂了，繼續';
       const at2 = performance.now();
       go.onclick = e2 => { if (e2 && e2.isTrusted && performance.now() - at2 < 350) return; box.classList.remove('show'); G.state = 'play'; G.slow = SLOW_MAX; G.p.inv = Math.max(G.p.inv, .8); Music.setDuck(1); last = performance.now(); done(ok); };
     };
@@ -2462,7 +2528,7 @@ function renderQuest() {
   } else {
     const sn = save.seen, imgOf = src => `<img src="${src}" alt="" class="cimg">`, unk = '<div class="cunk">？</div>';
     box.insertAdjacentHTML('beforeend', '<div class="ctitle">鬼怪</div>');
-    ENEMY_IDS.forEach(k => sn.e[k] ? row(imgOf(AS('enemy_' + k)), E[k].name, LORE[k]) : row(unk, '？？？', '還沒遇過', null, null, false, null, true));
+    ENEMY_IDS.forEach(k => sn.e[k] ? row(imgOf(AS('enemy_' + k)), E[k].name + (mathLv() ? '・' + MN[k][0] : ''), mathLv() ? MN[k][1] : LORE[k]) : row(unk, '？？？', '還沒遇過', null, null, false, null, true));
     box.insertAdjacentHTML('beforeend', '<div class="ctitle">魔王</div>');
     STAGES.forEach(S => sn.b[S.id] ? row(imgOf(AS(S.boss.img)), S.boss.name, `${S.no}${S.name}的魔王。`) : row(unk, '？？？', `${S.no}的魔王，打倒後解鎖`, null, null, false, null, true));
     box.insertAdjacentHTML('beforeend', '<div class="ctitle">武器與進化</div>');

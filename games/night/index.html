@@ -249,7 +249,7 @@ body.mq #toast{top:calc(172px + var(--sat))}
 .modal .box.qz{max-width:440px;padding:14px}
 .qzh{display:flex;align-items:center;gap:12px;text-align:left}.qzh img{width:58px;height:64px;object-fit:contain}.qzh h3{margin:0!important;font-size:19px}#qzS{color:#b9ffd2;font-size:14px;margin-top:2px}
 #qzQ{font-size:20px;font-weight:800;line-height:1.55;margin:12px 0;padding:14px 10px;border-radius:12px;background:#f7f1df;color:#1d2a2f;user-select:none}
-#qzOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}#qzOps .btn{min-height:54px;font-size:19px;letter-spacing:0;padding:6px}
+#qzOps.three{grid-template-columns:repeat(3,1fr)!important}#qzOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}#qzOps .btn{min-height:54px;font-size:19px;letter-spacing:0;padding:6px}
 #qzOps .btn[disabled]{opacity:.5}#qzOps .btn.right{opacity:1;filter:none;background:linear-gradient(180deg,#3fc27a,#1c7a45);border-color:#b9ffd2;color:#fff}#qzOps .btn.wrong{opacity:1;filter:none;background:linear-gradient(180deg,#b8433a,#6d1c16)}
 .qzr{white-space:pre-line;line-height:1.6;font-size:16px;margin-top:10px;font-weight:700}.qzr:empty{display:none}.qzr.ok{color:#8ff0b0}.qzr.no{color:#ffd9a8}
 #qzGo{width:100%;margin-top:10px;min-height:48px}
@@ -454,7 +454,7 @@ body.mq #toast{top:calc(172px + var(--sat))}
 <div class="modal" id="picBox"><div class="box" style="max-width:380px"><img id="picImg" alt="成績圖" style="display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;border-radius:12px"><div class="row2"><button class="btn ghost" id="picClose">關閉</button><button class="btn gold" id="picShare">分享／存圖</button></div></div></div>
 <div class="modal" id="vsBox"><div class="box"><img id="vsImg" alt="" style="height:120px"><h3>有人向你下戰帖！</h3><p id="vsTxt"></p><div class="row2"><button class="btn ghost" id="vsNo">先看看</button><button class="btn gold" id="vsGo">接受挑戰</button></div></div></div>
 <div class="modal" id="mathBox"><div class="box" style="max-width:380px"><h3 id="mathH">數學加持</h3>
-  <p><b>算術符</b>：打鬼途中會冒出題目，踩對答案就落雷劈鬼，連對三題送福袋<br><b>開福袋</b>多拿一個加持<br><b>倒下</b>時可以原地站起來（每局一次）<br><b>打魔王</b>時莊老現身，幫你重創牠<br><small>後面三種會先暫停讓你慢慢算。答錯都會教你怎麼算，也不扣血。國小是五、六年級的題目。今晚挑戰要比分數，不出題。</small></p>
+  <p><b>算術符</b>：打鬼途中會冒出題目，踩對答案就落雷劈鬼，連對三題送福袋<br><b>升級</b>先答一題，答對加持直接升 2 級<br><b>開福袋</b>多拿一個加持<br><b>倒下</b>時可以原地站起來（每局一次）<br><b>打魔王</b>時莊老現身，幫你重創牠<br><small>後面四種會先暫停讓你慢慢算。答錯都會教你怎麼算，也不扣血。國小是五、六年級的題目。今晚挑戰要比分數，不出題。</small></p>
   <div class="mgt">選年級，只考學過的</div><div id="mathGrid" class="mgrid"></div><div id="mathDay" class="note"></div>
   <button class="btn" id="mathClose" style="width:100%;margin-top:10px">好了</button></div></div>
 <div class="modal" id="quizBox"><div class="box qz"><div class="qzh"><img id="qzImg" alt=""><div><h3 id="qzT"></h3><div id="qzS"></div></div></div>
@@ -462,10 +462,10 @@ body.mq #toast{top:calc(172px + var(--sat))}
 <div class="modal" id="confirmBox"><div class="box"><h3 id="cfT"></h3><p id="cfP"></p>
   <div class="row2"><button class="btn ghost" id="cfNo">取消</button><button class="btn gold" id="cfYes">確定</button></div></div></div>
 
-<script src="lang.js?v=37"></script>
+<script src="lang.js?v=39"></script>
 <script src="i18n.js?v=16"></script>
 <script src="quiz.js?v=1"></script>
 <script src="quick.js?v=1"></script>
-<script src="game.js?v=df74d486"></script>
+<script src="game.js?v=0f07bd7c"></script>
 </body>
 </html>
