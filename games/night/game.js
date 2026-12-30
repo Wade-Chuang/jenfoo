@@ -37,7 +37,7 @@ function migrateSave(sv) {
 }
 let save = migrateSave(loadSave());
 // 操作設定（舊存檔沒有這些欄位時用預設值）：vib 震動、num 傷害數字、left 必殺鈕放左邊、auto 必殺技自動放
-const OPT_DEF = { vib: true, num: true, left: false, auto: false };
+const OPT_DEF = { vib: true, num: true, left: false, auto: false, fast: false };
 const opt = k => save.settings[k] === undefined ? OPT_DEF[k] : save.settings[k];
 // 進度分數：只會增加的數字（過關數為主、出巡次數為輔），不用會花掉的香油錢。雲端存檔衝突時用來比誰玩得多
 function progressOf(sv) {
@@ -348,10 +348,13 @@ const ctx = cv.getContext('2d', { alpha: false });
 let Wd = 0, Hd = 0, DPR = 1, SCALE = 1, VW = 0, VH = 0, SAFE_T = 0, SAFE_B = 0;
 let quality = 2; // 2 高, 1 中, 0 低（自動）
 let lowRes = false; // 最低畫質還是慢：再降解析度
+const Q_KEY = 'night_quality'; // 記住這台手機適合的畫質，下次不用再卡一次才降（7 天後重新試）
+try { const q = JSON.parse(localStorage.getItem(Q_KEY) || 'null'); if (q && Date.now() - q.at < 6048e5) { quality = q.q; lowRes = !!q.low; } else if ('ontouchstart' in window && !/iPhone|iPad|Macintosh/.test(navigator.userAgent) && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 6)) quality = 1; } catch (e) {}
+const LAND = (() => { try { return self !== top && /land\.html$/.test(top.location.pathname); } catch (e) { return false; } })(); // 橫著玩：外層 land.html 把畫面轉 90 度
 let scaleKey = '';
 function resize() {
   Wd = innerWidth; Hd = innerHeight;
-  const maxDpr = lowRes ? .75 : [1, 1.5, 2][quality];
+  const maxDpr = opt('fast') ? 1 : lowRes ? .75 : [1, 1.5, 2][quality];
   DPR = Math.min(window.devicePixelRatio || 1, maxDpr);
   cv.width = Math.round(Wd * DPR); cv.height = Math.round(Hd * DPR);
   cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
@@ -369,9 +372,10 @@ function resize() {
 addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 250));
 // 擋掉瀏覽器的捲動、回彈、雙指縮放、雙擊放大（選單裡可捲動的清單除外）
-const scrollable = el => { for (; el && el !== document.body; el = el.parentElement) { if (el.classList && el.classList.contains('scr') && el.scrollHeight > el.clientHeight + 2) return true; } return false; };
-document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !scrollable(e.target)) e.preventDefault(); }, { passive: false });
-document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+const scrollable = el => { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollHeight > el.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true; } return false; };
+let canPan = false; // 手指放下時判斷一次就好，滑動中不用每次重算
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !canPan) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); else canPan = e.target !== cv && scrollable(e.target); }, { passive: false });
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouchEnd < 300 && e.target === cv) e.preventDefault(); lastTouchEnd = now; }, { passive: false });
@@ -1974,10 +1978,31 @@ function drawWorld(g, base, cx, cy, l, r, tp, bt) {
   for (const n of nums.list) {
     if (!showN && !n.heal) continue;
     g.globalAlpha = Math.min(1, n.life * 2.5);
-    g.font = n.heal ? '900 16px sans-serif' : n.crit ? '900 15px sans-serif' : '700 11px sans-serif';
-    g.strokeText(n.v, n.x, n.y); g.fillStyle = n.heal ? '#6dff9a' : n.crit ? '#ffd84a' : '#fff'; g.fillText(n.v, n.x, n.y);
+    numText(g, String(n.v), n.x, n.y, n.heal ? 2 : n.crit ? 1 : 0);
   }
   g.globalAlpha = 1;
+}
+/* 字圖快取：大字、描邊字只畫一次，之後貼圖（手機上描邊字最吃力） */
+const TXC = new Map();
+function txtSpr(s, font, fill, stroke, lw) {
+  const key = DPR + font + fill + s; let o = TXC.get(key); if (o) return o;
+  if (TXC.size > 60) TXC.clear();
+  const px = +/(\d+(?:\.\d+)?)px/.exec(font)[1]; ctx.save(); ctx.font = font; const w = ctx.measureText(s).width + (lw || 0) * 2 + 8, h = px * 1.5 + (lw || 0) * 2; ctx.restore();
+  const z = DPR * 1.15, c = mk(w * z, h * z), q = c.getContext('2d'); q.scale(z, z); q.font = font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round';
+  if (lw) { q.lineWidth = lw; q.strokeStyle = stroke; q.strokeText(s, w / 2, h / 2); } q.fillStyle = fill; q.fillText(s, w / 2, h / 2);
+  o = { c, w, h }; TXC.set(key, o); return o;
+}
+function drawTxt(g, s, x, y, font, fill, stroke, lw, max) { const o = txtSpr(s, font, fill, stroke, lw), k = max && o.w > max ? max / o.w : 1; g.drawImage(o.c, x - o.w * k / 2, y - o.h * k / 2, o.w * k, o.h * k); }
+/* 數字字模：每格重畫描邊字在手機上很吃力，先畫好 0-9 和 +，之後都從同一張圖貼 */
+let numA = null; const NUM_CH = '0123456789+', NUM_ST = [['700 11px', 11, '#fff'], ['900 15px', 15, '#ffd84a'], ['900 16px', 16, '#6dff9a'], ['900 30px', 30, '#ffe39a'], ['900 30px', 30, '#ffb340'], ['900 30px', 30, '#ff6bd6']], NS = 2.4;
+function buildNum() {
+  const c = mk(NUM_CH.length * 24 * NS, NUM_ST.length * 40 * NS), q = c.getContext('2d'), w = []; q.scale(NS, NS); q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineWidth = 3; q.lineJoin = 'round'; q.strokeStyle = 'rgba(0,0,0,.75)';
+  NUM_ST.forEach((s, r) => { q.font = s[0] + ' sans-serif'; w[r] = [...NUM_CH].map((ch, i) => { const x = i * 24 + 12, y = r * 40 + 20; q.lineWidth = r > 2 ? 5 : 3; q.strokeStyle = r > 2 ? 'rgba(60,10,0,.85)' : 'rgba(0,0,0,.75)'; q.strokeText(ch, x, y); q.fillStyle = s[2]; q.fillText(ch, x, y); return q.measureText(ch).width; }); });
+  numA = { c, w };
+}
+function numText(g, s, x, y, r, right) {
+  if (!numA) buildNum(); const W0 = numA.w[r]; let t = 0; for (let i = 0; i < s.length; i++) t += W0[NUM_CH.indexOf(s[i])] || 0;
+  x -= right ? t : t / 2; for (let i = 0; i < s.length; i++) { const k = NUM_CH.indexOf(s[i]); if (k < 0) continue; const w = W0[k]; g.drawImage(numA.c, k * 24 * NS, r * 40 * NS, 24 * NS, 40 * NS, x + w / 2 - 12, y - 20, 24, 40); x += w; }
 }
 function drawBossFx(g, e, T) {
   g.fillStyle = `rgba(${G.S.boss.glow},${.18 + Math.sin(T * 4) * .06})`; g.beginPath(); g.arc(e.x, e.y, e.r * 1.6, 0, TAU); g.fill();
@@ -2057,7 +2082,14 @@ function drawVignette(g) {
 
 /* ---------- HUD ---------- */
 function fmtTime(s) { s = Math.max(0, Math.floor(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+let hudC = null, hudKey = '', hudT = 0, hudG = null; const HUD_H = 130;
 function drawHUD(g) {
+  const key = Wd + 'x' + DPR + 'x' + SAFE_T, H = HUD_H + SAFE_T, now = performance.now();
+  if (hudKey !== key) { hudKey = key; hudC = mk(Wd * DPR, H * DPR); hudT = 0; }
+  if (hudG !== G || now - hudT >= 95 || G.hurtFlash > 0) { hudG = G; hudT = now; const q = hudC.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, hudC.width, hudC.height); q.setTransform(DPR, 0, 0, DPR, 0, 0); hudTop(q); }
+  g.drawImage(hudC, 0, 0, hudC.width / DPR, hudC.height / DPR); hudLive(g);
+}
+function hudTop(g) {
   const top = SAFE_T + 6, p = G.p;
   // 經驗條
   const bw = Wd - 20, bx = 10;
@@ -2109,13 +2141,14 @@ function drawHUD(g) {
     g.drawImage(ICONS['p_' + id].c, x + 1, iy2 + 1, is2 - 2, is2 - 2);
     drawPips(g, x + 2, iy2 + is2 - 4, is2 - 4, G.passives[id], P_MAX);
   }
+}
+function hudLive(g) {
+  const top = SAFE_T + 6;
   // 連斬
   if (G.combo >= 10) {
     const cxr = Wd - 16, cyr = Math.min(Hd * .3, 190) + SAFE_T, pulse = 1 + Math.max(0, G.comboT - 2.1) * .9;
     g.save(); g.translate(cxr, cyr); g.scale(pulse, pulse); g.textAlign = 'right'; g.textBaseline = 'alphabetic';
-    g.font = '900 30px sans-serif'; g.lineWidth = 5; g.strokeStyle = 'rgba(60,10,0,.85)'; g.strokeText(G.combo, 0, 0);
-    g.fillStyle = G.combo >= 200 ? '#ff6bd6' : G.combo >= 100 ? '#ffb340' : '#ffe39a'; g.fillText(G.combo, 0, 0);
-    g.font = '900 13px sans-serif'; g.lineWidth = 3; g.strokeText('連斬', 0, 17); g.fillStyle = '#fff'; g.fillText('連斬', 0, 17);
+    numText(g, String(G.combo), 0, -11, G.combo >= 200 ? 5 : G.combo >= 100 ? 4 : 3, 1); drawTxt(g, '連斬', -13, 12, '900 13px sans-serif', '#fff', 'rgba(60,10,0,.85)', 3);
     g.fillStyle = 'rgba(255,227,154,.8)'; g.fillRect(-46, 23, 46 * clamp(G.comboT / 2.4, 0, 1), 3);
     g.restore();
   }
@@ -2165,19 +2198,18 @@ function drawCard(g) { // 魔王／小王登場名牌
   grd.addColorStop(0, 'rgba(60,0,10,0)'); grd.addColorStop(.5, 'rgba(60,0,10,.82)'); grd.addColorStop(1, 'rgba(60,0,10,0)');
   g.fillStyle = grd; g.fillRect(0, cy - bh / 2, Wd, bh + (c.say ? 28 : 0));
   g.fillStyle = c.col; g.fillRect(Wd * .15, cy - bh / 2, Wd * .7, 2); g.fillRect(Wd * .15, cy + bh / 2 - 2 + (c.say ? 28 : 0), Wd * .7, 2);
-  if (c.say) { g.font = '800 16px "Noto Serif TC","PMingLiU",serif'; g.fillStyle = '#fff3d2'; g.fillText(c.say, Wd / 2, cy + 56, Wd - 24); }
-  g.font = `900 ${13 * sc + 2}px sans-serif`; g.fillStyle = '#ffb3a8'; g.fillText(c.top, Wd / 2, cy - 24 * sc);
+  if (c.say) { drawTxt(g, c.say, Wd / 2, cy + 56, '800 16px "Noto Serif TC","PMingLiU",serif', '#fff3d2', '', 0, Wd - 24); }
+  drawTxt(g, c.top, Wd / 2, cy - 24 * sc, `900 ${13 * sc + 2}px sans-serif`, '#ffb3a8');
   const zoom = 1 + Math.max(0, .25 - k) * 2;
   g.translate(Wd / 2, cy + 10 * sc); g.scale(zoom, zoom);
-  g.font = `900 ${Math.min(46 * sc, Wd / 7)}px "Noto Serif TC","PMingLiU",serif`; g.lineWidth = 6; g.strokeStyle = '#1a0000'; g.strokeText(c.name, 0, 0); g.fillStyle = c.col; g.fillText(c.name, 0, 0);
+  drawTxt(g, c.name, 0, 0, `900 ${Math.min(46 * sc, Wd / 7)}px "Noto Serif TC","PMingLiU",serif`, c.col, '#1a0000', 6);
   g.restore();
 }
 function drawShout(g) { // 連斬大字
   const c = G.shout; if (!c || G.card || G.mq || G.ultFx > 0) return;
   const k = 1.3 - c.t, a = Math.min(1, k / .08, c.t / .3), z = 1 + Math.max(0, .16 - k) * 5;
   g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.translate(Wd / 2, Hd * .27 - k * 8); g.scale(z, z); g.rotate(-.04);
-  g.font = `900 ${Math.min(50, Wd / 8)}px "Noto Serif TC","PMingLiU",serif`; g.lineWidth = 8; g.strokeStyle = '#4a0f00'; g.strokeText(c.txt, 0, 0); g.fillStyle = '#ffd36b'; g.fillText(c.txt, 0, 0);
-  g.font = '900 15px sans-serif'; g.lineWidth = 4; g.strokeText(c.sub, 0, 34); g.fillStyle = '#fff'; g.fillText(c.sub, 0, 34);
+  drawTxt(g, c.txt, 0, 0, `900 ${Math.min(50, Wd / 8)}px "Noto Serif TC","PMingLiU",serif`, '#ffd36b', '#4a0f00', 8); drawTxt(g, c.sub, 0, 34, '900 15px sans-serif', '#fff', '#4a0f00', 4);
   g.restore();
 }
 function drawClear(g) { // 打倒魔王：「過關」大字
@@ -2301,18 +2333,22 @@ function drawMq(g) {
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   // 題目橫幅
   const cy = SAFE_T + (Hd > Wd ? 134 : 94), max = Math.min(Wd - 20, 520), l2 = m.res ? m.say + (m.res > 1 ? '　' + m.q.t : '') : '經書殘頁！踩對答案，落雷劈鬼';
-  let fs = 23; g.font = `900 ${fs}px sans-serif`; while (g.measureText(m.q.txt).width > max - 24 && fs > 13) g.font = `900 ${--fs}px sans-serif`;
-  let f2 = 14; g.font = `800 ${f2}px sans-serif`; while (g.measureText(l2).width > max - 20 && f2 > 10) g.font = `800 ${--f2}px sans-serif`;
-  const w2 = g.measureText(l2).width; g.font = `900 ${fs}px sans-serif`; const w = Math.min(max, Math.max(g.measureText(m.q.txt).width + 34, w2 + 28, 190)), x0 = Wd / 2 - w / 2;
+  const mk0 = m.res + '|' + Wd; if (m.mk !== mk0) {
+    let fs = 23; g.font = `900 ${fs}px sans-serif`; while (g.measureText(m.q.txt).width > max - 24 && fs > 13) g.font = `900 ${--fs}px sans-serif`;
+    let f2 = 14; g.font = `800 ${f2}px sans-serif`; while (g.measureText(l2).width > max - 20 && f2 > 10) g.font = `800 ${--f2}px sans-serif`;
+    const w2 = g.measureText(l2).width; g.font = `900 ${fs}px sans-serif`; m.w = Math.min(max, Math.max(g.measureText(m.q.txt).width + 34, w2 + 28, 190)); m.fs = fs; m.f2 = f2; m.mk = mk0;
+    g.font = '900 21px sans-serif'; m.opt.forEach(o => { o.bw = Math.max(46, g.measureText(o.s).width + 20); });
+  }
+  const f2 = m.f2, w = m.w, x0 = Wd / 2 - w / 2;
   g.globalAlpha = Math.min(1, m.age * 5); g.fillStyle = m.res === 1 ? 'rgba(18,84,48,.95)' : m.res ? 'rgba(96,34,20,.95)' : 'rgba(250,242,220,.96)'; rr(g, x0, cy - 29, w, 58, 13); g.fill(); g.strokeStyle = '#c8322a'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = m.res ? '#fff' : '#1d2a2f'; g.fillText(m.q.txt, Wd / 2, cy - 8);
+  g.font = `900 ${m.fs}px sans-serif`; g.fillStyle = m.res ? '#fff' : '#1d2a2f'; g.fillText(m.q.txt, Wd / 2, cy - 8);
   g.font = `800 ${f2}px sans-serif`; g.fillStyle = m.res ? '#ffe9a8' : '#a8261c'; g.fillText(l2, Wd / 2, cy + 15);
   if (!m.res) { g.fillStyle = m.t < 5 ? '#e8412e' : '#2f9e6b'; rr(g, x0 + 10, cy + 24, Math.max(3, (w - 20) * m.t / MQ_LIFE), 3, 1.5); g.fill(); }
   // 三張答案符咒：在畫面外就貼在邊緣、加箭頭
   if (m.res !== 1 || m.t > 1) for (const o of m.opt) {
     if (m.res && o !== m.pick && o.s !== m.q.a) continue;
     let sx = Wd / 2 + (o.x - G.camX) * SCALE, sy = Hd / 2 + (o.y - G.camY) * SCALE; g.font = '900 21px sans-serif';
-    const bw = Math.max(46, g.measureText(o.s).width + 20), bh = 38, L = bw / 2 + 8, R = Wd - bw / 2 - 8, T = cy + 56, B = Hd - SAFE_B - 34;
+    const bw = o.bw, bh = 38, L = bw / 2 + 8, R = Wd - bw / 2 - 8, T = cy + 56, B = Hd - SAFE_B - 34;
     const off = sx < L - 20 || sx > R + 20 || sy < T - 20 || sy > B + 20, a = Math.atan2(sy - Hd / 2, sx - Wd / 2); if (m.res && off) continue;
     sx = clamp(sx, L, R); sy = clamp(sy, T, B); const bx = opt('left') ? sx - bw / 2 < 100 : sx + bw / 2 > Wd - 100; if (bx && sy > Hd - SAFE_B - 128) sy = Hd - SAFE_B - 128;
     const good = m.res && o.s === m.q.a; g.save(); g.globalAlpha = Math.min(1, m.age * 4); g.translate(sx, sy + (off ? 0 : Math.sin(G.t * 5 + o.x) * 3));
@@ -2505,15 +2541,19 @@ function pageBg(name) {
   if (menu) k.style.backgroundImage = name === 'title' ? '' : bgUrl(name === 'quest' ? { daily: 'daily', ach: 'ach', codex: 'codex' }[questTab] : PAGE_BG[name]);
   else if (PAGE_BG[name]) $('scr-' + name).style.setProperty('--bg', bgUrl(name === 'result' && !$('scr-result').classList.contains('won') ? 'lose' : PAGE_BG[name]));
 }
-let bgPre = 0;
-function preloadBg() { if (bgPre) return; bgPre = 1; const l = ['level', 'pause', 'char', 'meta', 'daily', 'ach', 'codex', 'set', 'win', 'lose']; const nx = () => { const k = l.shift(); if (!k) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 150); i.src = AS('bg_' + k); }; setTimeout(nx, 1500); }
+let bgPre = 0; const bgKeep = []; // 留著參照，圖才不會被瀏覽器丟掉又重解一次
+function preloadBg() {
+  if (bgPre) return; bgPre = 1; const l = ['level', 'pause', 'win', 'lose', 'char', 'meta', 'daily', 'ach', 'codex', 'set'];
+  const nx = () => { if (G && G.state === 'play' && l.length < 8) { setTimeout(nx, 3000); return; } const k = l.shift(); if (!k) return; const i = new Image(); i.onload = i.onerror = () => { if (i.decode) i.decode().catch(() => {}); setTimeout(nx, 200); }; i.src = AS('bg_' + k); if (l.length > 6) bgKeep.push(i); };
+  setTimeout(nx, 600);
+}
 const SCREENS = ['title', 'char', 'meta', 'quest', 'settings', 'level', 'pause', 'result'];
 function showScreen(name) {
   if (name !== 'title') trap();
   if (name === 'pause' || name === 'result' || name === 'level') $('toast').classList.remove('show'); // 戰鬥中的提示不要蓋在這兩頁上
   SCREENS.forEach(s => $('scr-' + s).classList.toggle('show', s === name));
-  pageBg(name);
-  if (name === 'title') { refreshTitle(); preloadBg(); }
+  pageBg(name); covered = SCREENS.includes(name);
+  if (name === 'title') { refreshTitle(); preloadBg(); if (storyOn) setTimeout(() => { if (!G) Story.preload(Math.min(save.stageSel || 1, save.stage || 1)); }, 300); }
   if (name === 'char') renderChars();
   if (name === 'meta') renderMeta();
   if (name === 'quest') renderQuest();
@@ -2577,9 +2617,21 @@ function renderSettings() {
   $('logBox').innerHTML = h;
 }
 // 操作設定：設定頁和暫停畫面共用
-const OPT_TXT = { vib: v => '震動：' + (v ? '開' : '關'), num: v => '傷害數字：' + (v ? '開' : '關'), left: v => '必殺鈕：' + (v ? '左邊' : '右邊'), auto: v => '必殺技：' + (v ? '自動放' : '自己按') };
+const OPT_TXT = { fast: v => '畫面：' + (v ? '順暢優先' : '自動調整'), vib: v => '震動：' + (v ? '開' : '關'), num: v => '傷害數字：' + (v ? '開' : '關'), left: v => '必殺鈕：' + (v ? '左邊' : '右邊'), auto: v => '必殺技：' + (v ? '自動放' : '自己按') };
 function syncOpt() { document.querySelectorAll('[data-opt]').forEach(b => { b.textContent = OPT_TXT[b.dataset.opt](opt(b.dataset.opt)); if (b.dataset.opt === 'vib' && !navigator.vibrate) b.style.display = 'none'; }); document.body.classList.toggle('lefty', opt('left')); }
-document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { const k = b.dataset.opt; save.settings[k] = !opt(k); persist(); syncOpt(); });
+document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { const k = b.dataset.opt; save.settings[k] = !opt(k); persist(); syncOpt(); if (k === 'fast') resize(); });
+/* 橫著玩：手機鎖定直向、或在 LINE 裡打開時，畫面轉不過去，由 land.html 幫忙轉 90 度 */
+if (LAND) { // 轉過 90 度的畫面，瀏覽器自己的捲動不可靠：清單改由這裡跟著手指捲，放開後再滑一小段
+  let el = null, y = 0, v = 0, t = 0, raf = 0;
+  const find = e => { for (; e && e !== document.body; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null; };
+  document.addEventListener('touchstart', e => { cancelAnimationFrame(raf); el = e.touches.length === 1 && e.target !== cv ? find(e.target) : null; y = e.touches[0].clientY; v = 0; t = performance.now(); }, { passive: true });
+  document.addEventListener('touchmove', e => { if (!el) return; const n = e.touches[0].clientY, now = performance.now(), d = y - n; el.scrollTop += d; v = v * .6 + d / Math.max(8, now - t) * .4; y = n; t = now; if (e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchend', () => { if (!el || performance.now() - t > 80) return; const k = el; let l = performance.now(); const go = n => { const d = n - l; l = n; k.scrollTop += v * d; v *= Math.pow(.996, d); if (Math.abs(v) > .03) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); });
+}
+if (LAND) { document.body.classList.add('land'); const b = document.createElement('base'); b.target = '_top'; document.head.appendChild(b); }
+function syncLand() { const on = IS_TOUCH && (LAND || innerHeight > innerWidth); document.querySelectorAll('.btnLand').forEach(b => { b.style.display = on ? '' : 'none'; b.textContent = LAND ? '直著玩' : '橫著玩'; }); }
+document.querySelectorAll('.btnLand').forEach(b => b.onclick = () => { persist(); if (LAND) top.location.replace('index.html'); else location.replace('land.html'); });
+syncLand(); addEventListener('resize', syncLand);
 syncOpt();
 $('setMusic').onclick = () => { audioInit(); Music.setOn(!Music.on()); musicLabel(); renderSettings(); };
 $('setSfx').onclick = () => { save.settings.sfx = !save.settings.sfx; persist(); renderSettings(); };
@@ -2861,15 +2913,19 @@ function renderMeta() {
 /* =========================================================
  *  效能監控（自動降畫質）
  * ========================================================= */
-let fpsAcc = 0, fpsN = 0, fpsShow = 60, slowTime = 0;
+let fpsAcc = 0, fpsN = 0, fpsShow = 60, slowTime = 0, hz = 0; // hz：選單裡量到的更新率（iPhone 省電模式只有 30，不能當成卡）
 function perfMon(dt) {
   fpsAcc += dt; fpsN++;
   if (fpsAcc >= .5) {
     fpsShow = Math.round(fpsN / fpsAcc);
     if (G && G.state === 'play') {
-      if (fpsShow < 45) slowTime += fpsAcc * (fpsShow < 25 ? 2 : 1); else slowTime = Math.max(0, slowTime - fpsAcc);
-      if (slowTime > 2 && (quality > 0 || (!lowRes && fpsShow < 35))) { if (quality > 0) quality--; else lowRes = true; slowTime = 0; resize(); console.info('[效能] 自動降畫質 →', quality); }
-    }
+      const full = clamp(hz || 60, 30, 60);
+      if (fpsShow < full * .85) slowTime += fpsAcc * (fpsShow < full * .6 ? 2 : 1); else slowTime = Math.max(0, slowTime - fpsAcc);
+      if (slowTime > 1.4 && (quality > 0 || (!lowRes && fpsShow < full * .6))) {
+        if (quality > 0) quality--; else lowRes = true; slowTime = 0; resize(); console.info('[效能] 自動降畫質 →', quality);
+        if (!DEBUG) try { localStorage.setItem(Q_KEY, JSON.stringify({ q: quality, low: lowRes, at: Date.now() })); } catch (e) {}
+      }
+    } else if (covered && !G) hz = Math.max(hz, fpsShow);
     fpsAcc = 0; fpsN = 0;
   }
 }
@@ -2878,7 +2934,9 @@ function perfMon(dt) {
  *  主迴圈
  * ========================================================= */
 let last = performance.now();
+let covered = false, coverN = 0; // 選單、升級、暫停、劇情會整個蓋住戰場：底下不用一直重畫，省電也不發燙
 function frame(now) {
+  if (now - last < 9.5 && now >= last) { requestAnimationFrame(frame); return; } // 120／144Hz 手機：隔一格畫，避免發燙降速
   let dt = (now - last) / 1000; last = now;
   syncUltBtn();
   if (dt < 0) dt = 0; if (dt < .5) perfMon(dt); // 用真實時間算，慢的機器才會馬上降畫質
@@ -2887,8 +2945,22 @@ function frame(now) {
     if (G.hitstop > 0) G.hitstop -= dt;
     else { const n = G.timeScale || 1; let k = 1; if (G.slow > 0) { k = 1 - .75 * Math.min(1, G.slow / SLOW_MAX * 1.4); G.slow -= dt; } for (let i = 0; i < n * sub && G.state === 'play'; i++) update(dt * k / sub); }
   }
-  render(dt);
+  const cv0 = covered || (typeof Story !== 'undefined' && Story.open), still = G && G.state === 'quiz';
+  if (cv0 || still) { if (coverN++ % (cv0 ? 30 : 6) === 0) render(dt); } else { coverN = 0; render(dt); }
+  if (covered && !G && !document.getElementById('loader')) warmUp(ctx);
   requestAnimationFrame(frame);
+}
+
+/* 暖機：圖片第一次畫到畫面上，手機才會真的解圖，開打時就會頓一下。趁還在主選單，每格先畫幾張 */
+let warmQ = null, warmKey = '';
+function warmUp(g) {
+  const key = String(save.stageSel || 1) + (stageReady(save.stageSel || 1) ? 'y' : 'n');
+  if (warmKey !== key) {
+    warmKey = key; if (!numA) buildNum(); const S = stageOf(save.stageSel || 1), l = [numA.c], add = o => { if (!o) return; if (Array.isArray(o)) o.forEach(add); else ['c', 'f', 'cL', 'fL'].forEach(k => o[k] && l.push(o[k])); };
+    ENEMY_IDS.forEach(k => add(ESPR[k])); add(BOSS_SPR[S.id]); S.props.forEach(p => add(PROP_SPR[p])); add(heroSprite(save.sel, save.skinSel[save.sel] || 'default')); Object.values(MISC).forEach(add); SYM.forEach(add); Object.values(FXI).forEach(o => o && l.push(o.c || o)); Object.values(ICONS).forEach(add);
+    warmQ = [...new Set(l)].filter(o => o && o.width);
+  }
+  if (!warmQ.length) return; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .01; for (let i = 0; i < 3 && warmQ.length; i++) try { g.drawImage(warmQ.pop(), 0, 0, 8, 8); } catch (e) {} g.globalAlpha = 1;
 }
 
 /* =========================================================

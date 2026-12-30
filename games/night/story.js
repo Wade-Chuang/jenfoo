@@ -63,7 +63,7 @@ window.Story = (() => {
 
   /* ---------- 劇情畫面 ---------- */
   let list = [], at = 0, done = null, t0 = 0, shown = 0, timers = [];
-  const SC = p => A('sc_' + p.set);
+  const kept = {}, SC = p => A('sc_' + p.set);
   function scene(p) {
     const s = $('tlScene'), b = el('div', 'st-bg'), k = el('div', 'st-bk'); s.innerHTML = ''; b.style.backgroundImage = k.style.backgroundImage = `url(${SC(p)})`; s.appendChild(k); s.appendChild(b); // st-bk：橫拿時右半邊的暗底
     if (p.who) { s.appendChild(img(H.hero(), 'st-hero')); s.appendChild(img('hero_' + p.who, 'st-who')); }
@@ -133,6 +133,10 @@ window.Story = (() => {
       document.addEventListener('keydown', e => { if (!mode || api.open) return; if (e.code === 'ArrowLeft') turn(cur + 1); else if (e.code === 'ArrowRight') turn(cur - 1); else if (/^(Escape|Enter|Space)$/.test(e.code)) { if (!e.repeat) shut(); } else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
       $('bkReplay').onclick = () => { const i = cur; shut(); run(!i || !(has(i) || st()[i]) ? PROLOGUE : CH[i].open.concat(i === 8 && has(8) ? ENDING : []), () => book(i), '回到經書'); }; // 封面＝重看開場，翻到哪一頁就重看那一關
       document.addEventListener('keydown', e => { if (!api.open || e.repeat) return; if (e.code === 'Escape') close(); else if (/^(Enter|Space|ArrowRight)$/.test(e.code)) next(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+    },
+    preload(id) { // 按「開始守夜」之前先把這一關的劇情圖抓好
+      const s = st(), l = (s.pro ? [] : PROLOGUE).concat(CH[id] && !s[id] ? CH[id].open : []); if (!l.length) return;
+      const q = [...new Set(l.map(SC).concat(A('hero_zhuang')))].filter(u => !kept[u]), nx = () => { const u = q.shift(); if (!u) return; const i = kept[u] = new Image(); i.onload = i.onerror = nx; i.src = u; }; nx(); nx();
     },
     need: id => !st().pro || !!(CH[id] && !st()[id]),
     play(id, fn) {

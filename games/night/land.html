@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>百鬼守夜人｜橫著玩</title>
+<meta name="theme-color" content="#05080f">
+<style>
+html,body{margin:0;position:fixed;inset:0;overflow:hidden;background:#05080f;overscroll-behavior:none;touch-action:none}
+#p{position:fixed;top:0;left:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);visibility:hidden}
+iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#05080f}
+</style>
+</head>
+<body>
+<div id="p"></div>
+<iframe id="f" title="百鬼守夜人" allow="autoplay; fullscreen; clipboard-write; web-share"></iframe>
+<script>
+// 手機鎖定直向（或 LINE 內建瀏覽器）時，把整個遊戲轉 90 度；手機真的轉成橫向就恢復正常擺法
+const f = document.getElementById('f'), p = document.getElementById('p');
+function fit() {
+  const s = getComputedStyle(p), n = k => parseFloat(s['padding' + k]) || 0, t = n('Top'), r = n('Right'), b = n('Bottom'), l = n('Left');
+  const w = innerWidth - l - r, h = innerHeight - t - b, up = innerHeight > innerWidth;
+  f.style.width = (up ? h : w) + 'px'; f.style.height = (up ? w : h) + 'px';
+  f.style.transform = up ? `translate(${l + w}px,${t}px) rotate(90deg)` : `translate(${l}px,${t}px)`;
+}
+fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
+f.src = 'index.html' + location.search;
+</script>
+</body>
+</html>

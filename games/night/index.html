@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas#cv{position:fixed;inset:0;display:block;touch-action:none}
 body{touch-action:none}
-.scr{touch-action:pan-y}
+.scr{touch-action:pan-y}#questList,.modal,.modal .box,.logbox{touch-action:pan-y}.land .scr,.land #questList,.land .modal,.land .modal .box,.land .logbox{touch-action:none}
 #safeProbe{position:fixed;top:0;left:0;padding-top:var(--sat);padding-bottom:var(--sab);visibility:hidden;pointer-events:none}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
   padding:calc(14px + var(--sat)) 16px calc(14px + var(--sab));overflow-y:auto;z-index:5}
@@ -388,7 +388,7 @@ body.mq #toast{top:calc(172px + var(--sat))}
 <div id="scr-title" class="scr show">
   <div class="topbar">
     <div class="coins"><i class="coin"></i><span class="coinTxt">0</span></div>
-    <div style="display:flex;gap:6px"><button id="btnLangT" class="chip">简体</button><button id="btnMusicT" class="chip" aria-label="音樂開關">♪ 開</button><button class="chip" data-go="settings">設定</button><button id="btnAcc" class="chip" hidden style="display:none">登入</button></div>
+    <div style="display:flex;gap:6px"><button id="btnLangT" class="chip">简体</button><button id="btnMusicT" class="chip" aria-label="音樂開關">♪ 開</button><button class="chip btnLand" style="display:none">橫著玩</button><button class="chip" data-go="settings">設定</button><button id="btnAcc" class="chip" hidden style="display:none">登入</button></div>
   </div>
   <div class="logo">
     <div class="logo-sub">割草生存 · 華夜巡城</div>
@@ -451,8 +451,8 @@ body.mq #toast{top:calc(172px + var(--sat))}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="setMusic">音樂：開</button><button class="btn" id="setSfx">音效：開</button></div>
     <button class="btn" id="setLang" style="width:100%;margin-top:8px">文字：繁體</button>
     <div class="ctitle" style="margin-top:14px">操作與畫面</div>
-    <div class="g2"><button class="btn" data-opt="left"></button><button class="btn" data-opt="auto"></button><button class="btn" data-opt="num"></button><button class="btn" data-opt="vib"></button></div>
-    <div class="note" style="text-align:left">慣用左手可以把必殺鈕移到左邊。只想用一根手指玩，就把必殺技改成自動放。</div>
+    <div class="g2"><button class="btn" data-opt="left"></button><button class="btn" data-opt="auto"></button><button class="btn" data-opt="num"></button><button class="btn" data-opt="vib"></button><button class="btn" data-opt="fast"></button><button class="btn btnLand" style="display:none">橫著玩</button></div>
+    <div class="note" style="text-align:left">慣用左手可以把必殺鈕移到左邊。只想用一根手指玩，就把必殺技改成自動放。手機會卡就選「順暢優先」。</div>
     <details class="logd"><summary>試玩紀錄（老師測試用）</summary>
     <div class="note" style="text-align:left">只記在這台手機（或電腦）上，不會上傳、不會跟雲端存檔一起走，也不記名字。內容只有：哪天打開遊戲幾次、玩了幾局、每局在哪一關、第幾分倒下或過關。可以匯出成檔案，也可以隨時清除。</div>
     <div id="logBox" class="logbox"></div>
@@ -529,11 +529,11 @@ body.mq #toast{top:calc(172px + var(--sat))}
 <div class="modal" id="confirmBox"><div class="box"><h3 id="cfT"></h3><p id="cfP"></p>
   <div class="row2"><button class="btn ghost" id="cfNo">取消</button><button class="btn gold" id="cfYes">確定</button></div></div></div>
 
-<script src="lang.js?v=40"></script>
+<script src="lang.js?v=41"></script>
 <script src="i18n.js?v=16"></script>
 <script src="quiz.js?v=1"></script>
 <script src="quick.js?v=1"></script>
-<script src="story.js?v=a10d9553"></script>
-<script src="game.js?v=9935599f"></script>
+<script src="story.js?v=52ebb15d"></script>
+<script src="game.js?v=3e2649a5"></script>
 </body>
 </html>
