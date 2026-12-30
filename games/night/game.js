@@ -19,7 +19,7 @@ const $ = id => document.getElementById(id);
 const SAVE_SLOT = DEBUG && /^[a-z0-9]{1,12}$/.test(QS.get('slot') || '') ? '_' + QS.get('slot') : ''; // 測試用獨立存檔：index.html?debug&slot=sim
 const SAVE_KEY = 'lanyang_survivor_v1' + SAVE_SLOT;
 function defSave() {
-  return { v: 1, coins: 0, meta: {}, unlocked: { azhe: true }, sel: 'azhe', skinSel: {}, skinOwn: {}, clears: {}, stats: {}, daily: null, ach: {}, seen: { e: {}, b: {}, w: {}, ev: {}, p: {}, c: {} }, units: {},
+  return { v: 1, coins: 0, meta: {}, unlocked: { azhe: true }, sel: 'azhe', skinSel: {}, skinOwn: {}, clears: {}, stats: {}, daily: null, ach: {}, seen: { e: {}, b: {}, w: {}, ev: {}, p: {}, c: {}, s: {}, i: {} }, units: {},
     best: { time: 0, kills: 0, level: 0 }, runs: 0, stage: 1, stageSel: 1, stageClears: {}, lastDaily: '', settings: { sfx: true, music: true }, updatedAt: 0 };
 }
 function loadSave() {
@@ -27,7 +27,7 @@ function loadSave() {
   return defSave();
 }
 function migrateSave(sv) {
-  sv.seen = Object.assign({ e: {}, b: {}, w: {}, ev: {}, p: {}, c: {} }, sv.seen); sv.units = sv.units || {}; // 舊存檔補上 12/30 新欄位
+  sv.seen = Object.assign({ e: {}, b: {}, w: {}, ev: {}, p: {}, c: {}, s: {}, i: {} }, sv.seen); sv.units = sv.units || {}; // 舊存檔補上 12/30 新欄位
   // 11/27 五關改八關：舊的第三關（上海）變第五關、舊的終章（第五關）變第八關
   if ((sv.stageVer || 1) < 2) {
     const mv = { 3: 5, 5: 8 }, remap = o => { const n = {}; for (const k in o || {}) n[mv[k] || k] = o[k]; return n; };
@@ -106,6 +106,7 @@ const heroKey = (cid, skin) => { const S = SKINS[skin]; return S && S.img && S.o
 const AS = k => `assets/web/${k}.webp`; // 網頁用素材（optimize_assets.py 產生）
 const heroSrc = (cid, skin) => AS(heroKey(cid, skin));
 
+const NOTE = window.NOTE; // 守夜人手記的內容（note.js）
 const W = {
   wheel:   { name: '風火輪', glyph: '輪', col: '#ff6a3d', st: l => ({ n: [2, 3, 3, 4, 4, 5][l - 1], dmg: 12 + 4 * l, rad: 70 + 8 * l, spin: 3 + .25 * l }), // 12/25 平衡：免費角色的起手武器略加強
              info: (l, s) => l === 1 ? '火輪繞身旋轉，碰到就燒' : `火輪 ${s.n} 個・傷害 ${s.dmg}・半徑 ${s.rad}` },
@@ -306,6 +307,7 @@ function questBadge() {
   d.ids.forEach(id => { const q = DAILY_POOL.find(x => x.id === id); if ((d.prog[q.m] || 0) >= q.goal && !d.claimed[id]) n++; });
   ACH.forEach(a => { if (achDone(a) && !(save.ach || {})[a.id]) n++; });
   STAGES.forEach(S => { if (save.stageClears[S.id] && !(save.ach || {})['st' + S.id]) n++; });
+  if (dexGift()) n++;
   return n;
 }
 function recordRun(win) { // 結算時把這局的數字加進統計與每日任務
@@ -1183,7 +1185,7 @@ function startRun(force) {
     showLoading(true); ensureStage(want.id).then(() => { showLoading(false); startRun(true); });
     return;
   }
-  Music.prefetch(['boss', 'win', 'lose']);
+  Music.prefetch(['boss', 'win', 'lose']); dexWas = dexGot();
   if ((save.stageSel || 1) > (save.stage || 1)) save.stageSel = save.stage || 1;
   const S0 = sp ? sp.S : stageOf(save.stageSel || 1), df = sp ? 0 : diffOf(S0.id), S = df ? Object.assign({}, S0, { no: `${S0.no}・${DIFF[df].name}` }) : S0;
   setStageVisual(S.id);
@@ -1292,7 +1294,7 @@ function spawnMini() { // 半場小王：大隻精英怪，打倒掉寶
   G.mini = e; G.shake = 6; sfx('mini'); G.card = { t: 1.8, max: 1.8, big: false, top: '小王出現', name: eName(type) + '頭目', col: '#ffe39a' };
 }
 function spawnBoss() {
-  G.bossSpawned = true;
+  G.bossSpawned = true; if (!G.sp) (save.seen.m = save.seen.m || {})[G.S.id] = 1;
   const a = rnd() * TAU, R = Math.min(VW, VH) * .55;
   G.boss = spawnEnemy('boss', G.p.x + Math.cos(a) * R, G.p.y + Math.sin(a) * R, false);
   G.boss.maxHp = G.boss.hp = G.S.boss.hp * (1 + G.level * .01) * (G.rule.ehp || 1);
@@ -1321,7 +1323,7 @@ function killEnemy(e) {
   if (G.ult < 100 && G.t > (G.ultLock || 0)) { G.ult = Math.min(100, G.ult + (e.type === 'boss' ? 0 : (e.elite ? 10 : .65) * (G.rule.ult || 1))); if (G.ult >= 100) { sfx('ready'); if (!opt('auto')) toast(IS_TOUCH ? '必殺技集滿了！' : '必殺技集滿了！按空白鍵'); } }
   G.combo++; G.comboT = 2.4; if (G.combo % 100 === 0 || G.combo === 50) { const c = G.combo >= 100 ? G.combo / 10 : 0; G.coins += c; G.shout = { t: 1.3, txt: SHOUT[G.combo] || '停不下來！', sub: `連斬 ${G.combo}` + (c ? `・香油錢 +${c}` : '') }; if (G.combo >= 100) G.shake = Math.max(G.shake, 5); }
   sfx('kill');
-  const sn = save.seen; if (e.type === 'boss') sn.b[G.S.id] = 1; else sn.e[e.type] = 1;
+  const sn = save.seen; if (e.type === 'boss') sn.b[G.S.id] = (+sn.b[G.S.id] || 0) + 1; else sn.e[e.type] = (+sn.e[e.type] || 0) + 1; // 記數量，圖鑑會寫擊退幾隻
   if (e.mini) G.minis++; else if (e.elite) G.elites++;
   if (fx.list.length < 70) spawnFx('ghost', e.x, e.y - e.r * .3, e.r * 1.6, e.r * 4, .4, .75, rnd() * TAU);
   if (e.elite) { G.hitstop = .07; G.shake = Math.max(G.shake, 7); spawnFx('explode', e.x, e.y, 30, 140, .5, 1, rnd() * TAU); }
@@ -1741,6 +1743,7 @@ function update(dt) {
   }
   if (mathTick()) return;
   if ((G.mq || mathOn()) && mqTick(dt)) return;
+  if (!G.mq) lookAround(p);
   if (G.uq.length) { buildGrid(); for (let i = G.uq.length - 1; i >= 0; i--) if (G.t >= G.uq[i].t) { const f = G.uq[i].fn; G.uq.splice(i, 1); f(); } }
   if (G.ult >= 100 && opt('auto') && !G.won && (G.boss || onScreen().length >= 12)) castUlt();
   if (G.shout && (G.shout.t -= dt) <= 0) G.shout = null;
@@ -1859,6 +1862,29 @@ function collect(o) {
 /* =========================================================
  *  繪圖
  * ========================================================= */
+const DCH = 420;
+function decorAt(gx, gy) {
+  if (hash2(gx, gy) > .62) return null;
+  const s = DECOR[Math.floor(hash2(gx + 7, gy - 3) * DECOR.length)], x = gx * DCH + 60 + hash2(gx, gy + 11) * (DCH - 120), y = gy * DCH + 60 + hash2(gx - 5, gy) * (DCH - 120);
+  return Math.abs(x) < 80 && Math.abs(y) < 80 ? null : { s, x, y };
+}
+// 線索：每關有一種街景會發光，走近就寫進手記（一局最多一次；每 0.3 秒看一次腳邊那幾格就好）
+const clueProp = () => { const a = CLUE_AT[G.S.id]; return DECOR.some(d => d.id === a) ? a : (DECOR[0] || {}).id; }; // 街景圖沒下載到時，改由第一種街景代替，不會找不到
+function lookAround(p) {
+  if (G.sawC || G.t < (G.lookT || 0) || (+save.seen.s[CLUE_AT[G.S.id]] || 0) >= 2) { G.sawC = G.sawC || (+save.seen.s[CLUE_AT[G.S.id]] || 0) >= 2; return; } G.lookT = G.t + .3;
+  const cx = Math.floor(p.x / DCH), cy = Math.floor(p.y / DCH);
+  for (let gx = cx - 1; gx <= cx + 1; gx++) for (let gy = cy - 1; gy <= cy + 1; gy++) {
+    const o = decorAt(gx, gy); if (!o || o.s.id !== clueProp()) continue;
+    const dx = p.x - o.x, dy = p.y - (o.y - 14); if (dx * dx + dy * dy > 90 * 90) continue;
+    const id = CLUE_AT[G.S.id], n = +save.seen.s[id] || 0; save.seen.s[id] = n + 1; G.sawC = true; if (!n && !G.sp) G.coins += 30; sfx('coin'); toast(n ? `「${NOTE.clue[G.S.id].n}」的故事，又多了一段` : `找到線索：${NOTE.clue[G.S.id].n}！寫進手記`); if (!n) burst(o.x, o.y - 30, 18, '#ffe39a'); return;
+  }
+}
+let clueSp = null;
+function drawClue(g, x, y, s, t, up) { // 還沒找到的線索：後面一圈金光、上面一個跳動的小書頁
+  if (!clueSp) { clueSp = document.createElement('canvas'); clueSp.width = clueSp.height = 128; const c = clueSp.getContext('2d'), r = c.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(255,226,140,.95)'); r.addColorStop(.45, 'rgba(255,190,80,.4)'); r.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = r; c.fillRect(0, 0, 128, 128); }
+  const h = s.h || s.half * 2, w = s.w || h; if (!up) { const k = 1.25 + .12 * Math.sin(t * 3); g.globalAlpha = .8; g.drawImage(clueSp, x - w * k / 2 - 20, y - h / 2 - h * k / 2 - 20, w * k + 40, h * k + 40); g.globalAlpha = 1; return; }
+  const v = y - h - 20 + Math.sin(t * 4) * 5; g.fillStyle = '#fff3cf'; g.strokeStyle = '#7a4a12'; g.lineWidth = 2; g.beginPath(); g.rect(x - 11, v - 14, 22, 28); g.fill(); g.stroke(); g.strokeStyle = '#b02218'; g.beginPath(); for (let i = -6; i <= 6; i += 6) { g.moveTo(x - 6, v + i); g.lineTo(x + 6, v + i); } g.stroke();
+}
 let menuT = 0;
 const menuSprites = [];
 function render(dt) {
@@ -1874,12 +1900,12 @@ function render(dt) {
   drawGround(g, k, ox, oy);
   if (G) drawFormulas(g, l, r, tp, bt);
   // 裝飾
-  const CH = 420;
+  const CH = DCH;
   for (let gx = Math.floor(l / CH); gx <= Math.floor(r / CH); gx++) for (let gy = Math.floor(tp / CH); gy <= Math.floor(bt / CH); gy++) {
-    const h = hash2(gx, gy); if (h > .62) continue;
-    const s = DECOR[Math.floor(hash2(gx + 7, gy - 3) * DECOR.length)], x = gx * CH + 60 + hash2(gx, gy + 11) * (CH - 120), y = gy * CH + 60 + hash2(gx - 5, gy) * (CH - 120);
-    if (Math.abs(x) < 80 && Math.abs(y) < 80) continue;
+    const o = decorAt(gx, gy); if (!o) continue; const { s, x, y } = o;
+    const gl = G && !G.sawC && s.id === clueProp() && (+save.seen.s[CLUE_AT[G.S.id]] || 0) < 2; if (gl) drawClue(g, x, y, s, t, 0);
     if (s.img) g.drawImage(s.c, x - s.w / 2, y - s.h, s.w, s.h); else g.drawImage(s.c, x - s.half, y - s.half, s.half * 2, s.half * 2);
+    if (gl) drawClue(g, x, y, s, t, 1);
   }
   if (!G) {
     // 主選單背景：飄浮的鬼火
@@ -2537,6 +2563,7 @@ $('mathTile').onclick = () => { mathStart = false; save.mathSeen = 1; persist();
 $('mathClose').onclick = () => $('mathBox').classList.remove('show');
 function renderMistakes() { // 結算：這局答題成績＋錯題訂正
   const M = G.math, el = $('resMath'); el.innerHTML = '';
+const nw = dexNews(); if (nw) { const d = document.createElement('button'), f = nw.L[0]; d.type = 'button'; d.className = 'rnew rdex'; d.innerHTML = `${f[3] ? `<img src="${AS('ns_' + (f[0] === 'e' ? '' : f[0] === 'h' ? 'h_' : f[0] === 'q' ? 'c' : 'g') + f[1])}" alt="">` : ''}<span><b>手記多了 ${nw.n} 段</b>${nw.L.slice(0, 3).map(x => x[2]).join('、')}${nw.L.length > 3 ? '…' : ''}</span><em>看故事 ›</em>`; d.onclick = () => dexOpen(f[0], f[1]); el.appendChild(d); }
   if (G.newC) { const d = document.createElement('div'); d.className = 'rnew'; d.innerHTML = `<b>新收集到的算經卡</b><span>${G.newC.map(k => `<i class="kc k-c mini"><span class="cfr"><img src="${cardArt(k)}" alt=""><span class="cb"><b class="nm">${C[k].name}</b></span></span></i>`).join('')}</span>`; el.appendChild(d); }
   if (!M || !M.n) return;
   const t = document.createElement('div'); t.className = 'rmt'; t.textContent = `${unitOn() ? '主考 ' + unitName(G.S.id) + '：' : '數學加持：'}答對 ${M.ok} / ${M.n} 題` + (M.ok === M.n ? '，全對！' : ''); el.appendChild(t);
@@ -2591,6 +2618,7 @@ function endRun(win) {
       if ((save.stage || 1) < next.id) { save.stage = next.id; goldMsg += `　解鎖${next.no}「${next.name}」！`; }
     }
   }
+  if (win) (save.heroW = save.heroW || {})[G.char] = heroWin(G.char) + 1;
   if (win && !sp && !save.clears[G.char]) { save.clears[G.char] = true; goldMsg += `　解鎖「${CHARS[G.char].name}・金身」造型！`; }
   persist(true);
   $('resTitle').textContent = sp && sp.target ? (score > sp.target ? '戰帖　你贏了！' : '差一點就贏了') : win ? (sp ? '今晚守住了！' : next ? `${G.S.no}　過關！` : '全破！天亮了！') : '倒下了…';
@@ -2677,15 +2705,102 @@ function showScreen(name) {
   if (name === 'settings') renderSettings();
 }
 let questTab = 'daily';
-function dexShow(x) {
-  $('dexImg').src = x.img; $('dexImg').className = (x.cls || '') + (x.got ? '' : ' off'); $('dexN').textContent = x.name; $('dexS').textContent = x.sub; $('dexD').innerHTML = x.ds;
-  $('dexH').textContent = x.got ? '已收錄' : '怎麼收錄：' + x.how; $('dexH').className = x.got ? 'got' : ''; if (x.got && /evoimg/.test(x.cls)) $('dexH').textContent = '已收錄。' + x.how; $('dexBox').classList.add('show'); trap();
+/* ---------- 圖鑑＝守夜人手記（12/30：每則一張專屬大圖＋分段解鎖的故事，內容在 note.js；寧少勿濫） ---------- */
+const CLUE_AT = {}; if (NOTE) for (const i in NOTE.clue) CLUE_AT[i] = NOTE.clue[i].at; // 第幾關的線索藏在哪個街景旁邊
+const DEX_GIFT = [[15, 100], [35, 200], [60, 300], [90, 400], [115, 500]]; // 寫下幾段送多少；最後一份＝全寫完
+const NO4 = '一二三四';
+let dexTab = 'e', dexWas = null, dexL = [], dexI = 0, dexC = null;
+const bossBeat = i => Math.max(+save.seen.b[i] || 0, save.stageClears[i] ? 1 : 0), heroWin = k => Math.max(+(save.heroW || {})[k] || 0, save.clears[k] ? 1 : 0);
+function dexCats() { // parts＝每一段 [解鎖了沒, 怎麼解鎖, 目前進度]
+  const sn = save.seen, m = mathLv(), dc = save.dclears || {}, N = v => (+v || 0).toLocaleString();
+  const sto = (d, img, parts, key) => ({ k: key, got: parts.some(p => p[0]), d, img, name: d.n, sub: d.t, parts, cnt: parts.filter(p => p[0]).length, all: parts.length });
+  const card = (k, img, name, sub, ds, how) => { const got = !!img[1]; return { k, got, img: cardArt(img[0]), name, sub, ds: `<i class="cst${got ? '' : ' no'}">${got ? NOTE.card[img[0]] : '收錄以後，就看得到它的故事。'}</i>` + ds, how, cnt: got ? 1 : 0, all: 1 }; };
+  const lv = (a, b) => `<b>第 1 級</b>　${a}<br><b>滿級</b>　${b}`;
+  return [
+    { id: 'e', n: '鬼怪', st: 1, d: '每一隻鬼，原本都是一題。', l: ENEMY_IDS.map(k => { const d = NOTE.foe[k], n = +sn.e[k] || 0, bs = stageOf(d.boss); return sto(d, 'n_' + k, [[n > 0, '第一次打倒牠'], ...d.need.map(x => [n >= x, `擊退 ${x} 隻`, n]), [bossBeat(d.boss) > 0, `打倒${bs.no}的${bs.boss.name}`]], k); }) },
+    { id: 'h', n: '守夜人', st: 1, d: '守夜的人，都有睡不著的理由。', l: CHAR_IDS.map(k => { const n = heroWin(k), c = CHARS[k]; return sto(NOTE.hero[k], 'n_h_' + k, [[owns(k), `請他加入（${N(c.price)} 香油錢）`], [n >= 1, '用他過關 1 次'], [n >= 3, '用他過關 3 次', n]], k); }) },
+    { id: 'q', n: '線索', st: 1, d: '找到發光的街景，走過去。', l: STAGES.map(S => { const d = NOTE.clue[S.id], n = +sn.s[d.at] || 0; return sto(d, 'n_c' + S.id, [[n > 0, `在${S.no}找到發光的${d.where}`], [n >= 2, '下一局，再回來看它一次'], [n > 0 && (!!(sn.m || {})[S.id] || bossBeat(S.id) > 0), n || !bossBeat(S.id) ? '找到線索後，撐到魔王出現' : '先找到線索']], S.id); }) },
+    { id: 'g', n: '信物', st: 1, d: '魔王離開以後，留下來的東西。', l: STAGES.map(S => { const n = bossBeat(S.id), w = S.boss.name; return sto(NOTE.gift[S.id], 'n_g' + S.id, [[n >= 1, `打倒${w}`], [n >= 2, '再打倒牠一次'], [!!(dc[S.id + 'h'] || dc[S.id + 'n']), '在困難以上打倒牠']], S.id); }) },
+    { id: 'w', n: '武器', d: '練到滿級，再配對的法寶，就能進化。', l: W_IDS.map(k => card(k, ['w_' + k, sn.w[k]], W[k].name, W_ONLY[k] ? CHARS[W_ONLY[k]].name + '專屬武器' : '武器', `<b>進化</b>　滿級＋${P[EVO[k].p].name}＝${EVO[k].name}<br><b>滿級</b>　${W[k].info(W_MAX, W[k].st(W_MAX))}`, W_ONLY[k] ? `用${CHARS[W_ONLY[k]].name}出巡` : '升級時挑到它')) },
+    { id: 'v', n: '進化', d: '武器的最終型態。', l: W_IDS.map(k => { const ev = EVO[k]; return card(k, ['e_' + k, sn.ev[k]], ev.name, '進化武器', `<b>配方</b>　${W[k].name}滿級＋${P[ev.p].name}<br><b>效果</b>　${ev.info}`, '照配方湊齊，升級時就能進化'); }) },
+    { id: 'p', n: '法寶', d: '帶在身上就有效，也是武器進化的材料。', l: P_IDS.map(k => card(k, ['p_' + k, sn.p[k]], P[k].name, '法寶', lv(P[k].info(1), P[k].info(P_MAX)) + `<br><b>可以進化</b>　${W_IDS.filter(w => EVO[w].p === k).map(w => W[w].name).join('、') || '無'}`, '升級時挑到它')) },
+    { id: 'c', n: '算經卡', d: '開數學才收集得到，每個年級 3 張。', l: C_IDS.map(k => card(k, [k, sn.c[k]], C[k].name, '算經卡・' + M_LV[C[k].g], `<b>${C[k].th}</b><br><b>滿級</b>　${C[k].info(C_MAX)}`, m === C[k].g ? '升級時抽到它' : `「數學」選${M_LV[C[k].g]}，升級時抽到它`)) },
+  ];
+}
+const dexGot = () => { const o = {}; dexCats().forEach(c => c.l.forEach(x => o[c.id + '_' + x.k] = x.cnt)); return o; };
+function dexGift() { // 現在可以領的那一份
+  let n = 0, all = 0; dexCats().forEach(c => c.l.forEach(x => { n += x.cnt; all += x.all; }));
+  const L = DEX_GIFT.concat([[all, 1000, 'all']]), i = L.findIndex(g => !(save.ach || {})['dx' + (g[2] || g[0])]);
+  dexGift.v = { n, all, g: L[i] || null }; return i >= 0 && n >= L[i][0];
+}
+function dexNews() { // 結算：這一局手記多了什麼（算經卡另外有卡片秀出來）
+  if (!dexWas) return null; let n = 0; const L = [];
+  dexCats().filter(c => c.id !== 'c').forEach(c => c.l.forEach(x => { const a = x.cnt - (dexWas[c.id + '_' + x.k] || 0); if (a > 0) { n += a; L.push([c.id, x.k, x.name, !!c.st]); } }));
+  L.sort((a, b) => b[3] - a[3]); return n ? { n, L } : null;
+}
+function dexShow(i) { // 卡牌頁
+  dexI = (i + dexL.length) % dexL.length; const x = dexL[dexI];
+  $('dexImg').src = x.img; $('dexImg').className = 'cardimg' + (x.got ? '' : ' off'); $('dexN').textContent = x.name; $('dexS').textContent = x.sub; $('dexD').innerHTML = x.ds;
+  $('dexH').textContent = x.got ? '已收錄' : '怎麼收錄：' + x.how; $('dexH').className = x.got ? 'got' : ''; $('dexBox').classList.add('show'); $('dexBox').querySelector('.box').scrollTop = 0;
 }
 $('dexOk').onclick = () => $('dexBox').classList.remove('show'); $('dexBox').addEventListener('click', e => { if (e.target.id === 'dexBox') $('dexBox').classList.remove('show'); });
+$('dexPrev').onclick = () => dexShow(dexI - 1); $('dexNext').onclick = () => dexShow(dexI + 1);
+/* 故事頁：上圖下文（橫拿左圖右文），一段一段浮出來；還沒解鎖的那段寫怎麼解鎖 */
+let ntI = 0, ntP = 0, ntRaf = 0;
+function noteShow(i, at) {
+  ntI = (i + dexL.length) % dexL.length; const x = dexL[ntI], d = x.d, y = d.y || 88;
+  const nw = x.parts.findIndex((p, j) => p[0] && j >= (save.dexR[dexC + '_' + x.k] || 0)); ntP = at != null ? at : Math.max(0, nw);
+  $('ntPic').innerHTML = `<div style="--y:${y}%"></div>` + (d.end ? `<div style="--y:${d.ye || 88}%"></div>` : '');
+  [x.img].concat(d.end && x.parts[3][0] ? [x.img + '_end'] : []).forEach((k, j) => { const im = new Image(), el = $('ntPic').children[j]; im.onload = () => { el.style.backgroundImage = `url(${AS(k)})`; el.classList.add('rd'); }; im.src = AS(k); });
+  const hs = LANG === 'hans'; $('ntTi').src = AS(x.img.replace('n_', 'nt_')); $('ntTi').alt = d.n; $('ntRed').src = AS(x.img.replace('n_', 'nn_')); $('ntRed').alt = '莊老朱批：' + d.note;
+  $('noteBox').classList.toggle('hs', hs); $('ntTx').textContent = d.tt || d.n; $('ntRt').textContent = d.note; // 簡體版不用書法圖，改用文字
+  if (!$('noteBox').classList.contains('show')) { $('noteBox').classList.add('show'); trap(); noteFx(); }
+  notePage();
+}
+function notePage() {
+  const x = dexL[ntI], d = x.d, L = x.parts.length, p = x.parts[ntP], last = ntP === L - 1, rk = dexC + '_' + x.k;
+  $('ntSub').innerHTML = `${d.s}<b>${d.t}</b>`; $('noteBox').classList.toggle('lk', !x.got);
+  $('ntTxt').innerHTML = p[0] ? d.p[ntP].map((t, i) => `<span style="animation-delay:${i * .28}s">${t}</span>`).join('') : `<div class="lock"><small>這一段還沒寫下來</small><b>${p[1]}</b>${p[2] != null ? `<em>現在：${(+p[2]).toLocaleString()}</em>` : ''}</div>`;
+  $('ntNote').classList.remove('on'); void $('ntNote').offsetWidth; $('ntNote').classList.toggle('on', last && p[0]);
+  [...$('ntPic').children].forEach((e, i) => e.classList.toggle('on', d.end && last && p[0] ? i === 1 : i === 0));
+  if (p[0] && (save.dexR[rk] || 0) < ntP + 1) { save.dexR[rk] = ntP + 1; persist(); }
+  const nav = $('ntNav'); nav.innerHTML = '';
+  x.parts.forEach((q, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'd' + (i === ntP ? ' on' : '') + (q[0] ? '' : ' no'); b.textContent = d.end && i === L - 1 ? '終' : NO4[i]; b.setAttribute('aria-label', `第${NO4[i]}段${q[0] ? '' : '，還沒解鎖'}`); b.onclick = () => { ntP = i; notePage(); }; nav.appendChild(b); });
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'nx'; b.textContent = last ? '下一則' : '翻頁'; b.onclick = () => { sfx('ui'); if (last) noteShow(ntI + 1); else { ntP++; notePage(); } }; nav.appendChild(b);
+}
+function noteShut() { $('noteBox').classList.remove('show'); if ($('scr-quest').classList.contains('show')) { const b = $('questList'), y = b.scrollTop; renderDex(b); b.scrollTop = y; } }
+$('ntBack').onclick = noteShut;
+{ let x0 = 0, y0 = 0; const e = $('noteBox'); e.addEventListener('touchstart', v => { x0 = v.touches[0].clientX; y0 = v.touches[0].clientY; }, { passive: true }); // 左右滑也能翻頁
+  e.addEventListener('touchend', v => { const dx = v.changedTouches[0].clientX - x0, dy = v.changedTouches[0].clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return; const L = dexL[ntI].parts.length; if (dx < 0) { if (ntP < L - 1) { ntP++; notePage(); } else noteShow(ntI + 1); } else if (ntP > 0) { ntP--; notePage(); } else noteShow(ntI - 1); }, { passive: true }); }
+function noteFx() { // 金色火星，每秒 24 張就好
+  const c = $('ntCv'), g = c.getContext('2d'), E = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), v: .02 + Math.random() * .04, s: .8 + Math.random() * 1.8, f: Math.random() * 6 })); let l = 0;
+  cancelAnimationFrame(ntRaf); if (matchMedia('(prefers-reduced-motion:reduce)').matches || opt('fast')) return;
+  (function t(n) { if (!$('noteBox').classList.contains('show')) return; ntRaf = requestAnimationFrame(t); if (n - l < 40) return; const dt = Math.min((n - l) / 1000, .1); l = n;
+    if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; } g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'lighter';
+    for (const e of E) { e.y -= e.v * dt; if (e.y < -.02) { e.y = 1.02; e.x = Math.random(); } g.fillStyle = `rgba(255,214,130,${.35 + .35 * Math.sin(n / 700 + e.f)})`; g.beginPath(); g.arc((e.x + Math.sin(n / 2600 + e.f) * .015) * c.width, e.y * c.height, e.s, 0, 7); g.fill(); } })(0);
+}
+function renderDex(box) {
+  const cats = dexCats(), can = dexGift(), { n, all, g } = dexGift.v, cur = cats.find(c => c.id === dexTab) || cats[0];
+  if (!save.dexR) { save.dexR = {}; if (save.runs > 3) cats.filter(c => !c.st).forEach(c => c.l.forEach(x => { if (x.cnt) save.dexR[c.id + '_' + x.k] = 1; })); } // 讀到第幾段；還沒讀的標「新」
+  const isNew = (c, x) => x.cnt > (save.dexR[c.id + '_' + x.k] || 0);
+  box.innerHTML = `<div class="dexp"><div>已寫下 ${n} / ${all} 段${g ? `　${n >= g[0] ? '可以領獎了！' : `再 ${g[0] - n} 段送 ${g[1]} 香油錢`}` : '　整本寫完，太強了！'}<div class="qbar"><i style="width:${Math.round(n / all * 100)}%"></i></div></div>${can ? `<button class="btn small gold" id="dexGet">領 ${g[1]}</button>` : ''}</div>`;
+  if (can) $('dexGet').onclick = () => { (save.ach = save.ach || {})['dx' + (g[2] || g[0])] = 1; save.coins += g[1]; persist(true); toast(`手記獎勵：香油錢 +${g[1]}`); updateCoins(); refreshBadge(); renderDex(box); };
+  const bar = document.createElement('div'); bar.className = 'dexc';
+  cats.forEach(c => { let k = 0, t = 0; c.l.forEach(x => { k += x.cnt; t += x.all; }); const b = document.createElement('button'); b.type = 'button'; b.className = (c === cur ? 'sel' : '') + (k === t ? ' full' : '') + (c !== cur && c.l.some(x => isNew(c, x)) ? ' nw' : ''); b.innerHTML = `${c.n}<small>${k}/${t}</small>`; b.setAttribute('aria-pressed', c === cur); b.onclick = () => { dexTab = c.id; box.scrollTop = 0; renderDex(box); }; bar.appendChild(b); });
+  box.appendChild(bar); box.insertAdjacentHTML('beforeend', `<div class="dexd${cur.st ? ' q' : ''}">${cur.d}</div>`);
+  const gd = document.createElement('div'); gd.className = cur.st ? 'ntg' : 'dexg'; dexL = cur.l; dexC = cur.id;
+  cur.l.forEach((x, i) => { const b = document.createElement('button'), nw = isNew(cur, x); b.type = 'button';
+    if (cur.st) { b.className = 'ntc' + (x.got ? '' : ' off'); b.innerHTML = `<img src="${AS(x.img.replace('n_', 'ns_'))}" alt="" loading="lazy">${nw ? '<u>新</u>' : ''}<b>${x.name}</b><i>${x.got ? x.sub : x.parts.find(p => !p[0])[1]}</i><s>${x.parts.map(p => `<q class="${p[0] ? 'y' : ''}"></q>`).join('')}</s>`; b.onclick = () => noteShow(i); }
+    else { b.className = 'dex' + (x.got ? ' got' : ''); b.innerHTML = `${nw ? '<i class="nx" style="font-style:normal">新</i>' : ''}<img src="${x.img}" alt="" loading="lazy" class="cardimg"><b>${x.name}</b>`; b.onclick = () => { dexShow(i); trap(); }; if (nw) save.dexR[cur.id + '_' + x.k] = 1; }
+    b.setAttribute('aria-label', x.name + (x.got ? '' : '，還沒收錄')); gd.appendChild(b); });
+  box.appendChild(gd); persist();
+}
+function dexOpen(c, k) { questTab = 'codex'; dexTab = c; showScreen('quest'); pageBg('quest'); const i = dexL.findIndex(x => String(x.k) === String(k)); if (i >= 0 && dexL[i].parts) noteShow(i); }
 function renderQuest() {
   updateCoins();
   document.querySelectorAll('#questTabs [data-tab]').forEach(b => b.classList.toggle('sel', b.dataset.tab === questTab));
   const box = $('questList'); box.innerHTML = '';
+  $('scr-quest').classList.toggle('cx', questTab === 'codex'); // 圖鑑東西多，清單拉高
   const row = (icon, name, ds, pct, btnTxt, can, onClaim, dim) => {
     const d = document.createElement('div'); d.className = 'item' + (dim ? ' dim' : '');
     d.innerHTML = `${icon}<div class="tx"><div class="nm">${name}</div><div class="ds">${ds}</div>${pct == null ? '' : `<div class="qbar"><i style="width:${Math.round(Math.min(1, pct) * 100)}%"></i></div>`}</div>` + (btnTxt ? `<button class="btn small ${can ? 'gold' : ''}" ${can ? '' : 'disabled'}>${btnTxt}</button>` : '');
@@ -2707,20 +2822,7 @@ function renderQuest() {
     ACH.forEach(a => { const v = statOf(a.m), done = achDone(a), got = !!(save.ach || {})[a.id];
       row(coinIc, a.text, (a.goal ? `進度 ${Math.min(v, a.goal).toLocaleString()} / ${a.goal.toLocaleString()}　` : '') + `獎勵 ${a.rw}`, a.goal ? v / a.goal : (done ? 1 : 0), got ? '已領' : '領取', done && !got, () => { (save.ach = save.ach || {})[a.id] = 1; give(a.rw, '成就'); }); });
   } else {
-    const sn = save.seen, m = mathLv(); // 全部看得到：沒收到的淡墨色，收到的彩色＋紅印；點一下看介紹和怎麼拿到
-    const sec = (name, list) => {
-      const got = list.filter(x => x.got).length, g = document.createElement('div'); g.className = 'dexg';
-      box.insertAdjacentHTML('beforeend', `<div class="ctitle">${name}　${got} / ${list.length}</div>`);
-      list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dex' + (x.got ? ' got' : ''); b.innerHTML = `<img src="${x.img}" alt="" class="${x.cls || ''}"><b>${x.name}</b>`; b.setAttribute('aria-label', x.name + (x.got ? '，已收錄' : '，還沒收錄')); b.onclick = () => dexShow(x); g.appendChild(b); });
-      box.appendChild(g); return got;
-    };
-    const n = sec('鬼怪', ENEMY_IDS.map(k => ({ got: !!sn.e[k], img: AS('enemy_' + k), name: m ? MN[k][0] : E[k].name, sub: m ? E[k].name : '鬼怪', ds: LORE[k] + (m ? '<br><b>莊老提醒</b>　' + MN[k][1] : ''), how: '出巡時遇到牠，就會收錄。' })))
-      + sec('魔王', STAGES.map(S => ({ got: !!sn.b[S.id], img: AS(S.boss.img), name: S.boss.name, sub: `${S.no}　${S.name}`, ds: storyOn ? `守著《守夜算經》第${Story.NO[S.id - 1]}頁「${Story.PAGES[S.id - 1].t}」。` : `${S.no}的魔王。`, how: `打倒${S.no}的魔王，就會收錄。` })))
-      + sec('武器', W_IDS.map(k => ({ got: !!sn.w[k], img: cardArt('w_' + k), cls: 'cardimg', name: W[k].name, sub: '武器', ds: W[k].info(1, W[k].st(1)), how: '升級選加持時挑到它，就會收錄。' })))
-      + sec('武器進化', W_IDS.map(k => { const ev = EVO[k]; return { got: !!sn.ev[k], img: cardArt('e_' + k), cls: 'cardimg evoimg', name: ev.name, sub: '進化武器', ds: ev.info, how: `「${W[k].name}」練到滿級，再帶著「${P[ev.p].name}」，升級時就能進化。` }; }))
-      + sec('法寶', P_IDS.map(k => ({ got: !!sn.p[k], img: cardArt('p_' + k), cls: 'cardimg', name: P[k].name, sub: '法寶', ds: P[k].info(1), how: '升級選加持時挑到它，就會收錄。' })))
-      + sec('算經卡（開數學才收集得到）', C_IDS.map(k => ({ got: !!sn.c[k], img: cardArt(k), cls: 'cardimg', name: C[k].name, sub: '算經卡・' + M_LV[C[k].g], ds: `<b>${C[k].th}</b><br>${C[k].info(1)}`, how: m === C[k].g ? '升級時抽到它、選它，就會收錄。' : `首頁按「數學」選「${M_LV[C[k].g]}」，升級時才抽得到。` })));
-    box.insertAdjacentHTML('afterbegin', `<div class="note">已收錄 ${n} / ${ENEMY_IDS.length + STAGES.length + W_IDS.length * 2 + P_IDS.length + C_IDS.length}　點一下看介紹</div>`);
+    renderDex(box);
   }
 }
 document.querySelectorAll('#questTabs [data-tab]').forEach(b => b.onclick = () => { questTab = b.dataset.tab; pageBg('quest'); renderQuest(); $('questList').scrollTop = 0; });
@@ -2853,6 +2955,7 @@ addEventListener('popstate', () => {
   if (!trapped) return; trapped = false;
   const md = document.querySelector('.modal.show:not(#stageLoading)');
   if (md && md.id === 'storyBox') { trap(); Story.skip(); return; }
+  if (md && md.id === 'noteBox') { trap(); noteShut(); return; }
   if (md && md.id === 'bkBox') { trap(); Story.shut(); return; }
   if (md && md.id === 'quizBox') { trap(); return; } // 答題中不能用返回鍵跳過
   if (md) { if (!md.querySelector('#adSkip')) md.classList.remove('show'); trap(); return; }
@@ -3107,7 +3210,7 @@ function boot() {
       refreshTitle();
     }).catch(e => console.warn('GameAccount 初始化失敗', e));
   }
-  window.__survivor = { get G() { return G; }, night: { nightOf, todayN, RULES, scoreNow, makeCard, set SP(v) { SP = v; }, get LR() { return LR; } }, joyRef: joy, pauseGame, resumeGame, quitRun: () => $('btnQuit').click(), resize, SAVE_KEY, sim: { enemies, pickups, ebul, applyChoice, buildChoices, renderChoices: l => { G.state = 'level'; renderChoices(l); showScreen('level'); }, C, castC, cardArt, castUlt, update, META, metaCost, EVO, W, P, CHARS, STAGES, ULT, stageOf }, step: n => { for (let i = 0; i < n; i++) if (G && G.state === 'play') update(1 / 60); render(1 / 60); }, music: () => ({ current: Music.current, playing: Music.playing, on: Music.on(), ac: AC && AC.state }), lvUp: () => gainXp(G.xpNeed - G.xp + .01), give: (id, lv, evo) => { let w = G.weapons.find(x => x.id === id); if (!w) w = addWeapon(id); w.lv = lv; w.evo = !!evo; w.s = wStats(w); }, setPassives: o => { G.passives = o; recalc(); }, end: w => endRun(w), save: () => save, startRun, stage: n => { save.stage = Math.max(save.stage || 1, n); save.stageSel = n; persist(); if ($('scr-title').classList.contains('show')) renderStageSel(); }, spawnEnemy, setQuality: q => { quality = q; resize(); },
+  window.__survivor = { get G() { return G; }, night: { nightOf, todayN, RULES, scoreNow, makeCard, set SP(v) { SP = v; }, get LR() { return LR; } }, joyRef: joy, pauseGame, resumeGame, quitRun: () => $('btnQuit').click(), resize, SAVE_KEY, sim: { enemies, pickups, ebul, applyChoice, buildChoices, renderChoices: l => { G.state = 'level'; renderChoices(l); showScreen('level'); }, C, castC, cardArt, castUlt, update, dexCats, dexGift, decorAt, dexNews, noteShow, dexOpen, META, metaCost, EVO, W, P, CHARS, STAGES, ULT, stageOf }, step: n => { for (let i = 0; i < n; i++) if (G && G.state === 'play') update(1 / 60); render(1 / 60); }, music: () => ({ current: Music.current, playing: Music.playing, on: Music.on(), ac: AC && AC.state }), lvUp: () => gainXp(G.xpNeed - G.xp + .01), give: (id, lv, evo) => { let w = G.weapons.find(x => x.id === id); if (!w) w = addWeapon(id); w.lv = lv; w.evo = !!evo; w.s = wStats(w); }, setPassives: o => { G.passives = o; recalc(); }, end: w => endRun(w), save: () => save, startRun, stage: n => { save.stage = Math.max(save.stage || 1, n); save.stageSel = n; persist(); if ($('scr-title').classList.contains('show')) renderStageSel(); }, spawnEnemy, setQuality: q => { quality = q; resize(); },
     bench(frames, fill, noRender) { // 效能測試：同步跑 frames 幀，回傳每幀平均毫秒
       if (!G) startRun(true);
       if (fill) { for (let i = 0; i < fill; i++) { const [x, y] = spawnRingPos(); spawnEnemy(pickType(rnd() * 10), G.p.x + (x - G.p.x) * rand(.2, 1), G.p.y + (y - G.p.y) * rand(.2, 1), false); } }
