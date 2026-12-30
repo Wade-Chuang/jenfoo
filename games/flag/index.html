@@ -213,6 +213,9 @@ html,body,#panel,dialog{overscroll-behavior:none}
 #load{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(100% 70% at 50% 30%,#4a63d8,#26307f);color:#fff;text-align:center;font-weight:900}#load b{font-size:34px;line-height:1.25}#load em{font-style:normal;font-size:56px;color:#ffd23c}#load i{width:220px;height:14px;border-radius:9px;background:#0004;overflow:hidden}#load u{display:block;height:100%;background:#ffd23c;border-radius:9px;animation:ld 12s cubic-bezier(.1,.7,.3,1) forwards}@keyframes ld{from{transform:scaleX(.06)}to{transform:scaleX(.94)}}#load u{transform-origin:0 50%}#load p{margin:0;font-size:16px;line-height:1.6}
 .why{margin:8px 0 0;background:#ffd23c;color:#3a2a08;border-radius:12px;padding:7px 12px;font-size:16px;font-weight:900;line-height:1.4}.why b{margin-right:8px;color:#b3260f}
 #sum{text-wrap:balance}
+
+/* 橫著玩 */
+.turn{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:9px 14px;min-height:50px;border-radius:15px;background:#fff;border:2.5px solid var(--ink);text-align:left}.turn b{font-size:17px;font-weight:900}.turn small{font-size:14px;margin-left:auto}.turn svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1086,6 +1089,12 @@ return q=>{if(q.local){const s=q.e.split('；');return s.length>1&&!s[0].include
 </script>
 <script>'use strict';
 {
+/* 橫著玩：手機鎖直立、或在 LINE 裡打開不會轉，就把整個遊戲放進轉 90 度的框裡 */
+const LAND=window.name==='yqland',SRC=LAND?'':'<!DOCTYPE html>'+document.documentElement.outerHTML;let away=false;
+const canLand=()=>LAND||matchMedia('(pointer:coarse)').matches&&innerWidth<innerHeight&&innerWidth<600;
+function toLand(){if(LAND){parent.postMessage('yq-up','*');return}away=true;run=false;music('');G=null;const f=document.createElement('iframe');f.name='yqland';f.title='宜蘭縣國中搶旗戰（橫的）';f.allow='autoplay; clipboard-write; web-share';if(chal&&!chal.done)window.YQCHAL=chal;
+  const fit=()=>{const w=innerWidth,h=innerHeight,r=w<h;f.style.cssText=`position:fixed;border:0;left:${r?w:0}px;top:0;width:${r?h:w}px;height:${r?w:h}px;transform-origin:0 0;transform:${r?'rotate(90deg)':'none'};background:#1c9fcb`};fit();addEventListener('resize',fit);
+  addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data==='yq-up')location.reload()});dlg.close();document.body.replaceChildren(f);f.srcdoc=SRC}
 const $=i=>document.getElementById(i),WD=['一','二','三','四','五','六','日'],esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* 地圖稍微躺平（縱向 0.8 倍），看起來才立體 */
@@ -1110,7 +1119,7 @@ function music(n){if(n===bgmN&&bgm){if(opt.mus&&!document.hidden)bgm.play().catc
 const SFX={ok:c=>{const b=520*Math.pow(1.06,Math.min(c,12));play('ok',.45,1+Math.min(c,10)*.03)||(beep(b,.1),beep(b*1.5,.16,'triangle',.12,.08))},no:()=>play('no',.45)||beep(200,.28,'sawtooth',.07,0,90),hit:()=>play('hit',.4,.9+Math.random()*.3)||beep(150,.16,'square',.09,0,50),cap:()=>{play('coin',.5);[523,659,784,1047].forEach((f,i)=>beep(f,.16,'triangle',.1,i*.07))},big:()=>play('ult',.5)||[196,247,294,392].forEach((f,i)=>beep(f,.35,'sawtooth',.06,i*.1)),lost:()=>beep(330,.3,'triangle',.08,0,165),boom:()=>play('boom',.55)||beep(90,.4,'square',.1,0,40),roar:()=>play('roar',.6),crit:()=>play('crit',.55)||beep(120,.2,'square',.1,0,50),lv:()=>play('lv',.5)||[659,880,1175].forEach((f,i)=>beep(f,.18,'triangle',.12,i*.09))};
 
 /* ================== 畫地圖（立體玩具風） ================== */
-const cv=$('cv'),X=cv.getContext('2d');let W=0,H=0,DPR=1;
+const cv=$('cv'),X=cv.getContext('2d',{alpha:false});let W=0,H=0,DPR=1,BH=0,LOW=Math.max(0,Math.min(3,store.get('yq_low')||0)-1);const CAP=[2,1.5,1.25,1];
 const cam={x:0,y:0,z:20,tx:0,ty:0,tz:20,free:0};
 const boss=new Image();boss.src=IMG.boss;
 const FONT='"Chiron GoRound TC","Noto Sans TC","Microsoft JhengHei",sans-serif',INK='#2a2350';
@@ -1164,14 +1173,19 @@ const chalk=new Image();chalk.src=IMG.chalk;
 let fx=[],G=null,ME=0,target=-1,shake=0,nightA=0,lastT=0,own0=[],pop=[],lab=[];
 const toS=(x,y)=>[(x-cam.x)*cam.z+W/2,(y-cam.y)*cam.z+H/2];
 /* 文字：先畫的優先，會互相蓋住的就不畫 */
-function label(txt,x,y,sz,col,o={}){X.font=`900 ${sz}px ${FONT}`;const w=X.measureText(txt).width+sz*(o.bg?1:.3),h=sz*(o.bg?1.55:1.15),b=[x-w/2,y-h/2,x+w/2,y+h/2];
-  if(!o.force&&lab.some(a=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]))return;lab.push(b);
-  if(o.bg){X.fillStyle=INK;X.beginPath();X.roundRect(b[0]-2.5,b[1]-1.5,w+5,h+5,h/2);X.fill();X.fillStyle=o.bg;X.beginPath();X.roundRect(b[0],b[1],w,h,h/2);X.fill()}
-  else{X.lineWidth=sz*.34;X.strokeStyle=o.out||INK;X.strokeText(txt,x,y)}X.fillStyle=col;X.fillText(txt,x,y+sz*.04)}
+const TX=new Map();function txt(t,sz,col,bg,out,lw){sz=Math.round(sz*2)/2;const k=[t,sz,col,bg,out,DPR].join('|');let e=TX.get(k);if(e)return e;if(TX.size>420)TX.clear();
+  X.font=`900 ${sz}px ${FONT}`;const w=X.measureText(t).width+sz*(bg?1:.3),h=sz*(bg?1.55:1.15),m=Math.ceil(sz*.3+3),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.ceil((w+m*2)*DPR);c.height=Math.ceil((h+m*2)*DPR);g.scale(DPR,DPR);g.translate(w/2+m,h/2+m);g.font=X.font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  if(bg){g.fillStyle=INK;g.beginPath();g.roundRect(-w/2-2.5,-h/2-1.5,w+5,h+5,h/2);g.fill();g.fillStyle=bg;g.beginPath();g.roundRect(-w/2,-h/2,w,h,h/2);g.fill()}else{g.lineWidth=lw||sz*.34;g.strokeStyle=out||INK;g.strokeText(t,0,0)}g.fillStyle=col;g.fillText(t,0,sz*.04);
+  e={c,w,h,m};TX.set(k,e);return e}
+const putT=(e,x,y)=>X.drawImage(e.c,x-e.w/2-e.m,y-e.h/2-e.m,e.c.width/DPR,e.c.height/DPR);
+function label(t,x,y,sz,col,o={}){const e=txt(t,sz,col,o.bg,o.out),b=[x-e.w/2,y-e.h/2,x+e.w/2,y+e.h/2];if(b[2]<-9||b[0]>W+9||b[3]<-9||b[1]>H+9)return;
+  if(!o.force&&lab.some(a=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]))return;lab.push(b);putT(e,x,y)}
+document.fonts?.addEventListener?.('loadingdone',()=>TX.clear());
 const PR=Object.assign({xp:0,flag:0,day:'',t:{},got:[],last:'',streak:0},store.get('yq_pr')||{});
 const DIR=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]],EDGE=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]];
 const IDX=new Map(MAP.cells.map((c,i)=>[c[0]+','+c[1],i])),NBE=MAP.cells.map(c=>DIR.map(d=>{const v=IDX.get((c[0]+d[0])+','+(c[1]+d[1]));return v===undefined?-1:v}));
-const pennant=(x,y,r,c,now,i,big)=>{const h=r*(big?1.7:.95),w=r*(big?1.15:.62),q=Math.sin(now/260+i)*r*.07;X.lineCap='round';X.strokeStyle=INK;X.lineWidth=r*(big?.2:.15);X.beginPath();X.moveTo(x,y);X.lineTo(x,y-h);X.stroke();X.strokeStyle='#ffe9b8';X.lineWidth=r*(big?.09:.06);X.stroke();
+const PEN={},PU=52;const pennant=(x,y,r,c,now,i,big)=>{const p=Math.floor(((now/260+i)/6.2832%1)*8),k=c+p+(big?'b':''),s=PEN[k]||(PEN[k]=(()=>{const e=document.createElement('canvas');e.width=PU*1.7;e.height=PU*2.2;const g=e.getContext('2d');g.scale(PU,PU);penArt(g,.25,2,1,c,p*.7854*260,0,big);return e})());X.drawImage(s,x-r*.25,y-r*2,r*1.7,r*2.2)};
+const penArt=(X,x,y,r,c,now,i,big)=>{const h=r*(big?1.7:.95),w=r*(big?1.15:.62),q=Math.sin(now/260+i)*r*.07;X.lineCap='round';X.strokeStyle=INK;X.lineWidth=r*(big?.2:.15);X.beginPath();X.moveTo(x,y);X.lineTo(x,y-h);X.stroke();X.strokeStyle='#ffe9b8';X.lineWidth=r*(big?.09:.06);X.stroke();
   X.beginPath();X.moveTo(x,y-h);X.quadraticCurveTo(x+w*.5,y-h-q*2,x+w,y-h+h*.12+q);X.lineTo(x+w*.78,y-h+h*.24+q);X.lineTo(x+w,y-h+h*.38+q);X.quadraticCurveTo(x+w*.5,y-h+h*.44-q,x,y-h+h*.44);X.closePath();X.fillStyle=c;X.fill();X.strokeStyle=INK;X.lineWidth=r*(big?.09:.07);X.stroke()};
 /* 等級徽章圖（徽章/切圖.py 產生），也畫在自己的旗子上 */
 const RIM=RKI.map(u=>{const i=new Image();i.src=u;return i}),emb=(c,k,x,y,s)=>{const i=RIM[k];if(i.complete&&i.naturalWidth)c.drawImage(i,x-s,y-s,s*2,s*2)};
@@ -1183,10 +1197,10 @@ function sky(now,z){const w=bb[2]-bb[0]+26,cl=G.night?.1:.5;for(let i=0;i<6;i++)
   else for(let i=0;i<34;i++){const [a,b]=toS(bb[0]+hash(i+60)*(bb[2]-bb[0])+Math.sin(now/1500+i)*.8,bb[1]+hash(i+80)*(bb[3]-bb[1])+Math.cos(now/1800+i)*.8),q=.5+.5*Math.sin(now/380+i*3);X.fillStyle=`rgba(255,240,130,${q*.9})`;X.beginPath();X.arc(a,b,Math.max(1.4,z*.07),0,7);X.fill()}}
 /* 領地只在有人搶到格子、或鏡頭縮放時才重畫，其他時候直接貼上（手機省電、更順） */
 const terr=document.createElement('canvas'),TC={v:-1};let terrV=0;const TM=70;
-function terrain(z){let k=z/TC.z,p=toS(TC.x,TC.y);const w=W+TM*2,h=H+TM*2;
-  if(TC.v!==terrV||TC.g!==G||TC.w!==W||TC.h!==H||TC.d!==DPR||!(Math.abs(k-1)<.05)||k!==1&&cam.tz===z||p[0]>0||p[1]>0||p[0]+w*k<W||p[1]+h*k<H){
+function terrain(z){let k=z/TC.z,p=toS(TC.x,TC.y);const w=W+TM*2,h=BH+TM*2,nw=performance.now();
+  if(TC.v!==terrV&&nw-TC.at>300||TC.g!==G||TC.w!==W||TC.h!==H||TC.d!==DPR||!(Math.abs(k-1)<.05)||k!==1&&cam.tz===z||p[0]>0||p[1]>0||p[0]+w*k<W||p[1]+h*k<H){
     const c=terr.getContext('2d'),r=HR*z,T=G.T,L=[];if(TC.w!==W||TC.h!==H||TC.d!==DPR||!terr.width){terr.width=Math.ceil(w*DPR);terr.height=Math.ceil(h*DPR)}
-    Object.assign(TC,{v:terrV,g:G,w:W,h:H,d:DPR,z,x:cam.x-w/2/z,y:cam.y-h/2/z});c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,terr.width,terr.height);c.setTransform(DPR,0,0,DPR,0,0);c.lineCap=c.lineJoin='round';
+    Object.assign(TC,{at:nw,v:terrV,g:G,w:W,h:H,d:DPR,z,x:cam.x-w/2/z,y:cam.y-h/2/z});c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,terr.width,terr.height);c.setTransform(DPR,0,0,DPR,0,0);c.lineCap=c.lineJoin='round';
     for(let i=0;i<T.length;i++)if(T[i].o>=0){const x=(CX[i][0]-TC.x)*z,y=(CX[i][1]-TC.y)*z;if(x>-r*2&&x<w+r*2&&y>-r*2&&y<h+r*2)L.push([i,x,y])}
     for(const [i,x,y] of L){hexP(c,x,y+r*.34,r*1.01);c.fillStyle=COL[T[i].o].d;c.fill()}
     const q=r*1.02/.49;for(const [i,x,y] of L)c.drawImage(tileArt(COL[T[i].o]),x-q/2,y-q/2,q,q);
@@ -1196,8 +1210,8 @@ function terrain(z){let k=z/TC.z,p=toS(TC.x,TC.y);const w=W+TM*2,h=H+TM*2;
 function draw(now){
   const z=cam.z,r=HR*z,T=G.T;X.setTransform(DPR,0,0,DPR,0,0);lab=[];
   X.fillStyle=lin(X,0,0,0,H,'#3fd0dc','#1c9fcb');X.fillRect(0,0,W,H);X.lineCap='round';
-  X.strokeStyle='#ffffff55';X.lineWidth=Math.max(1.5,z*.07);for(let i=0;i<60;i++){const [a,b]=toS(bb[0]+hash(i)*44+Math.sin(now/2600+i)*.5,bb[1]-8+hash(i+40)*50);if(a<-40||a>W+40||b<-20||b>H+20)continue;const l=z*.5;X.beginPath();X.moveTo(a-l,b);X.quadraticCurveTo(a-l/2,b-l*.45,a,b);X.quadraticCurveTo(a+l/2,b-l*.45,a+l,b);X.stroke()}
-  X.fillStyle='#fff';for(let i=0;i<26;i++){const [a,b]=toS(bb[2]-6+hash(i+90)*22,bb[1]-4+hash(i+140)*44),q=Math.sin(now/700+i*2.1);if(q<.2||a<0||a>W||b<0||b>H)continue;const l=z*.13*q;X.globalAlpha=.8*q;X.beginPath();X.moveTo(a,b-l*2);X.lineTo(a+l*.5,b);X.lineTo(a,b+l*2);X.lineTo(a-l*.5,b);X.fill()}X.globalAlpha=1;
+  X.strokeStyle='#ffffff55';X.lineWidth=Math.max(1.5,z*.07);X.beginPath();for(let i=0;i<(LOW?30:60);i++){const [a,b]=toS(bb[0]+hash(i)*44+Math.sin(now/2600+i)*.5,bb[1]-8+hash(i+40)*50);if(a<-40||a>W+40||b<-20||b>H+20)continue;const l=z*.5;X.moveTo(a-l,b);X.quadraticCurveTo(a-l/2,b-l*.45,a,b);X.quadraticCurveTo(a+l/2,b-l*.45,a+l,b)}X.stroke();
+  X.fillStyle='#fff';if(LOW<2)for(let i=0;i<26;i++){const [a,b]=toS(bb[2]-6+hash(i+90)*22,bb[1]-4+hash(i+140)*44),q=Math.sin(now/700+i*2.1);if(q<.2||a<0||a>W||b<0||b>H)continue;const l=z*.13*q;X.globalAlpha=.8*q;X.beginPath();X.moveTo(a,b-l*2);X.lineTo(a+l*.5,b);X.lineTo(a,b+l*2);X.lineTo(a-l*.5,b);X.fill()}X.globalAlpha=1;
   if(shake>0){X.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.86;if(shake<.4)shake=0}
   const [bx,by]=toS(X0,Y0);X.drawImage(base,bx,by,LW*z,LH*z);
   X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';
@@ -1230,12 +1244,12 @@ function draw(now){
   if(target>=0&&!G.boss){const [sx,sy]=toS(...CX[target]),c=T[target].o===ME?'#5fdd57':'#ff4a2e';const y=sy-r*(T[target].h>=0||T[target].s>=0?2.1:1.35)-Math.abs(Math.sin(now/210))*r*.4,q=Math.max(11,r*.52);X.beginPath();X.moveTo(sx,y+q);X.lineTo(sx-q*.85,y);X.lineTo(sx-q*.35,y);X.lineTo(sx-q*.35,y-q*.8);X.lineTo(sx+q*.35,y-q*.8);X.lineTo(sx+q*.35,y);X.lineTo(sx+q*.85,y);X.closePath();X.lineWidth=q*.4;X.strokeStyle=INK;X.stroke();X.fillStyle=c;X.fill()}
   if(G.boss){const [sx,sy]=toS(...ISLE),s=Math.max(128,z*7),y=sy-s*.58+Math.sin(now/280)*8;X.fillStyle='#1c164255';X.beginPath();X.ellipse(sx,sy+4,s*.42,s*.1,0,0,7);X.fill();const hk=Math.max(0,1-(now-bossT)/420),wb=Math.sin((now-bossT)/28)*hk*s*.05,sc=1+Math.sin(now/420)*.018-hk*.07;X.save();X.translate(sx+wb,y+s/2);X.rotate(wb/s*.8);X.scale(2-sc,sc);X.drawImage(boss,-s/2,-s,s,s);if(hk>.25){X.globalCompositeOperation='lighter';X.globalAlpha=hk*.7;X.drawImage(boss,-s/2,-s,s,s)}X.restore()}
   else{const [sx,sy]=toS(...ISLE);if(z>13)label('龜山島',sx,sy+z*1.3,fs*.9,'#fff')}
-  sky(now,z);
+  if(LOW<3)sky(now,z);
   // 特效
   fx=fx.filter(f=>{const k=(now-f.t)/f.d;if(k>=1){f.end&&f.end();return false}if(k<0)return true;
     if(f.k==='shot'){const [ax,ay]=toS(...f.a),[cx,cy]=toS(...f.b),h=Math.min(f.me?120:40,Math.hypot(cx-ax,cy-ay)*.4),x=ax+(cx-ax)*k,y=ay+(cy-ay)*k-Math.sin(k*Math.PI)*h;if(f.me){const q=r*(f.big?3.4:1.25);for(let j=1;j<5;j++){const kk=Math.max(0,k-j*.05),tx=ax+(cx-ax)*kk,ty=ay+(cy-ay)*kk-Math.sin(kk*Math.PI)*h;X.fillStyle=`rgba(255,255,255,${.5-j*.1})`;X.beginPath();X.arc(tx,ty,q*(.3-j*.045),0,7);X.fill()}X.save();X.translate(x,y);X.rotate(k*13);X.drawImage(chalk,-q/2,-q*.42,q,q*.84);X.restore()}else{X.fillStyle=f.c;X.strokeStyle='#fff';X.lineWidth=1.2;X.beginPath();X.arc(x,y,Math.max(2.2,r*.15),0,7);X.fill();X.stroke()}}
     else{const [sx,sy]=toS(...f.a);
-      if(f.k==='txt'){X.globalAlpha=Math.min(1,2.4*(1-k));X.font=`900 ${f.s}px ${FONT}`;X.lineWidth=5;X.strokeStyle='#fff';const y=sy-r-k*40;X.strokeText(f.v,sx,y);X.fillStyle=f.c;X.fillText(f.v,sx,y);X.globalAlpha=1}
+      if(f.k==='txt'){X.globalAlpha=Math.min(1,2.4*(1-k));putT(txt(f.v,f.s,f.c,0,'#fff',5),sx,sy-r-k*40);X.globalAlpha=1}
       if(f.k==='puff'){X.globalAlpha=.85*(1-k);X.fillStyle='#fff';for(let j=0;j<7;j++){const a=j*.9+f.s,d=r*(.25+k*.9)*(.6+hash(j)*.6);X.beginPath();X.arc(sx+Math.cos(a)*d,sy+Math.sin(a)*d*.8-k*r*.25,r*.2*(1-k*.6),0,7);X.fill()}X.globalAlpha=1}
       if(f.k==='ring'){X.globalAlpha=1-k;hexP(X,sx,sy,r*(1+k*f.s));X.lineWidth=r*.3*(1-k)+1;X.strokeStyle=f.c;X.stroke();X.globalAlpha=1}
       if(f.k==='conf'){for(let j=0;j<16;j++){const a=j*.393+f.s,d=r*(1+hash(j)*2.4)*Math.sqrt(k);X.globalAlpha=1-k;X.fillStyle=j%3?f.c:'#ffe25e';X.save();X.translate(sx+Math.cos(a)*d,sy+Math.sin(a)*d+k*k*r*1.6);X.rotate(k*9+j);X.fillRect(-3,-2,7,5);X.restore()}X.globalAlpha=1}
@@ -1244,7 +1258,10 @@ function draw(now){
 }
 /* ================== 鏡頭與操作 ================== */
 const fit=()=>{const w=bb[2]-bb[0]+2,h=bb[3]-bb[1]+3;return Math.min(W/w,(H-50)/h)};
-function size(){const b=$('stage').getBoundingClientRect(),first=!W;DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(50,b.width);H=Math.max(50,b.height);cv.width=W*DPR;cv.height=H*DPR;if(first)Object.assign(cam,{z:fit(),tz:fit()});else if(G&&P&&own0.length)draw(performance.now())}
+function size(f){const b=$('stage').getBoundingClientRect(),first=!W,w=Math.max(50,b.width),d=Math.min(CAP[LOW],window.devicePixelRatio||1);H=Math.max(50,b.height);if(f===1||w!==W||d!==DPR||H>BH){W=w;DPR=d;BH=H;cv.width=W*DPR;cv.height=BH*DPR;cv.style.height=BH+'px'}if(first)Object.assign(cam,{z:fit(),tz:fit()});else if(G&&P&&own0.length)draw(performance.now())}
+/* 手機跟不上就自動降低畫質；降了沒有比較快（例如省電模式固定 30 張）就還原 */
+const SP2={n:0,t:0,last:0,off:false};function pace(dt){if(SP2.off||dt>400||document.hidden)return;SP2.n++;SP2.t+=dt;if(SP2.t<2500)return;const a=SP2.t/SP2.n;SP2.n=SP2.t=0;
+  if(SP2.last&&a>SP2.last*.88){LOW--;SP2.off=true;SP2.last=0}else if(a>21&&LOW<3){SP2.last=a;LOW++}else{SP2.last=0;return}store.set('yq_low',LOW);size()}
 function look(x,y,z,snap){Object.assign(cam,{tx:x,ty:y,tz:z||cam.tz});if(snap)Object.assign(cam,{x,y,z:cam.tz})}
 const zoomIn=()=>Math.max(27,Math.min(44,Math.min(W,H)/13));
 const allView=()=>look((bb[0]+bb[2])/2,(bb[1]+bb[3])/2-.6,fit());
@@ -1423,7 +1440,7 @@ function events(){const now=performance.now();if(run&&G.t>=P.sn){P.sn=G.t+2500;P
 const autoIf=()=>{if(P.siege)return;if(!manual||target<0||!(G.canHit(ME,target)||G.T[target].o===ME))autoTarget()};
 /* ================== 主迴圈 ================== */
 let hitSet=new Set(),hudT=0,run=false,paused=false;
-function frame(now){requestAnimationFrame(frame);if(!G)return;const dt=Math.min(100,now-lastT||16);lastT=now;
+function frame(now){requestAnimationFrame(frame);if(!G)return;const dt=Math.min(100,now-lastT||16);if(run&&!paused)pace(now-lastT);lastT=now;
   if(run&&!paused){if(tut)tutor();else{G.step(dt);duelTick()}events();if(P.siege&&(G.T[P.siege.i].o===ME||!G.canHit(ME,P.siege.i))){P.siege=null;toast('這一格的狀況變了，先繼續答題');if(!lock)nextQ()}}
   if(run&&!G.over&&!manual&&!P.siege&&!G.boss&&target>=0&&!G.canHit(ME,target))autoTarget();
   if(run&&!G.over&&goal>=0&&!manual&&!P.siege&&!G.boss&&target!==goal&&G.T[goal].sh<=G.t&&G.canHit(ME,goal))autoTarget();
@@ -1462,7 +1479,7 @@ const LV=[['國一上','七上'],['國一下','七下'],['國二上','八上'],[
 const HOW=`<ol class="how"><li><b>答對拿粉筆，連點搶旗</b>：連點大按鈕或地圖上的格子，血打到 0 就插旗。按住也可以。</li><li><b>插目標旗</b>：點地圖上遠一點的學校或景點，粉筆會自動一格一格打過去。再點一次就取消。</li><li><b>自己選難度</b>：基礎 8 支、進階 13 支、挑戰 21 支粉筆。連對還會更多。</li><li><b>學校專長</b>：29 校各有一項專長，整場有效。電腦學校也有。</li><li><b>強化</b>：答對 5、12、20、30 題……可以三選一，整場有效。</li><li><b>圍地</b>：把一小塊格子（最多 4 格）整圈圍起來，一次全拿，海邊和山邊也算圍住。校門和景點不能圍。地圖上寫「圍地」的格子，打下來就成功。</li><li><b>最後 30 秒</b>，地盤得分 2 倍。</li><li><b>壓軸題</b>：時間到還有最後一題，不限時間，答對加分，答錯不扣分。</li><li><b>關鍵題</b>：校門要答對「破門題」才能佔領；景點要答對宜蘭生活題才能攻下，全校攻擊永久 +5%。</li><li><b>不要亂猜</b>：連續答錯，看解析的時間會變長，連錯 2 題要先回基礎題；答錯也會斷粉筆，基礎 2 支、進階 4 支、挑戰 8 支。</li><li><b>答錯先訂正</b>：看完解析，馬上再做一題同類型的。訂正成功，保留一半連對。</li><li><b>熟練度</b>：同一單元最近 5 題對 4 題就是「熟練」，之後答對粉筆更多。</li><li><b>段考魔王</b>有護甲，粉筆打不動，只有答對才能重擊。</li><li><b>寶箱</b>：搶到後，下一題粉筆 2 倍。</li><li><b>提示</b>：不會的題目可以看解題方法，再自己算完。這一題粉筆減半。</li><li><b>單挑賽</b>：有學校來單挑時可以不接。先答對 3 題的贏，贏了拿走對方 3 格，輸了被拿走 1 格。</li><li><b>戰功</b>：答對越難的題目越多，升級會解鎖新的旗徽。</li><li><b>答對 4 題</b>：可以用一次粉筆雨、保護罩或喊支援。</li><li><b>晚上</b>攻擊 2 倍。<b>被搶走的格子</b>，20 秒內打回來也是 2 倍。</li><li><b>學校被佔領不會出局</b>，隨時能搶回來。守住別人的學校會一直加分，結束時一間再加 120 分。</li><li><b>名次看總分</b>：守得越久、地盤越多，分數越高。市區一格算 2～3 分。</li></ol>`;
 const go=h=>{open(h);dlg.querySelector('[data-back]')?.addEventListener('click',()=>run?menu():home())};
 /* 同學傳來的挑戰連結：?c=戰局代碼&x=戰功&s=學校 */
-let chal=(()=>{const q=new URLSearchParams(location.search),c=q.get('c')||'',x=+q.get('x'),k=+q.get('s');return/^[1-9]\d{3}$/.test(c)&&Number.isInteger(x)&&x>=0&&x<=9999&&SC[k]&&q.has('x')&&q.has('s')?{c:+c,x,s:k}:null})();if(chal)pref.days=chal.c%2?7:3;
+let chal=(()=>{const q=new URLSearchParams(location.search),c=q.get('c')||'',x=+q.get('x'),k=+q.get('s');return/^[1-9]\d{3}$/.test(c)&&Number.isInteger(x)&&x>=0&&x<=9999&&SC[k]&&q.has('x')&&q.has('s')?{c:+c,x,s:k}:null})();if(LAND)try{chal=parent.YQCHAL||null}catch(e){}if(chal)pref.days=chal.c%2?7:3;
 function invite(b){const u=(/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://wade-chuang.github.io/jenfoo/games/flag/')+`?c=${P.code}&x=${P.xp}&s=${ME}`,t=`我幫${SC[ME]}拿到 ${P.xp} 戰功！同一局換你來挑戰，贏得過我嗎？`,ok=()=>{b.textContent='已複製，貼到 LINE 給同學'},no=()=>{if(!$('lk')){b.insertAdjacentHTML('afterend','<input id="lk" readonly aria-label="挑戰連結">');$('lk').value=t+' '+u}$('lk').select();b.textContent='複製下面這行，傳給同學'};
   const cp=()=>navigator.clipboard?navigator.clipboard.writeText(t+' '+u).then(ok,no):no();if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t,url:u}).catch(e=>{if(e.name!=='AbortError')cp()});else cp()}
 function home(){run=false;tut=null;coach();music('bgm_home');const TW=[...new Set(MAP.schools.map(s=>s.t))],mk=BANK.U.filter(u=>lvOf(u.id)>1).length,lv=rkOf(PR.xp);
@@ -1471,6 +1488,7 @@ function home(){run=false;tut=null;coach();music('bgm_home');const TW=[...new Se
   <h2>你讀哪一間</h2><div class="chips" id="cT">${TW.map(t=>`<button data-v="${t}" aria-pressed="${t===pref.town}">${t}</button>`).join('')}</div><div class="scs" id="cS"></div><div class="scd" id="scd"></div>
   <h2>數學學到哪裡</h2><div class="chips" id="cG">${LV.map((l,i)=>`<button data-v="${i}" aria-pressed="${i===pref.g}">${l[0]}</button>`).join('')}</div><p class="note">以前學過的單元也會出現。不管選哪個，答對一題的力量都一樣。</p>
   <h2>這一場打多久</h2><div class="chips" id="cD">${[[3,'三天（約 4 分鐘）'],[7,'一整週（約 9 分鐘）']].map(([v,n])=>`<button data-v="${v}" aria-pressed="${v===pref.days}">${n}</button>`).join('')}</div></details>
+  ${canLand()?`<button class="turn" id="hTurn">${IC('<rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3h8M8 3l2-2M8 3l2 2"/>')}<b>${LAND?'換回直著玩':'橫著玩'}</b><small>${LAND?'':'手機不會轉也可以'}</small></button>`:''}
   <div class="me1"><img src="${RKI[lv]}" alt=""><div><b>${RANK[lv][1]}</b><small>${RANK[lv+1]?`戰功 ${PR.xp}／${RANK[lv+1][0]}，下一級「${RANK[lv+1][1]}」`:`戰功 ${PR.xp}，最高等級！`}</small><i><u style="width:${RANK[lv+1]?(PR.xp-RANK[lv][0])/(RANK[lv+1][0]-RANK[lv][0])*100:100}%"></u></i></div></div>
   <p class="note fn">點一個徽章，畫在你的旗子上</p><div class="fl" id="cF" role="group" aria-label="選旗徽">${EN.map((n,i)=>`<button data-v="${i}" ${i>lv?'disabled':''} aria-pressed="${i===PR.flag}" aria-label="${n}${i>lv?`，${RANK[i][1]}解鎖`:''}"><img src="${RKI[i]}" alt="">${i>lv?IC('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'):''}<small>${i>lv?RANK[i][1]:n}</small></button>`).join('')}</div>
   <h2>今天的任務${PR.streak>1&&(PR.last===dayS()||PR.last===dayS(-1))?`<small class="stk">連續 ${PR.streak} 天出戰</small>`:''}</h2><div class="tk">${tasks().map(([k,n,m])=>{const v=Math.min(m,PR.t[k]||0),g=PR.got.includes(k);return`<div class="${g?'y':''}"><b>${n}</b><i><u style="width:${v/m*100}%"></u></i><span>${g?'完成':`${v}／${m}`}</span></div>`}).join('')}</div>
@@ -1479,14 +1497,14 @@ function home(){run=false;tut=null;coach();music('bgm_home');const TW=[...new Se
   <h2>怎麼玩</h2><ol class="how"><li><b>答對數學題</b>，就拿到粉筆。</li><li><b>連點大按鈕</b>丟粉筆，把血打到 0 就插旗。</li><li><b>圍成一圈</b>，裡面的格子一次全拿。</li><li><b>答對越多題</b>，能選越多強化。</li></ol><details class="more"><summary>看完整規則</summary>${HOW}</details><button class="lnk" id="reTut">再看一次新手教學</button>
   <p class="note">試玩版：其他學校和同學都由電腦模擬，戰況和名次都是假的。純屬遊戲，不代表任何學校的立場或優劣。學校在地圖上的位置是大概的位置，生活題裡的價格和數字都是假設的。<br>學校名單：教育部國民中學名錄。地圖資料 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者。<br>莊老數學教室｜正賦文理<br><a href="../" style="color:inherit;display:inline-block;padding:8px 4px">← 放鬆專區</a>　<a href="https://line.me/R/oaMessage/%40chuanglaomath/?%E3%80%90%E9%81%8A%E6%88%B2%E5%BB%BA%E8%AD%B0%E3%80%91%E5%AE%9C%E8%98%AD%E7%B8%A3%E5%9C%8B%E4%B8%AD%E6%90%B6%E6%97%97%E6%88%B0%EF%BC%9A" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:8px 4px">給老師建議</a></p></div><div class="bar"><button class="go" id="start"></button></div>`);
   /* 首頁背景就是遊戲裡的真地圖 */
-  {const k=[W,H,DPR,cam.x,cam.y,cam.z,nightA,target],[hx,hy]=CX[MAP.schools[4].c];cv.width=1080;cv.height=520;DPR=2;W=540;H=260;nightA=0;target=-1;Object.assign(cam,{x:hx-3,y:hy,z:25});draw(performance.now()+9999);$('hc').getContext('2d').drawImage(cv,0,0);[W,H,DPR]=k;nightA=k[6];target=k[7];Object.assign(cam,{x:k[3],y:k[4],z:k[5]});cv.width=W*DPR;cv.height=H*DPR}
+  {const k=[W,H,DPR,cam.x,cam.y,cam.z,nightA,target],[hx,hy]=CX[MAP.schools[4].c];cv.width=1080;cv.height=520;DPR=2;W=540;H=260;nightA=0;target=-1;Object.assign(cam,{x:hx-3,y:hy,z:25});draw(performance.now()+9999);$('hc').getContext('2d').drawImage(cv,0,0);[W,H,DPR]=k;nightA=k[6];target=k[7];Object.assign(cam,{x:k[3],y:k[4],z:k[5]});size(1)}
 
   $('cF').scrollLeft=$('cF').children[lv].offsetLeft-$('cF').offsetLeft-90;$('cF').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;PR.flag=+b.dataset.v;store.set('yq_pr',PR);beep(660,.06);$('cF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
   const sN=()=>{$('start').innerHTML=`${chal&&!chal.done?'接受挑戰，':''}幫${SC[pref.sc]}出戰<small>數學：${LV[pref.g][0]}・${pref.days===3?'約 4 分鐘':'約 9 分鐘'}</small>`;$('sumI').src=sImg(pref.sc);{const u=trU(pref.sc);$('scd').innerHTML=`<img src="${ARTU['i_'+u[0]]}" alt=""><div><b>專長：${TR[pref.sc][0]}</b><span>${u[2]}</span><small>學校造型：${SF[pref.sc]}</small></div>`}$('sum').textContent=`${SC[pref.sc]}・${LV[pref.g][0]}・${pref.days===3?'三天':'一整週'}`.replace('會考全範圍','會考')};
   const dS=()=>{const l=MAP.schools.map((s,i)=>[s,i]).filter(([s])=>s.t===pref.town);if(!l.some(([,i])=>i===pref.sc))pref.sc=l[0][1];$('cS').innerHTML=l.map(([s,i])=>`<button data-v="${i}" aria-pressed="${i===pref.sc}"><img src="${sImg(i)}" alt=""><b>${s.n}</b></button>`).join('');sN()};dS();
   const pickC=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beep(620,.05);f(b.dataset.v);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v))});
   pickC('cT',v=>{pref.town=v;dS()});pickC('cS',v=>{pref.sc=+v;sN()});pickC('cG',v=>{pref.g=+v;sN()});pickC('cD',v=>{pref.days=+v;sN()});
-  $('start').onclick=()=>{const v=$('code').value.trim();if(v&&!/^[1-9]\d{3}$/.test(v)){$('code').value='';$('code').placeholder='代碼是 4 位數字，再輸入一次';$('code').focus();return}wake();begin(+v||0)};$('reTut').onclick=()=>{store.set('yq_seen',0);wake();begin()};$('hPass').onclick=()=>{wake();passport()};$('hMiss').onclick=()=>{wake();missBook()}}
+  $('start').onclick=()=>{const v=$('code').value.trim();if(v&&!/^[1-9]\d{3}$/.test(v)){$('code').value='';$('code').placeholder='代碼是 4 位數字，再輸入一次';$('code').focus();return}wake();begin(+v||0)};$('reTut').onclick=()=>{store.set('yq_seen',0);wake();begin()};if($('hTurn'))$('hTurn').onclick=toLand;$('hPass').onclick=()=>{wake();passport()};$('hMiss').onclick=()=>{wake();missBook()}}
 const wake=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();loadS()}catch(e){}if(bgm&&opt.mus)bgm.play().catch(()=>{})};
 /* ---- 學習護照 ---- */
 /* 先練哪個：有錯過又還不熟的優先，再來是學到的範圍裡還沒練的 */
@@ -1518,10 +1536,10 @@ function menu(){if(!run||G.over)return;paused=true;stopF();open(`<div class="in 
   $('mGo').onclick=()=>dlg.close();const sure=(id,t,f)=>{const b=$(id);let k=0;b.onclick=()=>{if(k)return f();k=1;const o=b.textContent;b.textContent=t;b.classList.add('sure');beep(420,.08);setTimeout(()=>{if(b.isConnected){k=0;b.textContent=o;b.classList.remove('sure')}},3500)}};sure('mRe','再點一次，重新開始',()=>begin());sure('mOut','再點一次離開，這場不算',()=>home());
   dlg.querySelector('.sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;opt[k]=!opt[k];snd=opt.snd;store.set('yq_opt',opt);b.setAttribute('aria-checked',opt[k]);if(k==='mus')opt.mus?music(bgmN):bgm&&bgm.pause();if(k==='vib')buzz(40);beep(620,.05)}}
 $('bMenu').onclick=menu;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm&&bgm.pause();if(run&&!dlg.open)menu()}else if(bgm&&opt.mus&&AC)bgm.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(away)return;if(document.hidden){bgm&&bgm.pause();if(run&&!dlg.open)menu()}else if(bgm&&opt.mus&&AC)bgm.play().catch(()=>{})});
 /* 手機的返回鍵：遊戲中先暫停，其他頁面回上一頁，首頁才真的離開 */
 let held=false;const hold=()=>{if(held)return;try{history.pushState({yq:1},'');held=true}catch(e){}};
-addEventListener('popstate',()=>{held=false;if(!figZ.hidden)figZ.hidden=true;else if(run&&!G.over){if(!dlg.open)menu();else if(dlg.dataset.c)dlg.close()}else{const b=dlg.querySelector('[data-back],#dBk,#pB,#dOk');if(b)b.click();else if(dlg.querySelector('.fd,#fOk,#dq'))0;else if(!dlg.querySelector('#start'))home();else return}if(!dlg.querySelector('#start')||!dlg.open)hold()});
+addEventListener('popstate',()=>{if(away)return;held=false;if(!figZ.hidden)figZ.hidden=true;else if(run&&!G.over){if(!dlg.open)menu();else if(dlg.dataset.c)dlg.close()}else{const b=dlg.querySelector('[data-back],#dBk,#pB,#dOk');if(b)b.click();else if(dlg.querySelector('.fd,#fOk,#dq'))0;else if(!dlg.querySelector('#start'))home();else return}if(!dlg.querySelector('#start')||!dlg.open)hold()});
 document.addEventListener('click',()=>{if(!(dlg.open&&dlg.querySelector('#start')))hold()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&run&&!dlg.open){e.preventDefault();menu()}});
 /* 戰局代碼：同一個代碼開局相同；個位數單數＝一整週、雙數＝三天 */
