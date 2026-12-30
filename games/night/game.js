@@ -679,7 +679,7 @@ function buildDecor() {
 function hash2(x, y) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
 /* ---------- 圖示（匾額風格） ---------- */
-const ICONS = {};
+const ICONS = {}, wIcon = (id, evo) => (evo && ICONS['e_' + id]) || ICONS['w_' + id];
 function makeIcon(key, glyph, col) {
   const s = 96, c = mk(s, s), g = c.getContext('2d');
   g.fillStyle = lin(g, 0, 0, 0, s, [[0, shade(col, .25)], [1, shade(col, -.45)]]); rr(g, 4, 4, s - 8, s - 8, 18); g.fill();
@@ -876,6 +876,7 @@ function applyImageArt() {
   if (props.length) { DECOR.length = 0; props.forEach(p => DECOR.push(p)); DECOR_ALL = DECOR.slice(); }
   setStageVisual(save.stageSel || 1);
   ICON_IMG.forEach(k => { const im = IMG['icon_' + k]; if (im) ICONS[k] = { c: im, url: im.src }; });
+  W_IDS.forEach(k => { const im = new Image(); im.onload = () => { ICONS['e_' + k] = { c: im, url: im.src }; }; im.src = AS('icon_e_' + k); });
   // 局外成長、商店圖示：能對應的就用正式圖
   const map = { m_might: 'p_charm', m_body: 'p_bento', m_feet: 'p_shoes', m_luck: 'i_coin', m_wis: 'i_gem', m_mag: 'p_envelope', m_cd: 'p_tea', m_revive: 'i_chest',
     s_monthly: 'i_coin', s_noads: 'p_mirror', s_full: 'i_chest', heal: 'i_food', coin: 'i_coin' };
@@ -1138,9 +1139,14 @@ function recalc() {
   p.xpMul = (1 + .08 * (m.wis || 0)) * (1 + (c.mod.xp || 0)) * (R.xp || 1);
 }
 
+const storyOn = typeof Story !== 'undefined' && !/[?&]nostory/.test(location.search); // nostory：機器人測試用
+if (typeof Story !== 'undefined') Story.init({ save: () => save, persist: () => persist(), sfx: n => sfx(n), hero: () => heroSrc(save.sel, save.skinSel[save.sel]) });
+function refreshBook() { const n = Story.count(); $('bookTxt').textContent = n ? `經書 ${n}/8` : '經書'; }
+$('bookTile').onclick = () => { trap(); Story.book(); };
 function startRun(force) {
   if (force !== true && !SP && !mathAsked && !mathLv() && typeof QUIZ !== 'undefined') { mathStart = true; renderMath(); $('mathBox').classList.add('show'); trap(); return; } // 沒開數學：每次打開網頁，第一局先問年級
   audioInit(); $('quizBox').classList.remove('show');
+  if (force !== true && !SP && storyOn) { const id = Math.min(save.stageSel || 1, save.stage || 1); if (Story.need(id)) { trap(); Story.play(id, () => startRun()); return; } } // 主線：第一次來這一關先看劇情
   const sp = SP, want = sp ? sp.S : stageOf(Math.min(save.stageSel || 1, save.stage || 1));
   if (force !== true && !stageReady(want.id)) { // 這一關的素材還沒下載完：顯示載入中，好了再開（下載失敗也照開，用備用畫面）
     showLoading(true); ensureStage(want.id).then(() => { showLoading(false); startRun(true); });
@@ -1260,6 +1266,7 @@ function spawnBoss() {
   G.boss = spawnEnemy('boss', G.p.x + Math.cos(a) * R, G.p.y + Math.sin(a) * R, false);
   G.boss.maxHp = G.boss.hp = G.S.boss.hp * (1 + G.level * .01) * (G.rule.ehp || 1);
   G.boss.bt = 2.4; G.shake = 10; sfx('boss'); G.card = { t: 2.4, max: 2.4, big: true, top: '魔王降臨', name: G.S.boss.name, col: G.S.boss.bar[1] }; Music.play('boss');
+  if (!G.sp && storyOn && Story.bossLine(G.S.id)) { G.card.say = Story.bossLine(G.S.id); G.card.t = G.card.max = 3.2; }
   // 清掉大部分小怪讓王登場
   for (const e of enemies.list) if (e !== G.boss && !e.elite && rnd() < .7) { e.dead = true; burst(e.x, e.y, 4, '#9fd'); }
 }
@@ -1354,7 +1361,7 @@ function evoHint(o) { // 這張卡和身上的裝備湊得成進化，就明講
 }
 function choiceHTML(o) {
   let icon, name, lv = '', ds, isNew = false;
-  if (o.type === 'e') { const e = EVO[o.id]; return `<img src="${ICONS['w_' + o.id].url}" alt=""><div><div class="nm">${e.name}<span class="new evo">進化</span></div><div class="ds">${W[o.id].name}＋${P[e.p].name} → ${e.info}</div></div>`; }
+  if (o.type === 'e') { const e = EVO[o.id]; return `<img src="${wIcon(o.id, 1).url}" alt=""><div><div class="nm">${e.name}<span class="new evo">進化</span></div><div class="ds">${W[o.id].name}＋${P[e.p].name} → ${e.info}</div></div>`; }
   if (o.type === 'w') { const d = W[o.id]; icon = ICONS['w_' + o.id].url; name = d.name; isNew = o.nw || o.lv === 1; lv = o.lv === 1 ? '' : (o.lv === W_MAX ? 'LV MAX' : 'LV ' + o.lv); ds = d.info(o.lv, d.st(o.lv)); }
   else if (o.type === 'p') { const d = P[o.id]; icon = ICONS['p_' + o.id].url; name = d.name; isNew = o.nw || o.lv === 1; lv = o.lv === 1 ? '' : 'LV ' + o.lv; ds = d.info(o.lv); }
   else if (o.type === 'heal') { icon = ICONS.heal.url; name = '燒肉粽'; ds = '回復 50% 血量'; }
@@ -1718,7 +1725,7 @@ function update(dt) {
     if (p.revives > 0) {
       p.revives--; standUp('護體發動！原地復活');
     } else if (mathOn() && !G.mathRev && !G.won) { // 數學加持：每局一次，答對就站起來
-      G.mathRev = true; p.hp = 1; askMath(heroSrc(G.char, G.skin), '倒下了……還沒結束！', '答對這題，原地站起來！', ok => ok ? standUp('答對了！站起來繼續守！') : endRun(false));
+      G.mathRev = true; p.hp = 1; askMath(heroSrc(G.char, G.skin), '倒下了……還能訂正！', '答對這一題，原地站起來', ok => ok ? standUp('答對了！站起來繼續守！') : endRun(false));
     } else endRun(false);
   }
 }
@@ -2088,7 +2095,7 @@ function drawHUD(g) {
     const x = 12 + k * (is + 4), w = G.weapons[k]; if (!w) break; // 空格不畫，留出視野
     g.fillStyle = 'rgba(0,0,0,.42)'; rr(g, x, iy, is, is, 7); g.fill();
     g.strokeStyle = w && w.evo ? '#ff9af0' : 'rgba(242,193,78,.35)'; g.lineWidth = w && w.evo ? 2 : 1; rr(g, x, iy, is, is, 7); g.stroke();
-    g.drawImage(ICONS['w_' + w.id].c, x + 1, iy + 1, is - 2, is - 2);
+    g.drawImage(wIcon(w.id, w.evo).c, x + 1, iy + 1, is - 2, is - 2);
     const bx = x + is - 7, by = iy + is - 6;
     g.fillStyle = w.evo ? '#ff5fd2' : w.lv >= W_MAX ? '#f2c14e' : '#16303a'; g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill();
     g.strokeStyle = '#000'; g.lineWidth = 1; g.stroke();
@@ -2156,8 +2163,9 @@ function drawCard(g) { // 魔王／小王登場名牌
   g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle';
   const bh = 96 * sc, grd = g.createLinearGradient(0, 0, Wd, 0);
   grd.addColorStop(0, 'rgba(60,0,10,0)'); grd.addColorStop(.5, 'rgba(60,0,10,.82)'); grd.addColorStop(1, 'rgba(60,0,10,0)');
-  g.fillStyle = grd; g.fillRect(0, cy - bh / 2, Wd, bh);
-  g.fillStyle = c.col; g.fillRect(Wd * .15, cy - bh / 2, Wd * .7, 2); g.fillRect(Wd * .15, cy + bh / 2 - 2, Wd * .7, 2);
+  g.fillStyle = grd; g.fillRect(0, cy - bh / 2, Wd, bh + (c.say ? 28 : 0));
+  g.fillStyle = c.col; g.fillRect(Wd * .15, cy - bh / 2, Wd * .7, 2); g.fillRect(Wd * .15, cy + bh / 2 - 2 + (c.say ? 28 : 0), Wd * .7, 2);
+  if (c.say) { g.font = '800 16px "Noto Serif TC","PMingLiU",serif'; g.fillStyle = '#fff3d2'; g.fillText(c.say, Wd / 2, cy + 56, Wd - 24); }
   g.font = `900 ${13 * sc + 2}px sans-serif`; g.fillStyle = '#ffb3a8'; g.fillText(c.top, Wd / 2, cy - 24 * sc);
   const zoom = 1 + Math.max(0, .25 - k) * 2;
   g.translate(Wd / 2, cy + 10 * sc); g.scale(zoom, zoom);
@@ -2190,7 +2198,7 @@ function drawBanner(g) { // 開場關卡標題
   g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, cy - 46, Wd, 92);
   g.font = '900 15px sans-serif'; g.fillStyle = '#ffe39a'; g.fillText(G.S.no, Wd / 2, cy - 24);
   g.font = '900 32px "Noto Serif TC","PMingLiU",serif'; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(G.S.name, Wd / 2, cy + 6); g.fillStyle = '#fff6de'; g.fillText(G.S.name, Wd / 2, cy + 6);
-  g.font = '700 12px sans-serif'; g.fillStyle = '#cfe3df'; g.fillText(G.sp ? `${G.rule.name}：${G.rule.desc}` : `撐 ${Math.round(G.len / 60)} 分鐘，打倒「${G.S.boss.name}」就過關`, Wd / 2, cy + 34);
+  g.font = '700 12px sans-serif'; g.fillStyle = '#cfe3df'; g.fillText(G.sp ? `${G.rule.name}：${G.rule.desc}` : `撐 ${Math.round(G.len / 60)} 分鐘，打倒「${G.S.boss.name}」${!storyOn || Story.has(G.S.id) ? '就過關' : `，找回經書第${Story.NO[G.S.id - 1]}頁`}`, Wd / 2, cy + 34);
   g.restore();
 }
 function drawTip(g, cx, cy, l1, l2, a) { // 提示框：寬度跟著字走，不會超出
@@ -2266,7 +2274,7 @@ function mqTick(dt) { // 回傳 true＝這一格到此為止（可能跳出升�
   const p = G.p; let m = G.mq;
   if (!m) {
     if (G.mqAt === undefined) G.mqAt = 5;
-    if (G.won || G.startPicks || G.t < G.mqAt || G.banner > 0) return false;
+    if (G.won || G.startPicks || G.t < G.mqAt || G.banner > 0 || G.card || (!G.bossSpawned && G.len - G.t < MQ_LIFE)) return false; // 魔王快登場、或字卡還在時不出題，免得疊在一起
     const q = quickMake(), R = Math.min(VW * .4, VH * .3, 175), a0 = rnd() * TAU;
     m = G.mq = { q, t: MQ_LIFE, age: 0, res: 0, opt: q.o.map((s, i) => ({ s, ...(Wd > Hd ? { x: p.x + [1, 0, -1][i] * R * 1.7, y: p.y + [.15, 1, .15][i] * R } : { x: p.x + Math.cos(a0 + i * TAU / 3) * R, y: p.y + Math.sin(a0 + i * TAU / 3) * R }) })) };
     sfx('ready'); document.body.classList.add('mq'); return false;
@@ -2292,7 +2300,7 @@ function drawMq(g) {
   const m = G.mq; if (!m || G.ultFx > 0 || G.state !== 'play') return; // 升級、暫停時收起，畫面上一次只有一題
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   // 題目橫幅
-  const cy = SAFE_T + (Hd > Wd ? 134 : 94), max = Math.min(Wd - 20, 520), l2 = m.res ? m.say + (m.res > 1 ? '　' + m.q.t : '') : '踩對的符咒，落雷劈鬼！';
+  const cy = SAFE_T + (Hd > Wd ? 134 : 94), max = Math.min(Wd - 20, 520), l2 = m.res ? m.say + (m.res > 1 ? '　' + m.q.t : '') : '經書殘頁！踩對答案，落雷劈鬼';
   let fs = 23; g.font = `900 ${fs}px sans-serif`; while (g.measureText(m.q.txt).width > max - 24 && fs > 13) g.font = `900 ${--fs}px sans-serif`;
   let f2 = 14; g.font = `800 ${f2}px sans-serif`; while (g.measureText(l2).width > max - 20 && f2 > 10) g.font = `800 ${--f2}px sans-serif`;
   const w2 = g.measureText(l2).width; g.font = `900 ${fs}px sans-serif`; const w = Math.min(max, Math.max(g.measureText(m.q.txt).width + 34, w2 + 28, 190)), x0 = Wd / 2 - w / 2;
@@ -2321,7 +2329,7 @@ function lvQuiz() {
   if (!mathOn()) return false;
   if (G.lvAsked && G.lvFree > 0) { G.lvFree--; return false; }
   G.lvAsked = true; const q = quickMake();
-  askMath(heroSrc(G.char, G.skin), '升級！先答一題', '答對，這次的加持直接升 2 級！', ok => {
+  askMath(heroSrc(G.char, G.skin), '讀懂一行經書，就升級！', '答對，這次的加持直接升 2 級', ok => {
     G.lvUp2 = ok; if (!G.mq) G.mqAt = Math.max(G.mqAt || 5, G.t + 6); renderChoices(buildChoices()); showScreen('level');
   }, { q: q.txt, ans: q.a, o: q.o, why: q.t });
   return true;
@@ -2351,11 +2359,11 @@ function askMath(who, title, sub, done, lvq) { // lvq＝升級題：答完接著
 const M_LAO = AS('hero_zhuang');
 function mathTick() { // 回傳 true＝這一格先停下來答題
   if (!mathOn() || G.won) return false;
-  if (G.chestQ) { const k = G.chestQ; G.chestQ = 0; askMath(ICONS.i_chest ? ICONS.i_chest.url : M_LAO, '平安福袋', '答對，多拿一個加持！', ok => { openChest(ok); for (let i = 1; i < k; i++) openChest(); }); return true; }
+  if (G.chestQ) { const k = G.chestQ; G.chestQ = 0; askMath(ICONS.i_chest ? ICONS.i_chest.url : M_LAO, '福袋裡夾著半張殘頁', '答對，多拿一個加持', ok => { openChest(ok); for (let i = 1; i < k; i++) openChest(); }); return true; }
   const b = G.boss;
   if (b && !b.dead && !G.bossQ && b.hp < b.maxHp * .5) {
     G.bossQ = true;
-    askMath(M_LAO, '莊老現身出題！', `答對，幫你重創「${G.S.boss.name}」！`, ok => { if (!ok || b.dead) return; G.flash = .4; G.shake = 14; sfx('ult'); spawnFx('ring', b.x, b.y, 40, 420, .8, 1); burst(b.x, b.y, 30, '#ffd36b'); G.card = { t: 1.8, max: 1.8, big: false, top: '答對了', name: '莊老一擊！', col: '#ffe39a' }; hurtEnemy(b, b.maxHp * .2, 0, 0, 0); });
+    askMath(M_LAO, '守書人莊老趕來了！', `答對，幫你重創「${G.S.boss.name}」！`, ok => { if (!ok || b.dead) return; G.flash = .4; G.shake = 14; sfx('ult'); spawnFx('ring', b.x, b.y, 40, 420, .8, 1); burst(b.x, b.y, 30, '#ffd36b'); G.card = { t: 1.8, max: 1.8, big: false, top: '答對了', name: '莊老一擊！', col: '#ffe39a' }; hurtEnemy(b, b.maxHp * .2, 0, 0, 0); });
     return true;
   }
   return false;
@@ -2395,7 +2403,7 @@ function pauseGame() {
 }
 function resumeGame() { if (G && G.state === 'pause') { G.state = 'play'; G.slow = SLOW_MAX; showScreen(null); last = performance.now(); Music.setDuck(1); } }
 function buildHTML() {
-  return G.weapons.map(w => `<span${w.evo ? ' class="evo"' : ''}><img src="${ICONS['w_' + w.id].url}" alt="">${wName(w)} ${w.evo ? '★' : w.lv}</span>`).join('') +
+  return G.weapons.map(w => `<span${w.evo ? ' class="evo"' : ''}><img src="${wIcon(w.id, w.evo).url}" alt="">${wName(w)} ${w.evo ? '★' : w.lv}</span>`).join('') +
     Object.keys(G.passives).map(id => `<span><img src="${ICONS['p_' + id].url}" alt="">${P[id].name} ${G.passives[id]}</span>`).join('');
 }
 let lastEarn = 0, doubled = false;
@@ -2452,7 +2460,8 @@ function endRun(win) {
   const db = $('btnDouble'); db.disabled = false;
   db.textContent = (isNoAds() || isMonthly()) ? '領取：香油錢翻倍' : '';
   updateCoins();
-  showScreen('result');
+  $('scr-result').classList.toggle('won', !!win); showScreen('result');
+  if (win && !sp && storyOn) Story.win(G.S.id); // 第一次過關：找回這一頁經書
 }
 $('btnDouble').onclick = () => {
   if (doubled) return;
@@ -2488,19 +2497,34 @@ const showAd = () => Promise.resolve(true);
 /* =========================================================
  *  選單畫面
  * ========================================================= */
+// 每一頁都有自己專屬的背景圖（assets/web/bg_*.webp），不共用
+const PAGE_BG = { char: 'char', meta: 'meta', quest: 'daily', settings: 'set', level: 'level', pause: 'pause', result: 'win' };
+const bgUrl = k => `url(${AS('bg_' + k)})`;
+function pageBg(name) {
+  const menu = ['title', 'char', 'meta', 'quest', 'settings'].includes(name), k = $('kv'); k.classList.toggle('show', menu); k.classList.toggle('pg', name !== 'title');
+  if (menu) k.style.backgroundImage = name === 'title' ? '' : bgUrl(name === 'quest' ? { daily: 'daily', ach: 'ach', codex: 'codex' }[questTab] : PAGE_BG[name]);
+  else if (PAGE_BG[name]) $('scr-' + name).style.setProperty('--bg', bgUrl(name === 'result' && !$('scr-result').classList.contains('won') ? 'lose' : PAGE_BG[name]));
+}
+let bgPre = 0;
+function preloadBg() { if (bgPre) return; bgPre = 1; const l = ['level', 'pause', 'char', 'meta', 'daily', 'ach', 'codex', 'set', 'win', 'lose']; const nx = () => { const k = l.shift(); if (!k) return; const i = new Image(); i.onload = i.onerror = () => setTimeout(nx, 150); i.src = AS('bg_' + k); }; setTimeout(nx, 1500); }
 const SCREENS = ['title', 'char', 'meta', 'quest', 'settings', 'level', 'pause', 'result'];
 function showScreen(name) {
   if (name !== 'title') trap();
   if (name === 'pause' || name === 'result' || name === 'level') $('toast').classList.remove('show'); // 戰鬥中的提示不要蓋在這兩頁上
   SCREENS.forEach(s => $('scr-' + s).classList.toggle('show', s === name));
-  $('kv').classList.toggle('show', name === 'title' || name === 'char' || name === 'meta' || name === 'quest' || name === 'settings');
-  if (name === 'title') refreshTitle();
+  pageBg(name);
+  if (name === 'title') { refreshTitle(); preloadBg(); }
   if (name === 'char') renderChars();
   if (name === 'meta') renderMeta();
   if (name === 'quest') renderQuest();
   if (name === 'settings') renderSettings();
 }
 let questTab = 'daily';
+function dexShow(x) {
+  $('dexImg').src = x.img; $('dexImg').className = (x.cls || '') + (x.got ? '' : ' off'); $('dexN').textContent = x.name; $('dexS').textContent = x.sub; $('dexD').innerHTML = x.ds;
+  $('dexH').textContent = x.got ? '已收錄' : '怎麼收錄：' + x.how; $('dexH').className = x.got ? 'got' : ''; if (x.got && x.cls === 'evoimg') $('dexH').textContent = '已收錄。' + x.how; $('dexBox').classList.add('show'); trap();
+}
+$('dexOk').onclick = () => $('dexBox').classList.remove('show'); $('dexBox').addEventListener('click', e => { if (e.target.id === 'dexBox') $('dexBox').classList.remove('show'); });
 function renderQuest() {
   updateCoins();
   document.querySelectorAll('#questTabs [data-tab]').forEach(b => b.classList.toggle('sel', b.dataset.tab === questTab));
@@ -2526,21 +2550,21 @@ function renderQuest() {
     ACH.forEach(a => { const v = statOf(a.m), done = achDone(a), got = !!(save.ach || {})[a.id];
       row(coinIc, a.text, (a.goal ? `進度 ${Math.min(v, a.goal).toLocaleString()} / ${a.goal.toLocaleString()}　` : '') + `獎勵 ${a.rw}`, a.goal ? v / a.goal : (done ? 1 : 0), got ? '已領' : '領取', done && !got, () => { (save.ach = save.ach || {})[a.id] = 1; give(a.rw, '成就'); }); });
   } else {
-    const sn = save.seen, imgOf = src => `<img src="${src}" alt="" class="cimg">`, unk = '<div class="cunk">？</div>';
-    box.insertAdjacentHTML('beforeend', '<div class="ctitle">鬼怪</div>');
-    ENEMY_IDS.forEach(k => sn.e[k] ? row(imgOf(AS('enemy_' + k)), E[k].name + (mathLv() ? '・' + MN[k][0] : ''), mathLv() ? MN[k][1] : LORE[k]) : row(unk, '？？？', '還沒遇過', null, null, false, null, true));
-    box.insertAdjacentHTML('beforeend', '<div class="ctitle">魔王</div>');
-    STAGES.forEach(S => sn.b[S.id] ? row(imgOf(AS(S.boss.img)), S.boss.name, `${S.no}${S.name}的魔王。`) : row(unk, '？？？', `${S.no}的魔王，打倒後解鎖`, null, null, false, null, true));
-    box.insertAdjacentHTML('beforeend', '<div class="ctitle">武器與進化</div>');
-    W_IDS.forEach(k => {
-      sn.w[k] ? row(`<img src="${ICONS['w_' + k].url}" alt="">`, W[k].name, W[k].info(1, W[k].st(1))) : row(unk, '？？？', '還沒拿過這把武器', null, null, false, null, true);
-      const ev = EVO[k]; sn.ev[k] ? row(`<img src="${ICONS['w_' + k].url}" alt="" class="evoimg">`, '★ ' + ev.name, `${W[k].name}滿級＋${P[ev.p].name} → ${ev.info}`) : row(unk, '★ ？？？', sn.w[k] ? `進化提示：${W[k].name}滿級＋${P[ev.p].name}` : '還沒解鎖', null, null, false, null, true);
-    });
-    const tot = ENEMY_IDS.length + STAGES.length + W_IDS.length * 2, got = Object.keys(sn.e).length + Object.keys(sn.b).length + Object.keys(sn.w).length + Object.keys(sn.ev).length;
-    box.insertAdjacentHTML('afterbegin', `<div class="note">圖鑑收集 ${got} / ${tot}</div>`);
+    const sn = save.seen, m = mathLv(); // 全部看得到：沒收到的淡墨色，收到的彩色＋紅印；點一下看介紹和怎麼拿到
+    const sec = (name, list) => {
+      const got = list.filter(x => x.got).length, g = document.createElement('div'); g.className = 'dexg';
+      box.insertAdjacentHTML('beforeend', `<div class="ctitle">${name}　${got} / ${list.length}</div>`);
+      list.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dex' + (x.got ? ' got' : ''); b.innerHTML = `<img src="${x.img}" alt="" class="${x.cls || ''}"><b>${x.name}</b>`; b.setAttribute('aria-label', x.name + (x.got ? '，已收錄' : '，還沒收錄')); b.onclick = () => dexShow(x); g.appendChild(b); });
+      box.appendChild(g); return got;
+    };
+    const n = sec('鬼怪', ENEMY_IDS.map(k => ({ got: !!sn.e[k], img: AS('enemy_' + k), name: m ? MN[k][0] : E[k].name, sub: m ? E[k].name : '鬼怪', ds: LORE[k] + (m ? '<br><b>莊老提醒</b>　' + MN[k][1] : ''), how: '出巡時遇到牠，就會收錄。' })))
+      + sec('魔王', STAGES.map(S => ({ got: !!sn.b[S.id], img: AS(S.boss.img), name: S.boss.name, sub: `${S.no}　${S.name}`, ds: storyOn ? `守著《守夜算經》第${Story.NO[S.id - 1]}頁「${Story.PAGES[S.id - 1].t}」。` : `${S.no}的魔王。`, how: `打倒${S.no}的魔王，就會收錄。` })))
+      + sec('武器', W_IDS.map(k => ({ got: !!sn.w[k], img: ICONS['w_' + k].url, name: W[k].name, sub: '武器', ds: W[k].info(1, W[k].st(1)), how: '升級選加持時挑到它，就會收錄。' })))
+      + sec('武器進化', W_IDS.map(k => { const ev = EVO[k]; return { got: !!sn.ev[k], img: wIcon(k, 1).url, cls: 'evoimg', name: ev.name, sub: '進化武器', ds: ev.info, how: `「${W[k].name}」練到滿級，再帶著「${P[ev.p].name}」，升級時就能進化。` }; }));
+    box.insertAdjacentHTML('afterbegin', `<div class="note">已收錄 ${n} / ${ENEMY_IDS.length + STAGES.length + W_IDS.length * 2}　點一下看介紹</div>`);
   }
 }
-document.querySelectorAll('#questTabs [data-tab]').forEach(b => b.onclick = () => { questTab = b.dataset.tab; renderQuest(); });
+document.querySelectorAll('#questTabs [data-tab]').forEach(b => b.onclick = () => { questTab = b.dataset.tab; pageBg('quest'); renderQuest(); $('questList').scrollTop = 0; });
 function renderSettings() {
   $('setMusic').textContent = '音樂：' + (Music.on() ? '開' : '關'); $('setSfx').textContent = '音效：' + (save.settings.sfx ? '開' : '關');
   $('setLang').textContent = (window.I18N && I18N.lang === 'hans') ? '文字：簡體（點我換繁體）' : '文字：繁體（點我換簡體）';
@@ -2613,7 +2637,7 @@ async function makeCard() {
   T(sc, 770, 540, `900 ${fs}px ${TF}`, '#ffffff', 'center', 14); T('分', 770, 612, `900 48px ${TF}`, '#ffd36b', 'center', 8);
   if (R.win) { g.save(); g.translate(770, 716); g.rotate(-.07); g.fillStyle = '#c8322a'; rr(g, -165, -48, 330, 92, 16); g.fill(); g.strokeStyle = '#ffd36b'; g.lineWidth = 5; g.stroke(); T('守到天亮', 0, 20, `900 58px ${SF}`, '#fff6de', 'center'); g.restore(); }
   [['擊退', R.kills], ['最高連斬', R.combo], ['撐過', fmtTime(R.t)], ['等級', R.lv]].forEach(([k, v], i) => { const x = 62 + i * 242; g.fillStyle = 'rgba(20,34,42,.9)'; rr(g, x, 868, 230, 132, 20); g.fill(); T(String(v), x + 115, 938, `900 54px ${TF}`, '#ffe39a', 'center'); T(k, x + 115, 980, `700 28px ${TF}`, '#b9c9cb', 'center'); });
-  R.w.forEach((w, i) => { const x = 62 + i * 118, ic = ICONS['w_' + w.id]; g.fillStyle = w.evo ? 'rgba(120,40,110,.9)' : 'rgba(20,34,42,.9)'; rr(g, x, 1026, 106, 106, 18); g.fill(); if (ic) g.drawImage(ic.c, x + 9, 1035, 88, 88); if (w.evo) T('★', x + 90, 1054, `900 34px ${TF}`, '#ff9af0', 'center', 5); });
+  R.w.forEach((w, i) => { const x = 62 + i * 118, ic = wIcon(w.id, w.evo); g.fillStyle = w.evo ? 'rgba(120,40,110,.9)' : 'rgba(20,34,42,.9)'; rr(g, x, 1026, 106, 106, 18); g.fill(); if (ic) g.drawImage(ic.c, x + 9, 1035, 88, 88); if (w.evo) T('★', x + 90, 1054, `900 34px ${TF}`, '#ff9af0', 'center', 5); });
   T('換你守一晚，看你能撐到幾分？', 62, 1212, `900 42px ${TF}`, '#fff6de', 'left', 6);
   T('免費玩，掃右邊就開始', 62, 1262, `700 30px ${TF}`, '#ffd36b'); T('莊老數學教室｜正賦文理', 62, 1302, `700 24px ${TF}`, '#b9c9cb');
   if (qr) { g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; rr(g, 846, 1114, 186, 186, 14); g.fill(); g.drawImage(qr, 853, 1121, 172, 172); }
@@ -2657,6 +2681,8 @@ function trap() { if (trapped) return; try { history.pushState({ night: 1 }, '')
 addEventListener('popstate', () => {
   if (!trapped) return; trapped = false;
   const md = document.querySelector('.modal.show:not(#stageLoading)');
+  if (md && md.id === 'storyBox') { trap(); Story.skip(); return; }
+  if (md && md.id === 'bkBox') { trap(); Story.shut(); return; }
   if (md && md.id === 'quizBox') { trap(); return; } // 答題中不能用返回鍵跳過
   if (md) { if (!md.querySelector('#adSkip')) md.classList.remove('show'); trap(); return; }
   if (G && G.state === 'play') { pauseGame(); trap(); return; }
@@ -2716,7 +2742,7 @@ document.querySelectorAll('#diffSel button').forEach((d, i) => d.onclick = () =>
 $('stPrev').onclick = () => { save.stageSel = clamp((save.stageSel || 1) - 1, 1, STAGES.length); persist(); renderStageSel(); };
 $('stNext').onclick = () => { save.stageSel = clamp((save.stageSel || 1) + 1, 1, STAGES.length); persist(); renderStageSel(); };
 function refreshTitle() {
-  updateCoins(); musicLabel(); renderStageSel(); refreshBadge(); renderNight(); refreshMath();
+  updateCoins(); musicLabel(); renderStageSel(); refreshBadge(); renderNight(); refreshMath(); refreshBook();
   if (ICONS.i_coin) $('icQuest').src = ICONS.i_coin.url;
   const c = CHARS[save.sel];
   $('heroName').textContent = `${c.name}・${c.title}`;
