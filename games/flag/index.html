@@ -216,6 +216,15 @@ html,body,#panel,dialog{overscroll-behavior:none}
 
 /* 橫著玩 */
 .turn{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 2px;padding:9px 14px;min-height:50px;border-radius:15px;background:#fff;border:2.5px solid var(--ink);text-align:left}.turn b{font-size:17px;font-weight:900}.turn small{font-size:14px;margin-left:auto}.turn svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 答題區放不下時自動收緊 */
+#panel.t1{max-height:66dvh}#panel.t1 #acts{margin-bottom:3px!important}#panel.t1 .opts{gap:5px 7px}#panel.t1 .opts button{min-height:44px}#panel.t1 .qr{margin:1px 0 4px!important;min-height:0}#panel.t1 .hint{margin:2px 0 5px;padding:4px 10px;font-size:14px;line-height:1.35}#panel.t1 .meta{margin-bottom:0}
+#panel.t2{max-height:72dvh;padding-top:18px;padding-bottom:6px}#panel.t2 #qbox .q{font-size:15px!important;line-height:1.35}#panel.t2 .hint small{display:none}
+@media(max-height:430px){#panel{max-height:none!important}#panel.t2{padding-top:6px!important;padding-bottom:5px!important}#panel.t2:has(.hint) .meta{display:none}}
+/* 地圖變矮時，單挑卡往上移並縮小，不會被答題區切到 */
+#stage{container-type:size}@container (max-height:262px){#duel.ask{top:5px;z-index:6;padding:5px 12px 7px 6px}#duel.ask img{height:66px;max-width:80px}#duel.ask b{font-size:16px;white-space:nowrap}#duel.ask p{margin-bottom:4px;line-height:1.3}}
+/* 小手機上排：名次和時間不互相擠到 */
+#clock{flex:none}@media(max-width:380px){#top{gap:5px;left:6px;right:6px}#bRank{column-gap:6px;padding-right:8px;overflow:hidden}#bRank span{font-size:12px;letter-spacing:-.4px}#clock{width:112px;padding-left:8px;padding-right:8px}#myRank{font-size:16px;padding:7px 6px}}@media(max-width:340px){#bRank span{font-size:11px;letter-spacing:-.8px}#clock{width:98px}#clock b{font-size:12px}#clock small{font-size:12px}#myRank{font-size:14px}}
 </style>
 </head>
 <body>
@@ -1258,7 +1267,7 @@ function draw(now){
 }
 /* ================== 鏡頭與操作 ================== */
 const fit=()=>{const w=bb[2]-bb[0]+2,h=bb[3]-bb[1]+3;return Math.min(W/w,(H-50)/h)};
-function size(f){const b=$('stage').getBoundingClientRect(),first=!W,w=Math.max(50,b.width),d=Math.min(CAP[LOW],window.devicePixelRatio||1);H=Math.max(50,b.height);if(f===1||w!==W||d!==DPR||H>BH){W=w;DPR=d;BH=H;cv.width=W*DPR;cv.height=BH*DPR;cv.style.height=BH+'px'}if(first)Object.assign(cam,{z:fit(),tz:fit()});else if(G&&P&&own0.length)draw(performance.now())}
+function size(f){if(away)return;const b=$('stage').getBoundingClientRect(),first=!W,w=Math.max(50,b.width),d=Math.min(CAP[LOW],window.devicePixelRatio||1);H=Math.max(50,b.height);if(f===1||w!==W||d!==DPR||H>BH){W=w;DPR=d;BH=H;cv.width=W*DPR;cv.height=BH*DPR;cv.style.height=BH+'px'}if(first)Object.assign(cam,{z:fit(),tz:fit()});else if(G&&P&&own0.length)draw(performance.now())}
 /* 手機跟不上就自動降低畫質；降了沒有比較快（例如省電模式固定 30 張）就還原 */
 const SP2={n:0,t:0,last:0,off:false};function pace(dt){if(SP2.off||dt>400||document.hidden)return;SP2.n++;SP2.t+=dt;if(SP2.t<2500)return;const a=SP2.t/SP2.n;SP2.n=SP2.t=0;
   if(SP2.last&&a>SP2.last*.88){LOW--;SP2.off=true;SP2.last=0}else if(a>21&&LOW<3){SP2.last=a;LOW++}else{SP2.last=0;return}store.set('yq_low',LOW);size()}
@@ -1328,7 +1337,9 @@ function nextQ(){figZ.hidden=true;if(G.over)return;if(!tut&&!P.siege&&!G.boss&&!
   else Q=mkQ(pickU(),pref.D||1);
   $('qbox').innerHTML=`<div class="meta"><span id="qtag"></span><div id="dif" role="group" aria-label="題目難度">${[1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${d===(pref.D||1)}" aria-label="${DN[d]}，粉筆 ${G.ammo(0,d)} 支">${DN[d]} ${G.ammo(0,d)}</button>`).join('')}</div></div>${qBody(Q)}`;$('panel').scrollTop=0;if(canHint(Q)){const b=document.createElement('button'),q=$('qbox').querySelector('.q'),f=$('qbox').querySelector('.figb');b.className='hb';b.id='hint';b.innerHTML='<img src="'+ARTU.i_hint+'" alt=""><span>提示</span>';b.setAttribute('aria-label','看提示，這一題粉筆減半');if(f){const w=document.createElement('div');w.className='figc';f.replaceWith(w);w.append(f,b)}else q.after(b)}tag()}
 const canHint=q=>!!HINT(q);
-function hint(){if(lock||!Q||Q.h)return;Q.h=1;$('hint')?.remove();$('qbox').querySelector('.opts').insertAdjacentHTML('beforebegin',`<p class="hint"><b>提示</b>${BANK.mt(HINT(Q))}<small>${pw('hint')?'好問的人：粉筆不減半':'這一題粉筆減半'}</small></p>`);beep(660,.08)}
+function hint(){if(lock||!Q||Q.h)return;Q.h=1;$('hint')?.remove();$('qbox').querySelector('.opts').insertAdjacentHTML('beforebegin',`<p class="hint"><b>提示</b>${BANK.mt(HINT(Q))}<small>${pw('hint')?'好問的人：粉筆不減半':'這一題粉筆減半'}</small></p>`);fitP();beep(660,.08)}
+/* 題目、提示或解析太長，答題區放不下時，自動收緊兩級，不用捲動 */
+const fitP=()=>{const p=$('panel');p.classList.remove('t1','t2');for(const c of ['t1','t2'])if(p.scrollHeight>p.clientHeight+1)p.classList.add(c)};new MutationObserver(fitP).observe($('qbox'),{childList:true,subtree:true});
 /* 題目上方的標籤：讓學生知道這一題為什麼重要 */
 function tag(){const e=$('qtag');if(!e||!Q)return;const pl=$('panel');pl.classList.toggle('key',!!Q.key);pl.classList.toggle('boss',!!G.boss);$('dif').hidden=!!(Q.key||G.boss||Q.fix!==undefined||dOn());pl.classList.toggle('duel',dOn());
   e.innerHTML=(Q.key?`<b class="t k">${Q.tg}</b>`:G.boss?'<b class="t k">魔王題</b>':dOn()?'<b class="t k">單挑題</b>':Q.fix!==undefined?'<b class="t f">訂正題</b>':P.dbl?`<b class="t d">${pw('box')?3:2} 倍</b>`:'')+`<span>${Q.unit.g} ${esc(Q.unit.name)}</span>`}
