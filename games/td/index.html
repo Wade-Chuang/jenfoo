@@ -344,6 +344,18 @@ button,summary{touch-action:manipulation}
 .m-dizzy2{animation:msway 1.4s ease-in-out infinite}.m-roll2{animation:mroll2 2.6s infinite}@keyframes mroll2{0%,50%,100%{rotate:0deg}60%{rotate:-16deg}75%{rotate:22deg}85%{rotate:-6deg}}
 .ln.ev{justify-content:space-between;gap:4px}.ln.ev img{height:46px;width:46px;opacity:.6}.ln.ev img.on{opacity:1;scale:1.18;filter:drop-shadow(0 0 5px #ffd21f)}.ln.ev s{text-decoration:none;color:#ffd95a}
 .st{height:184px}.st b,.st span{text-shadow:0 1px 3px #000,0 0 8px #12062a}.st b small{display:block;font-size:14px;color:var(--gold);line-height:1.2}.st em{background:#160a29b0}
+/* 手機：會一直重畫的光暈改成固定亮光 */
+@media(pointer:coarse){#skills button.on,#pts button:not(.pt):not([disabled]){animation:none}#ult.on{animation:ugp .55s infinite alternate;box-shadow:0 0 16px 6px #ffb02a}#qS{animation:none}.tut{animation:tutp .7s infinite alternate!important;box-shadow:0 0 20px 6px #ffd21f}}
+@keyframes ugp{to{transform:scale(1.08)}}@keyframes tutp{to{transform:translateY(-6px)}}
+#cv,#c{touch-action:none}
+#homeBtns nav:has(#bRo:not([hidden])){grid-template-columns:repeat(3,1fr)}@media(max-height:480px) and (orientation:landscape){#homeBtns nav:has(#bRo:not([hidden])){grid-template-columns:repeat(6,1fr)}}
+@media(max-height:480px) and (orientation:landscape){.box:has(.pz){width:min(620px,96%);padding:10px 16px}.box:has(.pz) h3{margin:0;font-size:24px}.box:has(.pz) p{margin:3px 0}.box:has(.pz) .big{margin:5px 0;min-height:46px;padding:4px}.pz{grid-template-columns:repeat(3,1fr)!important}.pz .sub{min-height:42px!important;padding:4px!important;margin:0!important}}
+/* 按鈕裡的字一直在換，按下的目標要固定是按鈕本身，不然那一下會不算 */
+button *{pointer-events:none}
+@media(max-height:480px) and (orientation:landscape){#game #next{white-space:nowrap;overflow:hidden;padding:2px 8px}}@media(max-height:480px) and (max-width:720px) and (orientation:landscape){#game #next{font-size:14px;padding:2px 6px}#game #next small{font-size:12px}}
+/* 小手機橫放（寬 700 以下）：直式的規則會蓋過來，這裡改回橫式 */
+@media(max-height:480px) and (orientation:landscape){#game #say{top:auto!important;bottom:6px;height:auto}#game #thr{order:-1!important;width:100%!important;flex:0 0 100%!important;margin:0}#game #thr button{height:34px}#game #ctl{flex-wrap:wrap}}
+@media(max-height:370px) and (orientation:landscape){#game #qz #pv b{display:none!important}#game #thr button{height:30px}#game #next{height:40px!important}#game #skills button{width:38px!important;height:38px!important}}
 </style>
 </head>
 <body>
@@ -352,7 +364,7 @@ button,summary{touch-action:manipulation}
  <p class="tag">數獸小隊守住教室，挑戰最終大魔王——莊老</p>
  <div id="cast"></div>
  <button id="pw" aria-label="看單元戰力"></button>
- <div id="homeBtns"><button class="big" id="bStart">開始守城</button><button class="big" id="bDy">今日挑戰</button><nav><button class="sub" id="bHow">怎麼玩</button><button class="sub" id="bBk">故事書</button><button class="sub" id="bDex">圖鑑</button><button class="sub" id="bMs">訂正本</button><button class="sub" id="bSnd">聲音開</button></nav></div>
+ <div id="homeBtns"><button class="big" id="bStart">開始守城</button><button class="big" id="bDy">今日挑戰</button><nav><button class="sub" id="bHow">怎麼玩</button><button class="sub" id="bBk">故事書</button><button class="sub" id="bDex">圖鑑</button><button class="sub" id="bMs">訂正本</button><button class="sub" id="bSnd">聲音開</button><button class="sub" id="bRo" hidden>橫著玩</button></nav></div>
  <div class="foot"><a href="../" style="color:inherit;display:inline-block;padding:8px 4px">← 放鬆專區</a>　<a href="https://line.me/R/oaMessage/%40chuanglaomath/?%E3%80%90%E9%81%8A%E6%88%B2%E5%BB%BA%E8%AD%B0%E3%80%91%E6%AD%A3%E8%B3%A6%E5%AE%88%E5%9F%8E%E6%88%B0%EF%BC%9A" target="_blank" rel="noopener" style="color:inherit;display:inline-block;padding:8px 4px">給老師建議</a><br>莊老數學教室｜正賦文理</div>
 </section>
 <section id="map" class="view" hidden>
@@ -375,6 +387,6 @@ button,summary{touch-action:manipulation}
 <script src="quiz.js?v=3"></script>
 <script src="quick.js?v=4"></script>
 <script src="story.js?v=5"></script>
-<script src="game.js?v=0d916eae"></script>
+<script src="game.js?v=4424bdc3"></script>
 </body>
 </html>
